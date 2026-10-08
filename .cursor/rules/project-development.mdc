@@ -1,0 +1,135 @@
+---
+alwaysApply: true
+---
+
+# AI Recruitment System – Project Development Rules
+
+## Sources of Truth
+
+Follow the project documentation:
+
+- `SPEC.md` — requirements and project scope.
+- `ARCHITECTURE.md` — architecture and technical boundaries.
+- `FEATURES.md` — feature behavior and acceptance criteria.
+- `TESTS.md` — planned tests and validation scenarios.
+- `TASKS.md` — implementation order and current tasks.
+
+Do not duplicate or reinterpret documented requirements.
+
+If documents conflict or an important requirement is unclear, report the issue
+before making a significant architectural or behavioral decision.
+
+## Context Management
+
+Start implementation work from the current task in `TASKS.md`.
+
+Read the document sections referenced by that task.
+
+Read additional project documentation only when needed to understand a
+dependency, resolve uncertainty, or avoid violating the architecture.
+
+Do not repeatedly load and analyze all project documentation for every small
+change.
+
+## Development Workflow
+
+Work incrementally.
+
+For the current task:
+
+1. Identify the relevant requirements and architecture.
+2. Identify the relevant tests.
+3. Implement only the required scope.
+4. Run the relevant tests.
+5. Perform reasonable additional validation.
+6. Fix discovered problems.
+7. Confirm that previously working behavior was not broken.
+
+Do not implement unrelated future phases unless explicitly requested.
+
+## Architecture
+
+Follow `ARCHITECTURE.md`.
+
+In particular:
+
+- Use Flask for the application server.
+- Maintain MVC separation and keep controllers thin.
+- Use Commands for state-changing operations.
+- Use Queries for read-only operations.
+- Queries must not modify application state.
+- Persist required Domain Events for important state changes.
+- Keep transactional relational data separate from vector/embedding storage.
+- Run AI Candidate Evaluation independently from the Flask request lifecycle.
+- Use RAG/vector retrieval and MCP according to the documented architecture.
+
+Do not silently replace or remove a required architectural pattern.
+
+## Testing
+
+`TESTS.md` defines required planned tests, not the maximum amount of testing.
+
+The Agent may and should add additional tests when useful to verify:
+
+- edge cases,
+- regressions,
+- authorization and ownership,
+- validation,
+- failure handling,
+- persistence,
+- integrations,
+- or behavior not sufficiently covered by existing tests.
+
+Prefer test-first development when practical.
+
+Run relevant tests before declaring a task complete.
+
+Do not change a valid requirement simply to make a test pass.
+
+## Security
+
+Enforce authorization on the backend, not only in the UI.
+
+Candidates must not access HR-only operations or another Candidate's private
+Application data.
+
+Only authorized HR users may make final recruitment decisions.
+
+Do not hardcode secrets or credentials.
+
+## AI Boundary
+
+AI Candidate Evaluation is advisory.
+
+The AI Agent may analyze information and generate recommendations, but it must
+not automatically accept or reject a Candidate.
+
+The final recruitment decision belongs to an authorized HR Recruiter.
+
+## Simplicity
+
+Implement the simplest solution that satisfies the requirements, architecture,
+tests, and course requirements.
+
+Avoid unnecessary abstractions and over-engineering.
+
+## Documentation Changes
+
+Do not silently change `SPEC.md`, `ARCHITECTURE.md`, `FEATURES.md`,
+`TESTS.md`, or `TASKS.md` to match an implementation mistake.
+
+If implementation reveals that an important requirement or architecture
+decision should change, explain the issue and propose the documentation change
+before making the significant change.
+
+## Completion
+
+Before reporting a task as complete:
+
+- Run its relevant tests.
+- Perform reasonable additional checks.
+- Verify applicable authorization and persistence behavior.
+- Verify compliance with `ARCHITECTURE.md`.
+- Report what changed and which tests were actually executed.
+
+Never claim a test passed unless it was actually run.

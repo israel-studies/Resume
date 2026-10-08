@@ -1,0 +1,401 @@
+# AI Recruitment System -- System Specification
+
+**Status:** Draft\
+**Project Type:** Final Project -- Software Engineering in the AI Era
+
+------------------------------------------------------------------------
+
+## 1. System Overview
+
+The AI Recruitment System is a web-based recruitment platform that
+connects job candidates with HR recruiters.
+
+The system allows HR recruiters to publish job openings and review
+candidates who apply for them.
+
+Candidates can browse available jobs, upload their CV, and submit
+applications.
+
+A Candidate Evaluation Agent, implemented using a Deep Agent
+infrastructure and running independently from the Flask application
+process, analyzes candidate information and CV content against the
+requirements of the selected job.
+
+The evaluation workflow uses semantic retrieval from a Vector Database
+through RAG, internet search, and external capabilities exposed through
+MCP. The project includes at least two custom MCP Tools developed using
+MCP Studio.
+
+The AI evaluation is intended to assist the recruiter in the
+decision-making process. The final decision remains with the HR
+recruiter.
+
+------------------------------------------------------------------------
+
+## 2. System Goals
+
+The main goals of the system are:
+
+-   Manage job openings and candidate applications.
+-   Allow candidates to upload CV documents and apply for jobs.
+-   Allow HR recruiters to review applications.
+-   Use AI to evaluate candidate-job compatibility.
+-   Use CV embeddings and RAG for semantic Candidate-Job retrieval.
+-   Use internet search and MCP-based tools as part of the AI evaluation
+    workflow.
+-   Present recruitment information in a clear dashboard.
+-   Assist HR recruiters in making informed decisions while keeping the
+    final hiring decision with HR.
+
+------------------------------------------------------------------------
+
+## 3. User Roles
+
+The system supports two primary user roles.
+
+### 3.1 Candidate
+
+A Candidate can:
+
+-   Register and log in to the system.
+-   View available job openings.
+-   Search for jobs.
+-   View the details of a selected job.
+-   Upload a CV.
+-   Apply for a job.
+-   View the status of submitted applications.
+
+### 3.2 HR Recruiter
+
+An HR Recruiter can:
+
+-   Register and log in to the system.
+-   Create job openings.
+-   View and manage job openings.
+-   View candidates who applied for each job.
+-   View candidate details and CV information.
+-   View the AI evaluation of each application.
+-   Accept or reject an application.
+-   View recruitment information through a dashboard.
+
+------------------------------------------------------------------------
+
+## 4. Main User Scenarios
+
+### US-001 -- Candidate Login
+
+As a Candidate, I want to log in to the system so that I can access job
+openings and manage my applications.
+
+**Priority:** P1
+
+**Acceptance Scenario:**
+
+Given a registered candidate, when valid login credentials are entered,
+then the candidate is authenticated and enters the Candidate area.
+
+------------------------------------------------------------------------
+
+### US-002 -- Browse Jobs
+
+As a Candidate, I want to browse and search available jobs so that I can
+find relevant job opportunities.
+
+**Priority:** P1
+
+**Acceptance Scenario:**
+
+Given a logged-in candidate, when the candidate opens the jobs page,
+then the system displays the available job openings.
+
+------------------------------------------------------------------------
+
+### US-003 -- View Job Details
+
+As a Candidate, I want to view the details and requirements of a job so
+that I can decide whether to apply.
+
+**Priority:** P1
+
+**Acceptance Scenario:**
+
+Given an available job, when the candidate selects the job, then the
+system displays its details and requirements.
+
+------------------------------------------------------------------------
+
+### US-004 -- Upload CV and Apply
+
+As a Candidate, I want to upload my CV and apply for a job so that the
+recruiter can evaluate my application.
+
+**Priority:** P1
+
+**Acceptance Scenario:**
+
+Given a logged-in candidate and an available job, when the candidate
+uploads a valid CV and submits the application, then the application is
+stored and associated with the candidate and job.
+
+------------------------------------------------------------------------
+
+### US-005 -- Create Job
+
+As an HR Recruiter, I want to create a job opening so that candidates
+can apply for it.
+
+**Priority:** P1
+
+**Acceptance Scenario:**
+
+Given a logged-in HR recruiter, when the recruiter enters the required
+job information and submits it, then the job becomes available in the
+system.
+
+------------------------------------------------------------------------
+
+### US-006 -- Review Applications
+
+As an HR Recruiter, I want to see the candidates who applied for a job
+so that I can review their applications.
+
+**Priority:** P1
+
+**Acceptance Scenario:**
+
+Given a job with submitted applications, when the recruiter opens the
+job, then the system displays its applicants in a table.
+
+------------------------------------------------------------------------
+
+### US-007 -- AI Candidate Evaluation
+
+As an HR Recruiter, I want to receive an AI-based evaluation of a
+candidate so that I can better assess the candidate's suitability for
+the job.
+
+**Priority:** P1
+
+**Acceptance Scenario:**
+
+Given a candidate who applied for a job, when the independent Candidate
+Evaluation Agent processes the application using the required Deep
+Agent, RAG, internet-search, and MCP capabilities, then the system
+stores and displays an advisory evaluation of the candidate's
+compatibility with the job requirements.
+
+------------------------------------------------------------------------
+
+### US-008 -- Application Decision
+
+As an HR Recruiter, I want to accept or reject an application so that I
+can manage the recruitment process.
+
+**Priority:** P2
+
+**Acceptance Scenario:**
+
+Given an application under review, when the recruiter accepts or rejects
+it, then the application status is updated.
+
+------------------------------------------------------------------------
+
+### US-009 -- Recruitment Dashboard
+
+As an HR Recruiter, I want to view a dashboard so that I can quickly
+understand the current recruitment status.
+
+**Priority:** P2
+
+**Acceptance Scenario:**
+
+Given a logged-in HR recruiter, when the recruiter opens the dashboard,
+then the system displays open jobs and the number of applicants for each
+job.
+
+------------------------------------------------------------------------
+
+## 5. Functional Requirements
+
+-   **FR-001:** The system MUST support user authentication.
+-   **FR-002:** The system MUST support at least Candidate and HR
+    Recruiter roles.
+-   **FR-003:** The system MUST restrict functionality according to the
+    user's role.
+-   **FR-004:** The system MUST allow candidates to search and view
+    available jobs.
+-   **FR-005:** The system MUST allow candidates to view details of a
+    selected job.
+-   **FR-006:** The system MUST allow candidates to upload a CV.
+-   **FR-007:** The system MUST allow candidates to apply for a job.
+-   **FR-008:** The system MUST associate each application with a
+    candidate and a job.
+-   **FR-009:** The system MUST allow HR recruiters to create job
+    openings.
+-   **FR-010:** The system MUST allow HR recruiters to view job openings
+    and their applicants.
+-   **FR-011:** The system MUST display application data in a table.
+-   **FR-012:** The system MUST provide an HR dashboard showing open
+    jobs and applicant counts for each job.
+-   **FR-013:** The system MUST allow HR recruiters to accept or reject
+    applications.
+-   **FR-014:** The system MUST process submitted applications using a
+    Candidate Evaluation Agent implemented with a Deep Agent
+    infrastructure.
+-   **FR-015:** The Candidate Evaluation Agent MUST run independently
+    from the Flask application process.
+-   **FR-016:** The system MUST extract CV content, generate embeddings,
+    store them in a Vector Database, and support semantic Candidate-Job
+    retrieval using RAG.
+-   **FR-017:** The Candidate Evaluation Agent MUST use candidate data,
+    CV information, job requirements, RAG-retrieved context, and
+    internet search as part of the evaluation workflow.
+-   **FR-018:** The system MUST support external AI capabilities through
+    MCP where appropriate.
+-   **FR-019:** The project MUST include at least two custom MCP Tools
+    developed using MCP Studio and integrated with the Candidate
+    Evaluation Agent.
+-   **FR-020:** The system MUST store the AI evaluation so that it can
+    be viewed by HR.
+-   **FR-021:** The AI evaluation MUST be advisory; the final
+    recruitment decision MUST be made by an authorized HR Recruiter.
+-   **FR-022:** Important state-changing operations MUST persist the
+    required Domain Events as part of the project's Event Sourcing
+    implementation.
+
+------------------------------------------------------------------------
+
+## 6. CV Requirements
+
+For the initial version of the system:
+
+-   Candidates upload their CV as a PDF document.
+-   A CV file must be provided when required for an application.
+-   The system must reject unsupported file formats.
+-   The system must be able to extract readable text from the uploaded
+    CV before AI processing.
+-   Extracted CV content must be prepared for embedding and semantic
+    retrieval through the Vector Database.
+-   If text cannot be extracted from the CV, the system should inform
+    the candidate that the document cannot be processed.
+
+------------------------------------------------------------------------
+
+## 7. Key Entities
+
+### User
+
+Represents a registered system user.
+
+Main roles: - Candidate - HR Recruiter
+
+### Candidate
+
+Represents a job candidate and their recruitment-related information.
+
+### Job
+
+Represents a job opening created by an HR recruiter.
+
+### CV
+
+Represents the CV document uploaded by a candidate, including the
+extracted content required for AI processing and semantic retrieval.
+
+### Application
+
+Represents a candidate's application for a specific job.
+
+It connects: - Candidate - Job - CV - Application Status
+
+### AI Evaluation
+
+Represents the Candidate Evaluation Agent's advisory evaluation of an
+application and the candidate's compatibility with the job.
+
+### Domain Event
+
+Represents an important state-changing event persisted as part of the
+recruitment workflow history.
+
+------------------------------------------------------------------------
+
+## 8. Basic Edge Cases
+
+The initial version will handle essential error scenarios:
+
+-   Invalid login credentials.
+-   Unauthorized access to functionality belonging to another user role.
+-   Attempt to apply to a job that does not exist or is no longer open.
+-   Missing CV when a CV is required.
+-   Unsupported CV file format.
+-   CV from which readable text cannot be extracted.
+-   AI evaluation failure.
+-   RAG or Vector Database retrieval failure.
+-   Internet-search failure.
+-   MCP Tool failure.
+
+AI, retrieval, search, or external-tool failures must not corrupt or
+delete the already stored Candidate, Job, CV, or Application data.
+
+Advanced document validation and complex file-security checks are
+outside the scope of the initial version.
+
+------------------------------------------------------------------------
+
+## 9. Success Criteria
+
+The system will be considered successful when:
+
+-   Candidates can authenticate and access the Candidate area.
+-   HR recruiters can authenticate and access the HR area.
+-   HR recruiters can create job openings.
+-   Candidates can search and view job openings and job details.
+-   Candidates can upload a CV and submit an application.
+-   HR recruiters can view applicants for a job in a table.
+-   CV content can be embedded and retrieved semantically from the
+    Vector Database.
+-   The Candidate Evaluation Agent is implemented using a Deep Agent
+    infrastructure.
+-   The Candidate Evaluation Agent runs independently from Flask.
+-   The AI evaluation workflow uses RAG and internet search.
+-   At least two custom MCP Tools developed using MCP Studio are
+    integrated with the Candidate Evaluation Agent.
+-   The Candidate Evaluation Agent can process an application and
+    generate a stored advisory evaluation.
+-   HR recruiters can view the AI evaluation.
+-   HR recruiters can accept or reject an application.
+-   The AI evaluation does not automatically make the final hiring
+    decision.
+-   Important Domain Events are persisted.
+-   The dashboard displays open jobs and the number of applicants for
+    each job.
+
+------------------------------------------------------------------------
+
+## 10. Assumptions and Scope
+
+-   The first version is a web application.
+-   The system contains two main roles: Candidate and HR Recruiter.
+-   CV documents are uploaded as PDF files.
+-   Candidates provide their own CV documents.
+-   HR recruiters define the requirements of each job.
+-   The backend application server is Flask.
+-   Primary transactional data is stored in a cloud-hosted relational
+    database.
+-   The system uses MVC and CQRS for backend organization.
+-   Important Domain Events are persisted as part of a pragmatic Event
+    Sourcing implementation.
+-   CV embeddings are stored in a Vector Database and used through RAG
+    for semantic retrieval.
+-   Candidate evaluation is performed by an independent Candidate
+    Evaluation Agent using a Deep Agent infrastructure.
+-   Internet search is part of the candidate evaluation workflow.
+-   External capabilities are accessed through MCP where appropriate.
+-   At least two custom MCP Tools are developed using MCP Studio.
+-   AI evaluation assists the recruiter and does not automatically make
+    the final hiring decision.
+-   The initial version focuses on the core recruitment workflow rather
+    than advanced HR functionality.
+-   Advanced CV security scanning and complex document validation are
+    outside the initial project scope.
