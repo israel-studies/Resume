@@ -157,8 +157,9 @@ can apply for it.
 **Acceptance Scenario:**
 
 Given a Recruiter session, when the recruiter enters the required
-job information and submits it, then the job becomes available in the
-system.
+job information, including location, and submits it, then the job
+becomes available in the system. The recruiter can later edit, close,
+or reopen jobs they own.
 
 ------------------------------------------------------------------------
 
@@ -306,7 +307,9 @@ User, not a separate account type.
 
 ### Job
 
-Represents a job opening created in a Recruiter session.
+Represents a job opening created in a Recruiter session. A Job
+includes title, description, requirements, location, status, and the
+owning User.
 
 ### CV
 

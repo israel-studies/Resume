@@ -488,6 +488,10 @@ Queries retrieve information without changing system state.
 
 Examples:
 
+\- \`ListOwnedJobsQuery\`
+
+\- \`GetOwnedJobQuery\`
+
 \- \`GetAvailableJobsQuery\`
 
 \- \`GetJobDetailsQuery\`
@@ -537,11 +541,15 @@ Represents a job opening created in a Recruiter session.
 
 A Job contains information such as:
 
+\- owner_user_id
+
 \- Title
 
 \- Description
 
 \- Requirements
+
+\- Location
 
 \- Status
 
@@ -590,6 +598,12 @@ Examples include:
 \- \`UserRegistered\`
 
 \- \`JobCreated\`
+
+\- \`JobUpdated\`
+
+\- \`JobClosed\`
+
+\- \`JobReopened\`
 
 \- \`ApplicationSubmitted\`
 

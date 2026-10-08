@@ -1,5 +1,5 @@
 /**
- * Routes the authentication screens from the current browser path.
+ * Routes authentication and recruiter job screens from the current path.
  */
 
 import { useEffect, useState } from 'react'
@@ -9,6 +9,8 @@ import { navigate } from './navigation'
 import { CandidateDashboardPage } from './pages/CandidateDashboardPage'
 import { LoginPage } from './pages/LoginPage'
 import { RecruiterDashboardPage } from './pages/RecruiterDashboardPage'
+import { RecruiterJobDetailPage } from './pages/RecruiterJobDetailPage'
+import { RecruiterJobFormPage } from './pages/RecruiterJobFormPage'
 import { RegisterPage } from './pages/RegisterPage'
 
 function usePath() {
@@ -55,10 +57,21 @@ export default function App() {
   if (path === '/recruiter') {
     return <RecruiterDashboardPage />
   }
+  if (path === '/recruiter/jobs/new') {
+    return <RecruiterJobFormPage />
+  }
+  const editMatch = path.match(/^\/recruiter\/jobs\/(\d+)\/edit$/)
+  if (editMatch) {
+    return <RecruiterJobFormPage jobId={Number(editMatch[1])} />
+  }
+  const detailMatch = path.match(/^\/recruiter\/jobs\/(\d+)$/)
+  if (detailMatch) {
+    return <RecruiterJobDetailPage jobId={Number(detailMatch[1])} />
+  }
 
   return (
-    <main className="auth-page">
-      <p>Loading…</p>
+    <main className="page-message">
+      <p>טוען…</p>
     </main>
   )
 }

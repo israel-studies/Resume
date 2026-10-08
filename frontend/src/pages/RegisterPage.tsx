@@ -5,6 +5,7 @@
 import { useState, type FormEvent } from 'react'
 import { ApiError, registerAccount } from '../auth/authApi'
 import { navigate } from '../navigation'
+import { hebrewError } from '../ui/displayLabels'
 
 export function RegisterPage() {
   const [email, setEmail] = useState('')
@@ -20,7 +21,7 @@ export function RegisterPage() {
       await registerAccount(email, password)
       navigate('/login')
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Registration failed')
+      setError(hebrewError(err instanceof ApiError ? err : err, 'יצירת החשבון נכשלה.'))
     } finally {
       setPending(false)
     }
@@ -29,43 +30,45 @@ export function RegisterPage() {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <h1>Create account</h1>
+        <p className="auth-kicker">מערכת גיוס חכמה</p>
+        <h1>יצירת חשבון</h1>
         <p className="auth-lead">
-          Register one shared account. After registration you will choose
-          Candidate or Recruiter on the login screen.
+          יוצרים חשבון אחד משותף. בחירת מועמד או מגייס תתבצע במסך ההתחברות.
         </p>
         <form onSubmit={onSubmit}>
-          <label htmlFor="register-email">Email</label>
+          <label htmlFor="register-email">אימייל</label>
           <input
             id="register-email"
             name="email"
             type="email"
+            dir="ltr"
             autoComplete="email"
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
-          <label htmlFor="register-password">Password</label>
+          <label htmlFor="register-password">סיסמה</label>
           <input
             id="register-password"
             name="password"
             type="password"
+            dir="ltr"
             autoComplete="new-password"
             minLength={8}
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />
-          <p className="field-hint">Password must be at least 8 characters.</p>
-          {error ? <p className="form-error">{error}</p> : null}
+          <p className="field-hint">הסיסמה חייבת להכיל לפחות 8 תווים.</p>
+          {error ? <p className="form-error" role="alert">{error}</p> : null}
           <button type="submit" disabled={pending}>
-            {pending ? 'Creating account…' : 'Register'}
+            {pending ? 'יוצר חשבון…' : 'יצירת חשבון'}
           </button>
         </form>
         <p className="auth-footer">
-          Already have an account?{' '}
+          כבר יש לך חשבון?{' '}
           <button type="button" className="link-button" onClick={() => navigate('/login')}>
-            Log in
+            התחברות
           </button>
         </p>
       </section>

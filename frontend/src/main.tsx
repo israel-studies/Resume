@@ -1,5 +1,5 @@
 /**
- * Mounts the authentication UI.
+ * Mounts the Hebrew RTL recruitment UI.
  */
 
 import { StrictMode } from 'react'

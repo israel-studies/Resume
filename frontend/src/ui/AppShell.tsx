@@ -1,0 +1,60 @@
+/**
+ * Shared Hebrew RTL chrome for authenticated Candidate and Recruiter pages.
+ */
+
+import type { ReactNode } from 'react'
+import { hebrewMode } from './displayLabels'
+import { navigate } from '../navigation'
+
+type AppShellProps = {
+  mode: 'candidate' | 'recruiter'
+  email: string
+  current: 'dashboard' | 'jobs'
+  onLogout: () => void
+  children: ReactNode
+}
+
+export function AppShell({ mode, email, current, onLogout, children }: AppShellProps) {
+  return (
+    <div className={`app-shell is-${mode}`}>
+      <aside className="app-sidebar">
+        <div className="brand">
+          <p className="brand-mark">AI</p>
+          <div>
+            <p className="brand-title">מערכת גיוס חכמה</p>
+            <p className="brand-mode">{hebrewMode(mode)}</p>
+          </div>
+        </div>
+        <nav className="app-nav" aria-label="ניווט ראשי">
+          <button
+            type="button"
+            className={current === 'dashboard' ? 'nav-link is-active' : 'nav-link'}
+            aria-current={current === 'dashboard' ? 'page' : undefined}
+            onClick={() => navigate(mode === 'recruiter' ? '/recruiter' : '/candidate')}
+          >
+            לוח בקרה
+          </button>
+          {mode === 'recruiter' ? (
+            <button
+              type="button"
+              className={current === 'jobs' ? 'nav-link is-active' : 'nav-link'}
+              aria-current={current === 'jobs' ? 'page' : undefined}
+              onClick={() => navigate('/recruiter')}
+            >
+              משרות
+            </button>
+          ) : null}
+        </nav>
+        <div className="sidebar-account">
+          <p className="account-email">
+            <span dir="ltr">{email}</span>
+          </p>
+          <button type="button" className="link-button" onClick={onLogout}>
+            התנתקות
+          </button>
+        </div>
+      </aside>
+      <div className="app-main">{children}</div>
+    </div>
+  )
+}

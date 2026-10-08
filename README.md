@@ -326,7 +326,7 @@ npm run build
 .\.venv\Scripts\python.exe -m pytest backend/tests -q
 ```
 
-תוצאה שאומתה: `26 passed`.
+תוצאה שאומתה: `40 passed`.
 
 ה-suite משתמש ב-SQLite בזיכרון ואינו מתחבר ל-Supabase.
 
@@ -374,9 +374,9 @@ npm run build
 
 ## סטטוס הפרויקט
 
-Phase 1, Phase 2 ו-Phase 3 הושלמו: Flask רץ מקומית, pytest עובר מול SQLite, הרשמה אמיתית נשמרה ב-Supabase, ומסכי Register/Login/Dashboard רצים דרך Vite.
+Phase 1 עד Phase 4 הושלמו: Flask רץ מקומית, pytest עובר מול SQLite, הרשמה ומשרות נשמרות ב-Supabase, ומסכי Recruiter Job Management רצים דרך Vite.
 
-השלב הבא הוא Phase 4 ב-`TASKS.md` (Job Management).
+השלב הבא הוא Phase 5 ב-`TASKS.md` (Job Discovery).
 
 ---
 

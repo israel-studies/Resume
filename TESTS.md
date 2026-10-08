@@ -319,7 +319,8 @@ inaccessible.
 
 **When:** The recruiter submits valid job information.
 
-**Then:** The Job is created and stored.
+**Then:** The Job is created and stored with title, description,
+requirements, location, owner, and open status.
 
 ---
 
@@ -343,9 +344,91 @@ inaccessible.
 
 ---
 
+### T-018 -- Unauthenticated Job Access
+
+**Given:** No authenticated session exists.
+
+**When:** A job-management request is submitted.
+
+**Then:** The operation is rejected.
+
+---
+
+### T-019 -- Recruiter Lists Own Jobs
+
+**Given:** An authenticated Recruiter session owns one or more Jobs.
+
+**When:** The recruiter requests their job list.
+
+**Then:** Those Jobs are returned.
+
+---
+
+### T-020 -- Recruiter Sees Only Own Jobs
+
+**Given:** Jobs exist for more than one User.
+
+**When:** A Recruiter session lists jobs.
+
+**Then:** Only jobs owned by that session user are returned.
+
+---
+
+### T-021 -- Recruiter Views Own Job
+
+**Given:** An authenticated Recruiter session owns a Job.
+
+**When:** The recruiter opens that Job.
+
+**Then:** The Job details are returned, including location and
+requirements.
+
+---
+
+### T-022 -- Recruiter Cannot Manage Another User's Job
+
+**Given:** A Job owned by a different User exists.
+
+**When:** A Recruiter session attempts to view, edit, close, or reopen
+that Job.
+
+**Then:** Access is denied without revealing the Job.
+
+---
+
+### T-023 -- Recruiter Edits Own Job
+
+**Given:** An authenticated Recruiter session owns a Job.
+
+**When:** The recruiter submits valid updated job information.
+
+**Then:** The Job is updated and a JobUpdated event is stored.
+
+---
+
+### T-024 -- Recruiter Closes Own Job
+
+**Given:** An authenticated Recruiter session owns an open Job.
+
+**When:** The recruiter closes the Job.
+
+**Then:** The Job status becomes closed and a JobClosed event is stored.
+
+---
+
+### T-025 -- Recruiter Reopens Own Job
+
+**Given:** An authenticated Recruiter session owns a closed Job.
+
+**When:** The recruiter reopens the Job.
+
+**Then:** The Job status becomes open and a JobReopened event is stored.
+
+---
+
 ## F-003 -- Job Discovery
 
-### T-018 -- View Available Jobs
+### T-026 -- View Available Jobs
 
 **Given:** Open Jobs exist.
 
@@ -355,7 +438,7 @@ inaccessible.
 
 ---
 
-### T-019 -- Search Jobs
+### T-027 -- Search Jobs
 
 **Given:** Multiple Jobs exist.
 
@@ -365,7 +448,7 @@ inaccessible.
 
 ---
 
-### T-020 -- View Job Details
+### T-028 -- View Job Details
 
 **Given:** A Job exists.
 
@@ -375,7 +458,7 @@ inaccessible.
 
 ---
 
-### T-021 -- Closed Job Cannot Receive Applications
+### T-029 -- Closed Job Cannot Receive Applications
 
 **Given:** A Job is closed.
 
@@ -387,7 +470,7 @@ inaccessible.
 
 ## F-004 -- CV Management
 
-### T-022 -- Upload Valid CV
+### T-030 -- Upload Valid CV
 
 **Given:** An authenticated Candidate session and a valid PDF CV.
 
@@ -397,7 +480,7 @@ inaccessible.
 
 ---
 
-### T-023 -- Unsupported CV Format
+### T-031 -- Unsupported CV Format
 
 **Given:** A non-PDF file is provided.
 
@@ -407,7 +490,7 @@ inaccessible.
 
 ---
 
-### T-024 -- Unreadable PDF
+### T-032 -- Unreadable PDF
 
 **Given:** A PDF from which text cannot be extracted.
 
@@ -417,7 +500,7 @@ inaccessible.
 
 ---
 
-### T-025 -- Missing CV
+### T-033 -- Missing CV
 
 **Given:** A CV is required for an application.
 
@@ -429,7 +512,7 @@ inaccessible.
 
 ## F-005 -- Job Application
 
-### T-026 -- Successful Application
+### T-034 -- Successful Application
 
 **Given:** An authenticated Candidate session, an open Job, and a valid CV.
 
@@ -440,7 +523,7 @@ is recorded.
 
 ---
 
-### T-027 -- Apply to Nonexistent Job
+### T-035 -- Apply to Nonexistent Job
 
 **Given:** The selected Job does not exist.
 
@@ -450,7 +533,7 @@ is recorded.
 
 ---
 
-### T-028 -- Apply to Closed Job
+### T-036 -- Apply to Closed Job
 
 **Given:** The selected Job is closed.
 
@@ -460,7 +543,7 @@ is recorded.
 
 ---
 
-### T-029 -- Application Ownership
+### T-037 -- Application Ownership
 
 **Given:** An Application belongs to one User.
 
@@ -473,7 +556,7 @@ Application.
 
 ## F-006 -- Candidate Application Tracking
 
-### T-030 -- View Own Applications
+### T-038 -- View Own Applications
 
 **Given:** An authenticated Candidate session with submitted Applications.
 
@@ -483,7 +566,7 @@ Application.
 
 ---
 
-### T-031 -- Application Privacy
+### T-039 -- Application Privacy
 
 **Given:** Multiple Users have Applications.
 
@@ -493,7 +576,7 @@ Application.
 
 ---
 
-### T-032 -- Updated Application Status
+### T-040 -- Updated Application Status
 
 **Given:** A Recruiter session has updated an Application status.
 
@@ -505,7 +588,7 @@ Application.
 
 ## F-007 -- Recruiter Applicant Management
 
-### T-033 -- View Applicants for Job
+### T-041 -- View Applicants for Job
 
 **Given:** An authenticated Recruiter session and a Job with applicants.
 
@@ -515,7 +598,7 @@ Application.
 
 ---
 
-### T-034 -- View Applicant Details
+### T-042 -- View Applicant Details
 
 **Given:** An authenticated Recruiter session.
 
@@ -525,7 +608,7 @@ Application.
 
 ---
 
-### T-035 -- Unauthorized Applicant Access
+### T-043 -- Unauthorized Applicant Access
 
 **Given:** An authenticated Candidate session.
 
@@ -537,7 +620,7 @@ Application.
 
 ## F-008 -- AI Candidate Evaluation
 
-### T-036 -- Successful AI Evaluation
+### T-044 -- Successful AI Evaluation
 
 **Given:**
 
@@ -558,7 +641,7 @@ Application.
 
 ---
 
-### T-037 -- RAG Retrieval
+### T-045 -- RAG Retrieval
 
 **Given:** Relevant embedded CV information exists in the Vector Database.
 
@@ -569,7 +652,7 @@ evaluation process.
 
 ---
 
-### T-038 -- AI Processing Failure
+### T-046 -- AI Processing Failure
 
 **Given:** An Application is waiting for AI evaluation.
 
@@ -585,7 +668,7 @@ evaluation process.
 
 ---
 
-### T-039 -- AI Does Not Make Final Hiring Decision
+### T-047 -- AI Does Not Make Final Hiring Decision
 
 **Given:** The AI Agent completes an Evaluation.
 
@@ -595,7 +678,7 @@ evaluation process.
 
 ---
 
-### T-040 -- Independent Agent Processing
+### T-048 -- Independent Agent Processing
 
 **Given:** The Flask application is serving normal requests.
 
@@ -608,7 +691,7 @@ does not need to remain open until AI processing completes.
 
 ## F-009 -- Recruiter Recruitment Decision
 
-### T-041 -- Accept Application
+### T-049 -- Accept Application
 
 **Given:** A Recruiter session is reviewing a valid Application.
 
@@ -621,7 +704,7 @@ does not need to remain open until AI processing completes.
 
 ---
 
-### T-042 -- Reject Application
+### T-050 -- Reject Application
 
 **Given:** A Recruiter session is reviewing a valid Application.
 
@@ -634,7 +717,7 @@ does not need to remain open until AI processing completes.
 
 ---
 
-### T-043 -- Unauthorized Recruitment Decision
+### T-051 -- Unauthorized Recruitment Decision
 
 **Given:** A Candidate session is authenticated.
 
@@ -644,7 +727,7 @@ does not need to remain open until AI processing completes.
 
 ---
 
-### T-044 -- Recruiter May Disagree with AI
+### T-052 -- Recruiter May Disagree with AI
 
 **Given:** An AI Evaluation recommends a particular result.
 
@@ -658,7 +741,7 @@ The AI recommendation remains advisory.
 
 ## F-010 -- Recruitment Dashboard
 
-### T-045 -- Display Open Jobs
+### T-053 -- Display Open Jobs
 
 **Given:** Open and closed Jobs exist.
 
@@ -668,7 +751,7 @@ The AI recommendation remains advisory.
 
 ---
 
-### T-046 -- Applicant Counts
+### T-054 -- Applicant Counts
 
 **Given:** Jobs contain different numbers of Applications.
 
@@ -678,7 +761,7 @@ The AI recommendation remains advisory.
 
 ---
 
-### T-047 -- Dashboard Query Is Read-Only
+### T-055 -- Dashboard Query Is Read-Only
 
 **Given:** Recruitment data exists.
 

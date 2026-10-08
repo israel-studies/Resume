@@ -1,5 +1,5 @@
 /**
- * Recruiter-mode dashboard after an authenticated Recruiter login.
+ * Recruiter dashboard with the owned Job list and create action.
  */
 
 import { useEffect, useState } from 'react'
@@ -9,18 +9,24 @@ import {
   logoutAccount,
   type DashboardView,
 } from '../auth/authApi'
+import { listOwnedJobs, type Job } from '../jobs/jobsApi'
 import { navigate } from '../navigation'
+import { AppShell } from '../ui/AppShell'
+import { hebrewDate, hebrewError } from '../ui/displayLabels'
+import { StatusBadge } from '../ui/StatusBadge'
 
 export function RecruiterDashboardPage() {
   const [view, setView] = useState<DashboardView | null>(null)
+  const [jobs, setJobs] = useState<Job[] | null>(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
     let cancelled = false
-    getRecruiterDashboard()
-      .then((data) => {
+    Promise.all([getRecruiterDashboard(), listOwnedJobs()])
+      .then(([dashboard, ownedJobs]) => {
         if (!cancelled) {
-          setView(data)
+          setView(dashboard)
+          setJobs(ownedJobs)
         }
       })
       .catch((err) => {
@@ -31,7 +37,7 @@ export function RecruiterDashboardPage() {
           navigate('/login')
           return
         }
-        setError(err instanceof Error ? err.message : 'Unable to load dashboard')
+        setError(hebrewError(err, 'לא ניתן לטעון את לוח הבקרה.'))
       })
     return () => {
       cancelled = true
@@ -45,39 +51,108 @@ export function RecruiterDashboardPage() {
 
   if (error) {
     return (
-      <main className="dashboard-page">
-        <p className="form-error">{error}</p>
+      <main className="page-message">
+        <p className="form-error" role="alert">{error}</p>
       </main>
     )
   }
 
-  if (view === null) {
+  if (view === null || jobs === null) {
     return (
-      <main className="dashboard-page">
-        <p>Loading…</p>
+      <main className="page-message">
+        <p>טוען…</p>
       </main>
     )
   }
 
   return (
-    <main className="dashboard-page">
-      <header className="dashboard-header">
+    <AppShell mode="recruiter" email={view.email} current="dashboard" onLogout={onLogout}>
+      <header className="page-header">
         <div>
-          <h1>{view.title}</h1>
-          <p>
-            Signed in as <strong>{view.email}</strong> in {view.mode} mode.
-          </p>
+          <h1>ניהול משרות</h1>
+          <p>צור ונהל את המשרות שלך במקום אחד</p>
         </div>
-        <button type="button" onClick={onLogout}>
-          Log out
+        <button type="button" onClick={() => navigate('/recruiter/jobs/new')}>
+          + משרה חדשה
         </button>
       </header>
-      <section className="dashboard-panel">
-        <p>
-          This is the Recruiter experience. Job management and applicant
-          review will be added in a later phase.
-        </p>
-      </section>
-    </main>
+
+      {jobs.length === 0 ? (
+        <section className="empty-state">
+          <h2>אין משרות עדיין</h2>
+          <p>כשתפרסמו משרה ראשונה, היא תופיע כאן לניהול ולמעקב.</p>
+          <button type="button" onClick={() => navigate('/recruiter/jobs/new')}>
+            יצירת משרה ראשונה
+          </button>
+        </section>
+      ) : (
+        <>
+          <div className="jobs-table-wrap">
+            <table className="jobs-table">
+              <thead>
+                <tr>
+                  <th>כותרת</th>
+                  <th>מיקום</th>
+                  <th>סטטוס</th>
+                  <th>עודכן</th>
+                  <th>פעולות</th>
+                </tr>
+              </thead>
+              <tbody>
+                {jobs.map((job) => (
+                  <tr key={job.id}>
+                    <td>{job.title}</td>
+                    <td>{job.location}</td>
+                    <td>
+                      <StatusBadge status={job.status} />
+                    </td>
+                    <td>{hebrewDate(job.updated_at)}</td>
+                    <td>
+                      <div className="table-actions">
+                        <button
+                          type="button"
+                          className="text-button"
+                          onClick={() => navigate(`/recruiter/jobs/${job.id}`)}
+                        >
+                          צפייה
+                        </button>
+                        <button
+                          type="button"
+                          className="text-button"
+                          onClick={() => navigate(`/recruiter/jobs/${job.id}/edit`)}
+                        >
+                          עריכה
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <ul className="job-cards">
+            {jobs.map((job) => (
+              <li key={job.id} className="job-card">
+                <div className="job-card-top">
+                  <h2>{job.title}</h2>
+                  <StatusBadge status={job.status} />
+                </div>
+                <p>{job.location}</p>
+                <p className="muted">עודכן לאחרונה: {hebrewDate(job.updated_at)}</p>
+                <div className="button-row">
+                  <button type="button" className="secondary-button" onClick={() => navigate(`/recruiter/jobs/${job.id}`)}>
+                    צפייה
+                  </button>
+                  <button type="button" className="secondary-button" onClick={() => navigate(`/recruiter/jobs/${job.id}/edit`)}>
+                    עריכה
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </AppShell>
   )
 }

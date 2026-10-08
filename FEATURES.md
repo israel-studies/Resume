@@ -162,6 +162,8 @@ Job information such as:
 
 \- Requirements.
 
+\- Location.
+
 \- Job status.
 
 \## Main Flow
@@ -186,8 +188,12 @@ A stored job opening that can be displayed to candidates.
 
 \- Only Recruiters can create and manage jobs.
 
-\- A job must contain the required information before it can be
-published.
+\- A recruiter can manage only jobs they own.
+
+\- A job must contain title, description, requirements, and location
+before it can be published.
+
+\- A recruiter can edit, close, and reopen an owned job.
 
 \- Closed jobs cannot receive new applications.
 
@@ -201,9 +207,13 @@ published.
 
 \## Acceptance Criteria
 
-\- An Recruiter can create a valid job.
+\- A Recruiter can create a valid job.
 
 \- The created job is stored in the system.
+
+\- A Recruiter can list, view, edit, close, and reopen owned jobs.
+
+\- A Recruiter cannot access another user's jobs.
 
 \- Available jobs can later be viewed by candidates.
 

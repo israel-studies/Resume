@@ -3,12 +3,13 @@
  */
 
 import { useState, type FormEvent } from 'react'
-import { ApiError, loginAccount, type LoginMode } from '../auth/authApi'
+import { loginAccount, type LoginMode } from '../auth/authApi'
 import {
   readLastLoginMode,
   writeLastLoginMode,
 } from '../auth/loginModePreference'
 import { navigate } from '../navigation'
+import { hebrewError } from '../ui/displayLabels'
 
 export function LoginPage() {
   const [email, setEmail] = useState('')
@@ -27,7 +28,7 @@ export function LoginPage() {
       writeLastLoginMode(session.mode)
       navigate(session.mode === 'recruiter' ? '/recruiter' : '/candidate')
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Login failed')
+      setError(hebrewError(err, 'ההתחברות נכשלה.'))
     } finally {
       setPending(false)
     }
@@ -36,27 +37,27 @@ export function LoginPage() {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <h1>Log in</h1>
-        <p className="auth-lead">
-          Use the same account as Candidate or Recruiter. Access is decided
-          by the server session, not by this selector.
-        </p>
+        <p className="auth-kicker">מערכת גיוס חכמה</p>
+        <h1>התחברות</h1>
+        <p className="auth-lead">ברוכים הבאים למערכת הגיוס החכמה</p>
         <form onSubmit={onSubmit}>
-          <label htmlFor="login-email">Email</label>
+          <label htmlFor="login-email">אימייל</label>
           <input
             id="login-email"
             name="email"
             type="email"
+            dir="ltr"
             autoComplete="email"
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
-          <label htmlFor="login-password">Password</label>
+          <label htmlFor="login-password">סיסמה</label>
           <input
             id="login-password"
             name="password"
             type="password"
+            dir="ltr"
             autoComplete="current-password"
             required
             value={password}
@@ -64,27 +65,29 @@ export function LoginPage() {
           />
 
           <fieldset className="mode-fieldset">
-            <legend>Login mode</legend>
-            <label className="choice">
-              <input
-                type="radio"
-                name="mode"
-                value="candidate"
-                checked={mode === 'candidate'}
-                onChange={() => setMode('candidate')}
-              />
-              Candidate
-            </label>
-            <label className="choice">
-              <input
-                type="radio"
-                name="mode"
-                value="recruiter"
-                checked={mode === 'recruiter'}
-                onChange={() => setMode('recruiter')}
-              />
-              Recruiter
-            </label>
+            <legend>כניסה בתור</legend>
+            <div className="mode-options">
+              <label className={mode === 'candidate' ? 'mode-card is-selected' : 'mode-card'}>
+                <input
+                  type="radio"
+                  name="mode"
+                  value="candidate"
+                  checked={mode === 'candidate'}
+                  onChange={() => setMode('candidate')}
+                />
+                <span>מועמד</span>
+              </label>
+              <label className={mode === 'recruiter' ? 'mode-card is-selected' : 'mode-card'}>
+                <input
+                  type="radio"
+                  name="mode"
+                  value="recruiter"
+                  checked={mode === 'recruiter'}
+                  onChange={() => setMode('recruiter')}
+                />
+                <span>מגייס</span>
+              </label>
+            </div>
           </fieldset>
 
           <label className="choice remember-me">
@@ -94,22 +97,21 @@ export function LoginPage() {
               checked={rememberMe}
               onChange={(event) => setRememberMe(event.target.checked)}
             />
-            Remember Me
+            זכור אותי
           </label>
           <p className="field-hint">
-            Remember Me keeps this browser signed in. It is separate from
-            the last selected login mode.
+            אפשרות זו שומרת את ההתחברות בדפדפן. היא נפרדת מבחירת המועמד או המגייס.
           </p>
 
-          {error ? <p className="form-error">{error}</p> : null}
+          {error ? <p className="form-error" role="alert">{error}</p> : null}
           <button type="submit" disabled={pending}>
-            {pending ? 'Signing in…' : 'Log in'}
+            {pending ? 'מתחבר…' : 'התחברות'}
           </button>
         </form>
         <p className="auth-footer">
-          Need an account?{' '}
+          אין לך חשבון?{' '}
           <button type="button" className="link-button" onClick={() => navigate('/register')}>
-            Register
+            הרשמה
           </button>
         </p>
       </section>

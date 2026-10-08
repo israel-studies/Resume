@@ -10,6 +10,8 @@ import {
   type DashboardView,
 } from '../auth/authApi'
 import { navigate } from '../navigation'
+import { AppShell } from '../ui/AppShell'
+import { hebrewError } from '../ui/displayLabels'
 
 export function CandidateDashboardPage() {
   const [view, setView] = useState<DashboardView | null>(null)
@@ -31,7 +33,7 @@ export function CandidateDashboardPage() {
           navigate('/login')
           return
         }
-        setError(err instanceof Error ? err.message : 'Unable to load dashboard')
+        setError(hebrewError(err, 'לא ניתן לטעון את לוח הבקרה.'))
       })
     return () => {
       cancelled = true
@@ -45,39 +47,34 @@ export function CandidateDashboardPage() {
 
   if (error) {
     return (
-      <main className="dashboard-page">
-        <p className="form-error">{error}</p>
+      <main className="page-message">
+        <p className="form-error" role="alert">{error}</p>
       </main>
     )
   }
 
   if (view === null) {
     return (
-      <main className="dashboard-page">
-        <p>Loading…</p>
+      <main className="page-message">
+        <p>טוען…</p>
       </main>
     )
   }
 
   return (
-    <main className="dashboard-page">
-      <header className="dashboard-header">
+    <AppShell mode="candidate" email={view.email} current="dashboard" onLogout={onLogout}>
+      <header className="page-header">
         <div>
-          <h1>{view.title}</h1>
-          <p>
-            Signed in as <strong>{view.email}</strong> in {view.mode} mode.
-          </p>
+          <h1>אזור המועמד</h1>
+          <p>כאן יופיעו חיפוש משרות והמועמדויות שלך בשלבים הבאים.</p>
         </div>
-        <button type="button" onClick={onLogout}>
-          Log out
-        </button>
       </header>
-      <section className="dashboard-panel">
+      <section className="empty-state">
+        <h2>חיפוש המשרות עדיין לא זמין</h2>
         <p>
-          This is the Candidate experience. Job search and applications will
-          be added in a later phase.
+          מסך זה שמור למועמדים בלבד. חיפוש משרות והגשת מועמדות יתווספו בשלב מאוחר יותר.
         </p>
       </section>
-    </main>
+    </AppShell>
   )
 }
