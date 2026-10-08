@@ -91,6 +91,8 @@ An authenticated server-side session containing user_id and mode.
 
 \- Email addresses must uniquely identify users.
 
+\- A password must be at least 8 characters.
+
 \- A user must be authenticated before accessing protected
 functionality.
 

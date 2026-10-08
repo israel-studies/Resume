@@ -52,7 +52,8 @@ The main goals of the system are:
 ## 3. User Identity and Login Modes
 
 The system has one User account type with one set of credentials
-(email and password).
+(email and password). A registration password MUST be at least 8
+characters.
 
 Candidate and Recruiter are not permanent account roles. They are
 authenticated usage modes selected at login.
@@ -225,7 +226,8 @@ job.
 ## 5. Functional Requirements
 
 -   **FR-001:** The system MUST support shared user registration and
-    authentication with one User account.
+    authentication with one User account. A registration password MUST
+    be at least 8 characters.
 -   **FR-002:** The system MUST support Candidate and Recruiter as
     login modes of the same account, not as permanent account types.
 -   **FR-003:** The system MUST restrict functionality according to the
@@ -334,6 +336,7 @@ recruitment workflow history.
 The initial version will handle essential error scenarios:
 
 -   Invalid login credentials.
+-   Registration with a password shorter than 8 characters.
 -   Unauthorized access to functionality belonging to another login
     mode.
 -   Attempt to apply to a job that does not exist or is no longer open.

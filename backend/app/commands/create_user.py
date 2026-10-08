@@ -2,6 +2,7 @@
 Creates a shared User account and records a UserRegistered event.
 """
 
+from backend.app.auth.account_validation import validate_registration
 from backend.app.auth.passwords import hash_password
 from backend.app.commands.base import Command
 from backend.app.events.store import append_event
@@ -11,6 +12,7 @@ from backend.app.models.user import User
 
 class CreateUserCommand(Command):
     def execute(self, email, password):
+        email = validate_registration(email, password)
         if db.session.query(User).filter_by(email=email).first() is not None:
             raise ValueError("email already exists")
 

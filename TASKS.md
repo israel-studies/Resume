@@ -180,21 +180,21 @@ T-001 to T-014
 
 \### Tasks
 
-\-   \[ \] T020 \\\[F-001\\\] Write authentication and login-mode tests.
+\-   \[x\] T020 \\\[F-001\\\] Write authentication and login-mode tests.
 
-\-   \[ \] T021 \\\[F-001\\\] Implement shared user registration.
+\-   \[x\] T021 \\\[F-001\\\] Implement shared user registration.
 
-\-   \[ \] T022 \\\[F-001\\\] Implement shared login with Candidate /
+\-   \[x\] T022 \\\[F-001\\\] Implement shared login with Candidate /
     Recruiter selector, Candidate default, last-mode UX preference,
     Remember Me as a separate setting, and server-side session mode.
 
-\-   \[ \] T023 \\\[F-001\\\] Implement backend session-mode
+\-   \[x\] T023 \\\[F-001\\\] Implement backend session-mode
     authorization, logout, and no in-app mode switch.
 
-\-   \[ \] T024 \\\[F-001\\\] Implement the required authentication UI
+\-   \[x\] T024 \\\[F-001\\\] Implement the required authentication UI
     and different Candidate / Recruiter destinations.
 
-\-   \[ \] T025 \\\[F-001\\\] Run T-001 to T-014 and fix failures.
+\-   \[x\] T025 \\\[F-001\\\] Run T-001 to T-014 and fix failures.
 
 \*\*Checkpoint:\*\* The same User can log in as Candidate or Recruiter,
 and mode authorization is enforced on the backend.

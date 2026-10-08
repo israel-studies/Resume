@@ -300,7 +300,16 @@ npm install
 
 ## הפעלת Frontend
 
-בשלב זה אומתה בניית הפרויקט:
+מהתיקייה `frontend`:
+
+```text
+cd frontend
+npm run dev
+```
+
+אימות שבוצע: Vite על `http://localhost:5173/`. בקשות `/api/*` מועברות ל-Flask ב-`http://127.0.0.1:5000` אחרי הסרת הקידומת `/api`.
+
+בניית TypeScript/Vite שאומתה:
 
 ```text
 cd frontend
@@ -317,7 +326,7 @@ npm run build
 .\.venv\Scripts\python.exe -m pytest backend/tests -q
 ```
 
-תוצאה שאומתה: `11 passed`.
+תוצאה שאומתה: `26 passed`.
 
 ה-suite משתמש ב-SQLite בזיכרון ואינו מתחבר ל-Supabase.
 
@@ -365,9 +374,9 @@ npm run build
 
 ## סטטוס הפרויקט
 
-Phase 1 ו-Phase 2 הושלמו: Flask רץ מקומית, pytest עובר מול SQLite, ומיגרציית Phase 2 רצה מול Supabase PostgreSQL.
+Phase 1, Phase 2 ו-Phase 3 הושלמו: Flask רץ מקומית, pytest עובר מול SQLite, הרשמה אמיתית נשמרה ב-Supabase, ומסכי Register/Login/Dashboard רצים דרך Vite.
 
-השלב הבא הוא Phase 3 ב-`TASKS.md` (Authentication & Role-Based Access).
+השלב הבא הוא Phase 4 ב-`TASKS.md` (Job Management).
 
 ---
 

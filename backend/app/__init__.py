@@ -7,7 +7,10 @@ import logging
 from flask import Flask
 
 from backend.app.config import load_config
+from backend.app.controllers.auth import bp as auth_bp
+from backend.app.controllers.candidate import bp as candidate_bp
 from backend.app.controllers.health import bp as health_bp
+from backend.app.controllers.recruiter import bp as recruiter_bp
 from backend.app.extensions import db, migrate
 
 
@@ -28,4 +31,7 @@ def create_app(config=None):
     from backend.app import models as _models  # noqa: F401
 
     app.register_blueprint(health_bp)
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(candidate_bp)
+    app.register_blueprint(recruiter_bp)
     return app

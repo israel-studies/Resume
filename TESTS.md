@@ -164,6 +164,8 @@ The normal pytest suite must not depend on a live cloud database connection.
 
 **Then:** One normal User account is created with email and password.
 The account does not have a permanent Candidate or Recruiter role.
+The password must be at least 8 characters. A shorter password is
+rejected and no User is created.
 
 ---
 
