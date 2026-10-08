@@ -33,20 +33,19 @@ where possible.
 
 ---
 
-\# F-001 -- Authentication & Role-Based Access
+\# F-001 -- Authentication and Login Modes
 
 \## Purpose
 
-Allow users to register and log in to the system and ensure that each
-user
-
-can access only the functionality allowed for their role.
+Allow a user to register one account and log in as Candidate or
+Recruiter. Access is determined by the authenticated session mode, not
+by a permanent account role.
 
 \## Actors
 
-\- Candidate
+\- User in Candidate mode
 
-\- HR Recruiter
+\- User in Recruiter mode
 
 \## Input
 
@@ -56,25 +55,37 @@ can access only the functionality allowed for their role.
 
 \- Password.
 
-\- User role.
+\- Selected login mode (Candidate or Recruiter).
 
 \## Main Flow
 
-1\. A user registers as a Candidate or HR Recruiter.
+1\. A user registers one shared account.
 
 2\. The system validates the registration information.
 
-3\. The user account is created.
+3\. A normal User account is created without a permanent role.
 
-4\. The user logs in using valid credentials.
+4\. The login screen shows a Candidate / Recruiter selector.
 
-5\. The system authenticates the user.
+5\. Candidate is selected by default on a first visit.
 
-6\. The system provides access according to the user's role.
+6\. The last selected mode may be remembered as a client-side UX
+preference only.
+
+7\. Remember Me is a separate setting from last-mode preference.
+
+8\. The user logs in with the same credentials and a selected mode.
+
+9\. The backend creates a session with user_id and mode.
+
+10\. The user is taken to the matching Candidate or Recruiter
+interface.
+
+11\. Switching mode requires logout and a new login.
 
 \## Output
 
-An authenticated user session with the appropriate permissions.
+An authenticated server-side session containing user_id and mode.
 
 \## Business Rules
 
@@ -83,28 +94,49 @@ An authenticated user session with the appropriate permissions.
 \- A user must be authenticated before accessing protected
 functionality.
 
-\- Candidates cannot access HR-only functionality.
+\- A Candidate session cannot access Recruiter-only functionality.
 
-\- HR Recruiters cannot perform actions as another user without
-authorization.
+\- A Recruiter session cannot access another user's Candidate-only
+private Application data.
+
+\- Frontend mode values must never be trusted as authorization.
+
+\- There is no in-app mode switch.
+
+\- Every registered user may choose Recruiter mode in the current MVP.
 
 \## Main Data
 
 \- User
 
-\- Role
+\- Authenticated session mode
 
-\- Authentication information
+\- Last-mode UX preference (client-side)
 
 \## Acceptance Criteria
 
-\- A registered user can log in using valid credentials.
+\- Shared registration creates one normal User account.
 
-\- Invalid credentials are rejected.
+\- The same credentials can log in as Candidate or Recruiter.
 
-\- Protected functionality requires authentication.
+\- Candidate is the first-time default login mode.
 
-\- Candidate and HR permissions are separated.
+\- Last selected mode is remembered only as a UX preference.
+
+\- Remember Me is separate from last-mode preference.
+
+\- Selected mode is stored in the server-side session.
+
+\- Candidate and Recruiter sessions cannot access each other's
+restricted operations.
+
+\- Frontend manipulation cannot bypass backend authorization.
+
+\- Logout invalidates the session.
+
+\- Changing mode requires logout and a new login.
+
+\- Candidate and Recruiter lead to different interfaces.
 
 ---
 
@@ -112,11 +144,11 @@ authorization.
 
 \## Purpose
 
-Allow HR Recruiters to create and manage job openings.
+Allow Recruiters to create and manage job openings.
 
 \## Actor
 
-\- HR Recruiter
+\- Recruiter
 
 \## Input
 
@@ -132,7 +164,7 @@ Job information such as:
 
 \## Main Flow
 
-1\. The HR Recruiter opens the job management area.
+1\. The Recruiter opens the job management area.
 
 2\. The recruiter creates a new job.
 
@@ -150,7 +182,7 @@ A stored job opening that can be displayed to candidates.
 
 \## Business Rules
 
-\- Only HR Recruiters can create and manage jobs.
+\- Only Recruiters can create and manage jobs.
 
 \- A job must contain the required information before it can be
 published.
@@ -161,13 +193,13 @@ published.
 
 \- Job
 
-\- HR Recruiter
+\- Recruiter
 
 \- Job Status
 
 \## Acceptance Criteria
 
-\- An HR Recruiter can create a valid job.
+\- An Recruiter can create a valid job.
 
 \- The created job is stored in the system.
 
@@ -428,11 +460,11 @@ system.
 
 \## Purpose
 
-Allow HR Recruiters to review Candidates who applied for a job.
+Allow Recruiters to review Candidates who applied for a job.
 
 \## Actor
 
-\- HR Recruiter
+\- Recruiter
 
 \## Input
 
@@ -440,7 +472,7 @@ Selected job and application.
 
 \## Main Flow
 
-1\. The HR Recruiter selects a job.
+1\. The Recruiter selects a job.
 
 2\. The system retrieves the applications for that job.
 
@@ -458,7 +490,7 @@ Applicant information for a selected job.
 
 \## Business Rules
 
-\- Only authorized HR Recruiters can access applicant management
+\- Only authorized Recruiters can access applicant management
 functionality.
 
 \- Applicant information must correspond to the selected job.
@@ -495,13 +527,13 @@ functionality.
 
 Evaluate the compatibility between a Candidate and a Job and provide an
 
-advisory evaluation to the HR Recruiter.
+advisory evaluation to the Recruiter.
 
 \## Actors
 
 \- AI Agent
 
-\- HR Recruiter
+\- Recruiter
 
 \## Input
 
@@ -593,12 +625,12 @@ application.
 
 \## Purpose
 
-Allow an HR Recruiter to make the final decision regarding an
+Allow an Recruiter to make the final decision regarding an
 application.
 
 \## Actor
 
-\- HR Recruiter
+\- Recruiter
 
 \## Input
 
@@ -612,7 +644,7 @@ application.
 
 \## Main Flow
 
-1\. The HR Recruiter opens an application.
+1\. The Recruiter opens an application.
 
 2\. Candidate and CV information is displayed.
 
@@ -634,12 +666,12 @@ Updated application status.
 
 \## Business Rules
 
-\- The final recruitment decision belongs to the HR Recruiter.
+\- The final recruitment decision belongs to the Recruiter.
 
 \- The AI recommendation does not automatically change application
 status.
 
-\- Only authorized HR Recruiters may accept or reject an application.
+\- Only authorized Recruiters may accept or reject an application.
 
 \## Main Data
 
@@ -671,12 +703,12 @@ status.
 
 \## Purpose
 
-Provide HR Recruiters with a high-level overview of recruitment
+Provide Recruiters with a high-level overview of recruitment
 activity.
 
 \## Actor
 
-\- HR Recruiter
+\- Recruiter
 
 \## Input
 
@@ -684,7 +716,7 @@ Current recruitment data.
 
 \## Main Flow
 
-1\. The HR Recruiter opens the dashboard.
+1\. The Recruiter opens the dashboard.
 
 2\. The system retrieves recruitment information using queries.
 
@@ -696,7 +728,7 @@ Current recruitment data.
 
 \## Output
 
-A recruitment overview for the HR Recruiter.
+A recruitment overview for the Recruiter.
 
 \## Business Rules
 

@@ -1,3 +1,7 @@
+"""
+Defines the immutable domain event record stored by the Event Store.
+"""
+
 from datetime import datetime, timezone
 
 from backend.app.extensions import db

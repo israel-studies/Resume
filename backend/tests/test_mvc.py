@@ -1,3 +1,7 @@
+"""
+Verifies that the health controller stays thin and returns the expected payload.
+"""
+
 from backend.app.controllers.health import health
 
 

@@ -1,3 +1,7 @@
+"""
+Exposes the health-check endpoint used to verify that Flask is running.
+"""
+
 from flask import Blueprint, jsonify
 
 bp = Blueprint("health", __name__)

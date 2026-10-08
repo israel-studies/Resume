@@ -1,21 +1,22 @@
+"""
+Creates a shared User account and records a UserRegistered event.
+"""
+
 from backend.app.auth.passwords import hash_password
 from backend.app.commands.base import Command
 from backend.app.events.store import append_event
 from backend.app.extensions import db
-from backend.app.models.user import VALID_ROLES, User
+from backend.app.models.user import User
 
 
 class CreateUserCommand(Command):
-    def execute(self, email, password, role):
-        if role not in VALID_ROLES:
-            raise ValueError("invalid role")
+    def execute(self, email, password):
         if db.session.query(User).filter_by(email=email).first() is not None:
             raise ValueError("email already exists")
 
         user = User(
             email=email,
             password_hash=hash_password(password),
-            role=role,
         )
         db.session.add(user)
         db.session.flush()
@@ -24,7 +25,7 @@ class CreateUserCommand(Command):
             event_type="UserRegistered",
             aggregate_type="User",
             aggregate_id=user.id,
-            payload={"email": user.email, "role": user.role},
+            payload={"email": user.email},
         )
         db.session.commit()
         return user

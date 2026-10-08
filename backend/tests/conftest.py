@@ -1,3 +1,7 @@
+"""
+Provides isolated SQLite fixtures for backend tests.
+"""
+
 import pytest
 from sqlalchemy.pool import StaticPool
 

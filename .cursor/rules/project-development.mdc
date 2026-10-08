@@ -90,10 +90,19 @@ Do not change a valid requirement simply to make a test pass.
 
 Enforce authorization on the backend, not only in the UI.
 
-Candidates must not access HR-only operations or another Candidate's private
+The system has one User account. Candidate and Recruiter are authenticated
+session modes, not permanent account types.
+
+Backend authorization must use the server-side session (`user_id` and `mode`).
+Frontend mode selection is a UX preference and must never be trusted as
+authorization.
+
+A Candidate session must not access Recruiter-only operations.
+A Recruiter session must not access another user's Candidate-only private
 Application data.
 
-Only authorized HR users may make final recruitment decisions.
+Only an authenticated Recruiter session may make the final recruitment
+decision.
 
 Do not hardcode secrets or credentials.
 
@@ -104,7 +113,58 @@ AI Candidate Evaluation is advisory.
 The AI Agent may analyze information and generate recommendations, but it must
 not automatically accept or reject a Candidate.
 
-The final recruitment decision belongs to an authorized HR Recruiter.
+The final recruitment decision belongs to an authenticated Recruiter session.
+
+## Organization and File Responsibility
+
+Keep folders and files organized by a clear responsibility.
+
+Every file and folder must have a meaningful, descriptive name.
+
+Do not create vague names such as `helpers.py`, `utils.py`, `stuff.py`,
+`temp.py`, or `misc.py` unless there is a genuinely well-defined reason.
+Prefer names that describe the responsibility.
+
+Do not create folders or files merely to make the architecture look
+sophisticated. Create a directory or module only when it has an actual
+responsibility and actual content.
+
+Keep related code together and respect the chosen architecture:
+
+- Flask Application Factory
+- MVC separation
+- CQRS: Commands for writes, Queries for reads
+- Event Store / pragmatic Event Sourcing
+- Independent AI process
+- Clear separation between relational persistence, vector/RAG concerns,
+  and MCP tools
+
+Avoid giant files with unrelated responsibilities. Split a file when it has
+accumulated clearly separate responsibilities, not based on arbitrary line
+counts.
+
+Avoid excessive fragmentation. Do not create many tiny files when one
+cohesive module is clearer.
+
+## Source File Headers
+
+Every project source-code file should begin with a short file-level
+comment or docstring explaining its current responsibility.
+
+Keep the header concise, normally 1–3 lines.
+
+The header must describe what the file is now. Whenever a meaningful change
+alters the responsibility of a file, update the header.
+
+Do not maintain a changelog in the header. Do not list every modification.
+Git history is responsible for change history.
+
+For configuration files or formats where comments are unsupported, invalid,
+undesirable, or would break tooling, do not force a header comment.
+
+Do not add headers to generated, vendor, lock, or tool-managed files merely
+to insert comments. Examples include generated migration internals where
+inappropriate, package lock files, and third-party files.
 
 ## Simplicity
 

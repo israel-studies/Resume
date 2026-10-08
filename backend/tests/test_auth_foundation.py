@@ -1,8 +1,12 @@
+"""
+Verifies password hashing and session-mode authorization helpers in isolation.
+"""
+
 from flask import Flask, jsonify
 
-from backend.app.auth.decorators import login_required, role_required
+from backend.app.auth.decorators import login_required, mode_required
+from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
 from backend.app.auth.passwords import hash_password, verify_password
-from backend.app.models.user import ROLE_CANDIDATE, ROLE_HR_RECRUITER
 
 
 def test_password_hash_is_not_plaintext_and_can_be_verified():
@@ -22,9 +26,9 @@ def _app_with_protected_routes():
     def protected():
         return jsonify(ok=True)
 
-    @app.get("/hr")
-    @role_required(ROLE_HR_RECRUITER)
-    def hr_only():
+    @app.get("/recruiter")
+    @mode_required(MODE_RECRUITER)
+    def recruiter_only():
         return jsonify(ok=True)
 
     return app
@@ -39,29 +43,29 @@ def test_login_required_rejects_anonymous_request():
     assert response.get_json()["error"] == "unauthenticated"
 
 
-def test_role_required_rejects_candidate_for_hr_role():
+def test_mode_required_rejects_candidate_mode_for_recruiter_operation():
     app = _app_with_protected_routes()
     client = app.test_client()
 
     with client.session_transaction() as session:
         session["user_id"] = 1
-        session["role"] = ROLE_CANDIDATE
+        session["mode"] = MODE_CANDIDATE
 
-    response = client.get("/hr")
+    response = client.get("/recruiter")
 
     assert response.status_code == 403
     assert response.get_json()["error"] == "forbidden"
 
 
-def test_role_required_allows_matching_hr_role():
+def test_mode_required_allows_matching_recruiter_mode():
     app = _app_with_protected_routes()
     client = app.test_client()
 
     with client.session_transaction() as session:
         session["user_id"] = 2
-        session["role"] = ROLE_HR_RECRUITER
+        session["mode"] = MODE_RECRUITER
 
-    response = client.get("/hr")
+    response = client.get("/recruiter")
 
     assert response.status_code == 200
     assert response.get_json() == {"ok": True}

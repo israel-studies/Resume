@@ -1,3 +1,7 @@
+"""
+Verifies Flask application factory startup and the health endpoint.
+"""
+
 from flask import Flask
 
 

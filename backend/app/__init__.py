@@ -1,3 +1,7 @@
+"""
+Creates the Flask application using the application factory.
+"""
+
 import logging
 
 from flask import Flask

@@ -1,3 +1,7 @@
+"""
+Provides reusable login and session-mode authorization decorators.
+"""
+
 from functools import wraps
 
 from flask import jsonify, session
@@ -13,13 +17,13 @@ def login_required(view):
     return wrapped
 
 
-def role_required(*allowed_roles):
+def mode_required(*allowed_modes):
     def decorator(view):
         @wraps(view)
         def wrapped(*args, **kwargs):
             if session.get("user_id") is None:
                 return jsonify(error="unauthenticated"), 401
-            if session.get("role") not in allowed_roles:
+            if session.get("mode") not in allowed_modes:
                 return jsonify(error="forbidden"), 403
             return view(*args, **kwargs)
 

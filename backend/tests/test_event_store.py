@@ -1,3 +1,7 @@
+"""
+Verifies Event Store versioning for a single aggregate.
+"""
+
 from backend.app.events.store import append_event
 from backend.app.extensions import db
 from backend.app.models.domain_event import DomainEvent

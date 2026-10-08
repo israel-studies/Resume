@@ -1,3 +1,7 @@
+"""
+Loads Flask configuration from environment variables without exposing secrets.
+"""
+
 import os
 
 from dotenv import load_dotenv

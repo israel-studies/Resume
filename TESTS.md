@@ -1,1011 +1,919 @@
-\# AI Recruitment System -- Test Specification
+# AI Recruitment System -- Test Specification
 
-\*\*Status:\*\* Draft  
-
-\*\*Related Documents:\*\* \`SPEC.md\`, \`ARCHITECTURE.md\`,
-\`FEATURES.md\`
+**Status:** Draft
+**Related Documents:** `SPEC.md`, `ARCHITECTURE.md`, `FEATURES.md`
 
 ---
 
-\## 1. Purpose
+## 1. Purpose
 
 This document defines the testing strategy and the main test scenarios
-for
-
-the AI Recruitment System.
+for the AI Recruitment System.
 
 The purpose of testing is to verify that:
 
-\- Functional requirements are implemented correctly.
-
-\- Each feature satisfies its acceptance criteria.
-
-\- Authentication and role-based authorization are enforced.
-
-\- Application data is stored correctly.
-
-\- Important domain events are persisted.
-
-\- The AI Agent operates independently from the Flask request lifecycle.
-
-\- RAG and vector retrieval work as expected.
-
-\- AI evaluations are stored and available to HR.
-
-\- Failures in AI or external services do not corrupt core application
-data.
+- Functional requirements are implemented correctly.
+- Each feature satisfies its acceptance criteria.
+- Authentication and session-mode authorization are enforced.
+- Application data is stored correctly.
+- Important domain events are persisted.
+- The AI Agent operates independently from the Flask request lifecycle.
+- RAG and vector retrieval work as expected.
+- AI evaluations are stored and available to a Recruiter session.
+- Failures in AI or external services do not corrupt core application data.
 
 Tests should be developed incrementally together with the corresponding
-
 features.
 
 ---
 
-\## 2. Testing Strategy
+## 2. Testing Strategy
 
 The project uses multiple levels of testing.
 
-\### 2.1 Unit Tests
+### 2.1 Unit Tests
 
 Unit tests verify individual pieces of application logic in isolation.
 
 Examples:
 
-\- Business rules.
+- Business rules.
+- Command validation.
+- Query behavior.
+- CV validation.
+- Application status rules.
+- Authorization logic.
 
-\- Command validation.
+### 2.2 Integration Tests
 
-\- Query behavior.
-
-\- CV validation.
-
-\- Application status rules.
-
-\- Authorization logic.
-
----
-
-\### 2.2 Integration Tests
-
-Integration tests verify that multiple components work correctly
-together.
+Integration tests verify that multiple components work correctly together.
 
 Examples:
 
-\- Flask endpoint with database persistence.
+- Flask endpoint with database persistence.
+- Application submission with domain event creation.
+- AI evaluation with database persistence.
+- Vector retrieval with the AI Agent.
+- MCP Tool integration.
 
-\- Application submission with domain event creation.
-
-\- AI evaluation with database persistence.
-
-\- Vector retrieval with the AI Agent.
-
-\- MCP Tool integration.
-
----
-
-\### 2.3 API Tests
+### 2.3 API Tests
 
 API tests verify Flask endpoint behavior.
 
 They verify:
 
-\- Valid requests.
+- Valid requests.
+- Invalid requests.
+- Authentication.
+- Authorization.
+- Response status.
+- Response data.
 
-\- Invalid requests.
+### 2.4 End-to-End Tests
 
-\- Authentication.
-
-\- Authorization.
-
-\- Response status.
-
-\- Response data.
-
----
-
-\### 2.4 End-to-End Tests
-
-End-to-End tests verify complete user workflows across multiple
-components.
+End-to-End tests verify complete user workflows across multiple components.
 
 The main End-to-End workflow is:
 
-\`\`\`text
-
-HR creates a Job
-
-        ↓
-
+```text
+User logs in as Recruiter
+        ↓
+Recruiter creates a Job
+        ↓
+Same user logs out and logs in as Candidate
+        ↓
 Candidate finds the Job
-
-        ↓
-
+        ↓
 Candidate uploads a CV
-
-        ↓
-
+        ↓
 Candidate applies
-
-        ↓
-
-Deep Agent evaluates the Application using RAG, internet search, and MCP
-Tools
-
-        ↓
-
-HR reviews the Candidate and AI Evaluation
-
-        ↓
-
-HR accepts or rejects the Application
-
-        ↓
-
-Candidate sees the updated status
-
-\`\`\`
+        ↓
+Deep Agent evaluates the Application using RAG, internet search, and MCP Tools
+        ↓
+User logs out and logs in as Recruiter
+        ↓
+Recruiter reviews the Candidate and AI Evaluation
+        ↓
+Recruiter accepts or rejects the Application
+        ↓
+User logs in as Candidate and sees the updated status
+```
 
 ---
 
-\## 3. Test Development Approach
+## 3. Test Development Approach
 
-Where practical, automated tests should be written before the
-corresponding
-
+Where practical, automated tests should be written before the corresponding
 feature implementation.
 
 The preferred development cycle is:
 
-\`\`\`text
-
+```text
 Define expected behavior
-
-        ↓
-
+        ↓
 Write test
-
-        ↓
-
+        ↓
 Run test and verify that it fails
-
-        ↓
-
+        ↓
 Implement required behavior
-
-        ↓
-
+        ↓
 Run test again
-
-        ↓
-
+        ↓
 Test passes
-
-        ↓
-
+        ↓
 Refactor if necessary
+```
 
-\`\`\`
-
-A completed feature should not break tests belonging to previously
-completed
-
+A completed feature should not break tests belonging to previously completed
 features.
 
 ---
 
-\## 4. Test Environment
+## 4. Test Environment
 
-Backend automated tests will use \`pytest\`.
+Backend automated tests will use `pytest`.
 
 Tests should:
 
-\- Use isolated test data.
-
-\- Avoid dependency on production data.
-
-\- Be repeatable.
-
-\- Clean up or isolate created data.
-
-\- Mock external services when testing internal application logic.
+- Use isolated test data.
+- Avoid dependency on production data.
+- Be repeatable.
+- Clean up or isolate created data.
+- Mock external services when testing internal application logic.
 
 External AI providers, internet-search services, and MCP services may be
-mocked
+mocked during unit and application integration testing.
 
-during unit and application integration testing.
+Dedicated integration tests may use real external services when necessary.
 
-Dedicated integration tests may use real external services when
-necessary.
-
----
-
-\# 5. Feature Test Scenarios
+The normal pytest suite must not depend on a live cloud database connection.
 
 ---
 
-\## F-001 -- Authentication & Role-Based Access
-
-\### T-001 -- Successful Login
-
-\*\*Given:\*\* A registered user exists.
-
-\*\*When:\*\* The user submits valid credentials.
-
-\*\*Then:\*\* The user is authenticated and receives access according to
-their role.
+# 5. Feature Test Scenarios
 
 ---
 
-\### T-002 -- Invalid Login
+## F-001 -- Authentication and Login Modes
 
-\*\*Given:\*\* Invalid credentials are provided.
+### T-001 -- Shared Registration Creates One User
 
-\*\*When:\*\* A login attempt is submitted.
+**Given:** Valid registration information is provided.
 
-\*\*Then:\*\* Authentication is rejected and protected functionality
-remains
+**When:** A user registers.
 
+**Then:** One normal User account is created with email and password.
+The account does not have a permanent Candidate or Recruiter role.
+
+---
+
+### T-002 -- Same Credentials Login as Candidate
+
+**Given:** A registered User exists.
+
+**When:** The user logs in with valid credentials and Candidate mode.
+
+**Then:** An authenticated Candidate session is created and the Candidate
+experience is available.
+
+---
+
+### T-003 -- Same Credentials Login as Recruiter
+
+**Given:** The same registered User exists.
+
+**When:** The user logs in with the same credentials and Recruiter mode.
+
+**Then:** An authenticated Recruiter session is created and the Recruiter
+experience is available.
+
+---
+
+### T-004 -- Candidate Is First-Time Default Mode
+
+**Given:** The login screen is opened for the first time on a browser.
+
+**When:** No previous login-mode preference exists.
+
+**Then:** Candidate is the selected default mode, and Recruiter remains
+clearly available.
+
+---
+
+### T-005 -- Last Selected Mode Is Remembered as UX Preference
+
+**Given:** The user previously logged in as Recruiter on this browser.
+
+**When:** The login screen is opened again.
+
+**Then:** Recruiter is preselected as a client-side UX preference only.
+The preference does not grant authorization.
+
+---
+
+### T-006 -- Remember Me Is Separate From Last-Mode Preference
+
+**Given:** The login screen exposes both Remember Me and last-mode memory.
+
+**When:** Either option is used.
+
+**Then:** Remember Me and last selected login mode remain separate
+concepts and are not treated as the same setting.
+
+---
+
+### T-007 -- Selected Mode Becomes Server-Side Session Context
+
+**Given:** A registered User submits valid credentials and a selected mode.
+
+**When:** Authentication succeeds.
+
+**Then:** The backend session stores `user_id` and `mode`.
+Authorization uses that server-side session, not the frontend selector.
+
+---
+
+### T-008 -- Candidate Session Cannot Access Recruiter Operations
+
+**Given:** An authenticated Candidate session.
+
+**When:** The user attempts a Recruiter-only backend operation.
+
+**Then:** Access is denied.
+
+---
+
+### T-009 -- Recruiter Session Cannot Access Candidate-Only Operations
+
+**Given:** An authenticated Recruiter session.
+
+**When:** The user attempts a Candidate-only private operation that is
+not allowed in Recruiter mode.
+
+**Then:** Access is denied.
+
+---
+
+### T-010 -- Frontend Manipulation Cannot Bypass Authorization
+
+**Given:** An authenticated Candidate session.
+
+**When:** Frontend mode values or HTTP requests are manipulated to appear
+as Recruiter.
+
+**Then:** Recruiter-only backend operations remain forbidden.
+
+---
+
+### T-011 -- Logout Invalidates The Session
+
+**Given:** An authenticated session exists.
+
+**When:** The user logs out.
+
+**Then:** The authenticated session is invalidated and protected
+functionality is inaccessible.
+
+---
+
+### T-012 -- Changing Mode Requires Logout And New Login
+
+**Given:** The user is logged in as Candidate.
+
+**When:** The user wants to use Recruiter mode.
+
+**Then:** The user must log out, return to login, select Recruiter, and
+log in again. No in-app mode switch exists.
+
+---
+
+### T-013 -- Different Experiences After Login
+
+**Given:** The same User can log in in either mode.
+
+**When:** The user logs in as Candidate or as Recruiter.
+
+**Then:** Each mode leads to a different interface or dashboard and
+exposes the functionality belonging to that mode.
+
+---
+
+### T-014 -- Invalid Login
+
+**Given:** Invalid credentials are provided.
+
+**When:** A login attempt is submitted.
+
+**Then:** Authentication is rejected and protected functionality remains
 inaccessible.
 
 ---
 
-\### T-003 -- Candidate Cannot Access HR Functionality
+## F-002 -- Job Management
 
-\*\*Given:\*\* An authenticated Candidate.
+### T-015 -- Create Valid Job
 
-\*\*When:\*\* The Candidate attempts to access HR-only functionality.
+**Given:** An authenticated Recruiter session.
 
-\*\*Then:\*\* Access is denied.
+**When:** The recruiter submits valid job information.
 
----
-
-\### T-004 -- HR Access
-
-\*\*Given:\*\* An authenticated HR Recruiter.
-
-\*\*When:\*\* The recruiter accesses authorized HR functionality.
-
-\*\*Then:\*\* Access is allowed.
+**Then:** The Job is created and stored.
 
 ---
 
-\## F-002 -- Job Management
+### T-016 -- Unauthorized Job Creation
 
-\### T-005 -- Create Valid Job
+**Given:** An authenticated Candidate session.
 
-\*\*Given:\*\* An authenticated HR Recruiter.
+**When:** The user attempts to create a Job.
 
-\*\*When:\*\* Valid job information is submitted.
-
-\*\*Then:\*\*
-
-\- The Job is created.
-
-\- The Job is stored in the database.
-
-\- A \`JobCreated\` event is recorded.
+**Then:** The operation is rejected.
 
 ---
 
-\### T-006 -- Unauthorized Job Creation
+### T-017 -- Missing Required Job Information
 
-\*\*Given:\*\* An authenticated Candidate.
+**Given:** An authenticated Recruiter session.
 
-\*\*When:\*\* The Candidate attempts to create a Job.
+**When:** Required job information is missing.
 
-\*\*Then:\*\* The request is rejected.
-
----
-
-\### T-007 -- Missing Required Job Information
-
-\*\*Given:\*\* An authenticated HR Recruiter.
-
-\*\*When:\*\* Required Job information is missing.
-
-\*\*Then:\*\* The Job is not created and a validation error is returned.
+**Then:** The Job is not created.
 
 ---
 
-\## F-003 -- Job Discovery
+## F-003 -- Job Discovery
 
-\### T-008 -- View Available Jobs
+### T-018 -- View Available Jobs
 
-\*\*Given:\*\* Open Jobs exist.
+**Given:** Open Jobs exist.
 
-\*\*When:\*\* A Candidate requests the available Jobs.
+**When:** A Candidate session requests available Jobs.
 
-\*\*Then:\*\* The open Jobs are returned.
-
----
-
-\### T-009 -- Search Jobs
-
-\*\*Given:\*\* Multiple Jobs exist.
-
-\*\*When:\*\* A Candidate searches using relevant Job information.
-
-\*\*Then:\*\* Matching Jobs are returned.
+**Then:** Open Jobs are displayed.
 
 ---
 
-\### T-010 -- View Job Details
+### T-019 -- Search Jobs
 
-\*\*Given:\*\* A Job exists.
+**Given:** Multiple Jobs exist.
 
-\*\*When:\*\* A Candidate selects the Job.
+**When:** A Candidate session searches for Jobs.
 
-\*\*Then:\*\* The Job description and requirements are displayed.
-
----
-
-\### T-011 -- Closed Job Cannot Receive Applications
-
-\*\*Given:\*\* A Job is closed.
-
-\*\*When:\*\* A Candidate attempts to apply.
-
-\*\*Then:\*\* The Application is rejected.
+**Then:** Matching Jobs are returned.
 
 ---
 
-\## F-004 -- CV Management
+### T-020 -- View Job Details
 
-\### T-012 -- Upload Valid CV
+**Given:** A Job exists.
 
-\*\*Given:\*\* An authenticated Candidate has a valid PDF CV.
+**When:** A Candidate session opens the Job.
 
-\*\*When:\*\* The Candidate uploads the CV.
-
-\*\*Then:\*\*
-
-\- The CV information is stored.
-
-\- Readable text is extracted successfully.
+**Then:** The Job description and requirements are displayed.
 
 ---
 
-\### T-013 -- Unsupported CV Format
+### T-021 -- Closed Job Cannot Receive Applications
 
-\*\*Given:\*\* A Candidate selects an unsupported file type.
+**Given:** A Job is closed.
 
-\*\*When:\*\* The Candidate attempts to upload it.
+**When:** A Candidate session attempts to apply.
 
-\*\*Then:\*\* The file is rejected.
-
----
-
-\### T-014 -- Unreadable PDF
-
-\*\*Given:\*\* A PDF contains no extractable readable text.
-
-\*\*When:\*\* The system processes the CV.
-
-\*\*Then:\*\*
-
-\- CV processing fails safely.
-
-\- The Candidate receives an appropriate error.
-
-\- No invalid CV is used for AI evaluation.
+**Then:** The application is rejected.
 
 ---
 
-\### T-015 -- Missing CV
+## F-004 -- CV Management
 
-\*\*Given:\*\* A CV is required for an Application.
+### T-022 -- Upload Valid CV
 
-\*\*When:\*\* The Candidate attempts to apply without a valid CV.
+**Given:** An authenticated Candidate session and a valid PDF CV.
 
-\*\*Then:\*\* The Application is rejected.
+**When:** The CV is uploaded.
 
----
-
-\## F-005 -- Job Application
-
-\### T-016 -- Successful Application
-
-\*\*Given:\*\*
-
-\- An authenticated Candidate.
-
-\- An open Job.
-
-\- A valid CV.
-
-\*\*When:\*\* The Candidate submits an Application.
-
-\*\*Then:\*\*
-
-\- The Application is stored.
-
-\- It is associated with the correct Candidate.
-
-\- It is associated with the correct Job.
-
-\- It references the correct CV.
-
-\- An \`ApplicationSubmitted\` event is recorded.
+**Then:** The CV is stored and readable text can be extracted.
 
 ---
 
-\### T-017 -- Apply to Nonexistent Job
+### T-023 -- Unsupported CV Format
 
-\*\*Given:\*\* The requested Job does not exist.
+**Given:** A non-PDF file is provided.
 
-\*\*When:\*\* A Candidate attempts to apply.
+**When:** An upload is attempted.
 
-\*\*Then:\*\* The Application is rejected.
-
----
-
-\### T-018 -- Apply to Closed Job
-
-\*\*Given:\*\* A Job exists but is closed.
-
-\*\*When:\*\* A Candidate attempts to apply.
-
-\*\*Then:\*\* The Application is rejected.
+**Then:** The file is rejected.
 
 ---
 
-\### T-019 -- Application Ownership
+### T-024 -- Unreadable PDF
 
-\*\*Given:\*\* Multiple Candidates exist.
+**Given:** A PDF from which text cannot be extracted.
 
-\*\*When:\*\* Candidate A submits an Application.
+**When:** The file is processed.
 
-\*\*Then:\*\* The Application belongs only to Candidate A.
-
----
-
-\## F-006 -- Candidate Application Tracking
-
-\### T-020 -- View Own Applications
-
-\*\*Given:\*\* A Candidate has submitted Applications.
-
-\*\*When:\*\* The Candidate opens the Applications area.
-
-\*\*Then:\*\* Their Applications and current statuses are displayed.
+**Then:** The user is informed that the document cannot be processed.
 
 ---
 
-\### T-021 -- Application Privacy
+### T-025 -- Missing CV
 
-\*\*Given:\*\* Candidate A and Candidate B have different Applications.
+**Given:** A CV is required for an application.
 
-\*\*When:\*\* Candidate A requests their Applications.
+**When:** No CV is provided.
 
-\*\*Then:\*\* Candidate B's Applications are not returned.
-
----
-
-\### T-022 -- Updated Application Status
-
-\*\*Given:\*\* HR has changed the status of an Application.
-
-\*\*When:\*\* The Candidate views their Applications.
-
-\*\*Then:\*\* The updated status is displayed.
+**Then:** The application is not accepted.
 
 ---
 
-\## F-007 -- HR Applicant Management
+## F-005 -- Job Application
 
-\### T-023 -- View Applicants for Job
+### T-026 -- Successful Application
 
-\*\*Given:\*\* A Job has Applications.
+**Given:** An authenticated Candidate session, an open Job, and a valid CV.
 
-\*\*When:\*\* HR opens the applicant list for that Job.
+**When:** The Candidate applies.
 
-\*\*Then:\*\* The Applicants are displayed in a table.
-
----
-
-\### T-024 -- View Applicant Details
-
-\*\*Given:\*\* An Application exists.
-
-\*\*When:\*\* HR selects the Application.
-
-\*\*Then:\*\* Candidate and CV information is displayed.
+**Then:** The Application is stored and an `ApplicationSubmitted` event
+is recorded.
 
 ---
 
-\### T-025 -- Unauthorized Applicant Access
+### T-027 -- Apply to Nonexistent Job
 
-\*\*Given:\*\* A Candidate is authenticated.
+**Given:** The selected Job does not exist.
 
-\*\*When:\*\* The Candidate attempts to access HR applicant information.
+**When:** An application is submitted.
 
-\*\*Then:\*\* Access is denied.
-
----
-
-\## F-008 -- AI Candidate Evaluation
-
-\### T-026 -- Successful AI Evaluation
-
-\*\*Given:\*\*
-
-\- A valid Application exists.
-
-\- Extracted CV text is available.
-
-\- Job requirements are available.
-
-\*\*When:\*\* The independent AI Agent processes the Application.
-
-\*\*Then:\*\*
-
-\- Candidate information is analyzed.
-
-\- Job requirements are analyzed.
-
-\- An AI Evaluation is generated.
-
-\- The Evaluation is associated with the correct Application.
-
-\- The Evaluation is stored.
-
-\- An \`AIEvaluationCompleted\` event is recorded.
+**Then:** The operation is rejected.
 
 ---
 
-\### T-027 -- RAG Retrieval
+### T-028 -- Apply to Closed Job
 
-\*\*Given:\*\* Relevant embedded CV information exists in the Vector
-Database.
+**Given:** The selected Job is closed.
 
-\*\*When:\*\* The AI Agent performs semantic retrieval.
+**When:** An application is submitted.
 
-\*\*Then:\*\* Relevant information is returned and made available to the
+**Then:** The operation is rejected.
 
+---
+
+### T-029 -- Application Ownership
+
+**Given:** An Application belongs to one User.
+
+**When:** Another authenticated Candidate session requests that
+Application.
+
+**Then:** Access is denied.
+
+---
+
+## F-006 -- Candidate Application Tracking
+
+### T-030 -- View Own Applications
+
+**Given:** An authenticated Candidate session with submitted Applications.
+
+**When:** The user requests their Applications.
+
+**Then:** Only that user's Applications are returned.
+
+---
+
+### T-031 -- Application Privacy
+
+**Given:** Multiple Users have Applications.
+
+**When:** One Candidate session requests Application data.
+
+**Then:** Other users' Applications are not returned.
+
+---
+
+### T-032 -- Updated Application Status
+
+**Given:** A Recruiter session has updated an Application status.
+
+**When:** The owning Candidate session views the Application.
+
+**Then:** The updated status is displayed.
+
+---
+
+## F-007 -- Recruiter Applicant Management
+
+### T-033 -- View Applicants for Job
+
+**Given:** An authenticated Recruiter session and a Job with applicants.
+
+**When:** The Recruiter opens the applicants view.
+
+**Then:** Applicants for that Job are displayed.
+
+---
+
+### T-034 -- View Applicant Details
+
+**Given:** An authenticated Recruiter session.
+
+**When:** The Recruiter opens an applicant.
+
+**Then:** Candidate and CV information are available.
+
+---
+
+### T-035 -- Unauthorized Applicant Access
+
+**Given:** An authenticated Candidate session.
+
+**When:** The user attempts to access Recruiter applicant information.
+
+**Then:** Access is denied.
+
+---
+
+## F-008 -- AI Candidate Evaluation
+
+### T-036 -- Successful AI Evaluation
+
+**Given:**
+
+- A valid Application exists.
+- Extracted CV text is available.
+- Job requirements are available.
+
+**When:** The independent AI Agent processes the Application.
+
+**Then:**
+
+- Candidate information is analyzed.
+- Job requirements are analyzed.
+- An AI Evaluation is generated.
+- The Evaluation is associated with the correct Application.
+- The Evaluation is stored.
+- An `AIEvaluationCompleted` event is recorded.
+
+---
+
+### T-037 -- RAG Retrieval
+
+**Given:** Relevant embedded CV information exists in the Vector Database.
+
+**When:** The AI Agent performs semantic retrieval.
+
+**Then:** Relevant information is returned and made available to the
 evaluation process.
 
 ---
 
-\### T-028 -- AI Processing Failure
+### T-038 -- AI Processing Failure
 
-\*\*Given:\*\* An Application is waiting for AI evaluation.
+**Given:** An Application is waiting for AI evaluation.
 
-\*\*When:\*\* AI processing fails.
+**When:** AI processing fails.
 
-\*\*Then:\*\*
+**Then:**
 
-\- The Application remains stored.
-
-\- Candidate data remains stored.
-
-\- Job data remains stored.
-
-\- The system records or exposes that evaluation was not completed.
-
-\- The failure does not corrupt existing application data.
+- The Application remains stored.
+- Candidate data remains stored.
+- Job data remains stored.
+- The system records or exposes that evaluation was not completed.
+- The failure does not corrupt existing application data.
 
 ---
 
-\### T-029 -- AI Does Not Make Final Hiring Decision
+### T-039 -- AI Does Not Make Final Hiring Decision
 
-\*\*Given:\*\* The AI Agent completes an Evaluation.
+**Given:** The AI Agent completes an Evaluation.
 
-\*\*When:\*\* The Evaluation is stored.
+**When:** The Evaluation is stored.
 
-\*\*Then:\*\* The Application is not automatically accepted or rejected.
-
----
-
-\### T-030 -- Independent Agent Processing
-
-\*\*Given:\*\* The Flask application is serving normal requests.
-
-\*\*When:\*\* The AI Agent processes an Application.
-
-\*\*Then:\*\* The Agent operates independently and the original web
-request does
-
-not need to remain open until AI processing completes.
+**Then:** The Application is not automatically accepted or rejected.
 
 ---
 
-\## F-009 -- HR Recruitment Decision
+### T-040 -- Independent Agent Processing
 
-\### T-034 -- Accept Application
+**Given:** The Flask application is serving normal requests.
 
-\*\*Given:\*\* HR is reviewing a valid Application.
+**When:** The AI Agent processes an Application.
 
-\*\*When:\*\* HR accepts the Application.
-
-\*\*Then:\*\*
-
-\- The Application status is updated.
-
-\- An \`ApplicationAccepted\` event is recorded.
+**Then:** The Agent operates independently and the original web request
+does not need to remain open until AI processing completes.
 
 ---
 
-\### T-035 -- Reject Application
+## F-009 -- Recruiter Recruitment Decision
 
-\*\*Given:\*\* HR is reviewing a valid Application.
+### T-041 -- Accept Application
 
-\*\*When:\*\* HR rejects the Application.
+**Given:** A Recruiter session is reviewing a valid Application.
 
-\*\*Then:\*\*
+**When:** The Recruiter accepts the Application.
 
-\- The Application status is updated.
+**Then:**
 
-\- An \`ApplicationRejected\` event is recorded.
-
----
-
-\### T-036 -- Unauthorized Recruitment Decision
-
-\*\*Given:\*\* A Candidate is authenticated.
-
-\*\*When:\*\* The Candidate attempts to accept or reject an Application.
-
-\*\*Then:\*\* The operation is rejected.
+- The Application status is updated.
+- An `ApplicationAccepted` event is recorded.
 
 ---
 
-\### T-037 -- HR May Disagree with AI
+### T-042 -- Reject Application
 
-\*\*Given:\*\* An AI Evaluation recommends a particular result.
+**Given:** A Recruiter session is reviewing a valid Application.
 
-\*\*When:\*\* HR makes a different final decision.
+**When:** The Recruiter rejects the Application.
 
-\*\*Then:\*\* The HR decision is stored successfully.
+**Then:**
+
+- The Application status is updated.
+- An `ApplicationRejected` event is recorded.
+
+---
+
+### T-043 -- Unauthorized Recruitment Decision
+
+**Given:** A Candidate session is authenticated.
+
+**When:** The user attempts to accept or reject an Application.
+
+**Then:** The operation is rejected.
+
+---
+
+### T-044 -- Recruiter May Disagree with AI
+
+**Given:** An AI Evaluation recommends a particular result.
+
+**When:** A Recruiter session makes a different final decision.
+
+**Then:** The Recruiter decision is stored successfully.
 
 The AI recommendation remains advisory.
 
 ---
 
-\## F-010 -- Recruitment Dashboard
+## F-010 -- Recruitment Dashboard
 
-\### T-035 -- Display Open Jobs
+### T-045 -- Display Open Jobs
 
-\*\*Given:\*\* Open and closed Jobs exist.
+**Given:** Open and closed Jobs exist.
 
-\*\*When:\*\* HR opens the Dashboard.
+**When:** A Recruiter session opens the Dashboard.
 
-\*\*Then:\*\* Open Jobs are correctly displayed.
-
----
-
-\### T-036 -- Applicant Counts
-
-\*\*Given:\*\* Jobs contain different numbers of Applications.
-
-\*\*When:\*\* HR opens the Dashboard.
-
-\*\*Then:\*\* The correct Applicant count is displayed for each Job.
+**Then:** Open Jobs are correctly displayed.
 
 ---
 
-\### T-037 -- Dashboard Query Is Read-Only
+### T-046 -- Applicant Counts
 
-\*\*Given:\*\* Recruitment data exists.
+**Given:** Jobs contain different numbers of Applications.
 
-\*\*When:\*\* Dashboard information is requested.
+**When:** A Recruiter session opens the Dashboard.
 
-\*\*Then:\*\* The Query retrieves information without modifying system
-state.
+**Then:** The correct Applicant count is displayed for each Job.
 
 ---
 
-\# 6. Architecture Verification
+### T-047 -- Dashboard Query Is Read-Only
+
+**Given:** Recruitment data exists.
+
+**When:** Dashboard information is requested.
+
+**Then:** The Query retrieves information without modifying system state.
+
+---
+
+# 6. Architecture Verification
 
 Functional correctness alone is not sufficient.
 
 The implementation must also satisfy the architecture defined in
-
-\`ARCHITECTURE.md\`.
-
----
-
-\### AT-001 -- CQRS Separation
-
-\*\*Verify that:\*\*
-
-\- State-changing operations use Commands.
-
-\- Read-only operations use Queries.
-
-\- Queries do not modify system state.
+`ARCHITECTURE.md`.
 
 ---
 
-\### AT-002 -- MVC Separation
+### AT-001 -- CQRS Separation
 
-\*\*Verify that:\*\*
+**Verify that:**
 
-\- Controllers handle incoming requests.
-
-\- Controllers delegate business operations.
-
-\- Complex business logic is not placed directly inside Controllers.
-
-\- Data/domain responsibilities remain separated from presentation
-concerns.
+- State-changing operations use Commands.
+- Read-only operations use Queries.
+- Queries do not modify system state.
 
 ---
 
-\### AT-003 -- Event Persistence
+### AT-002 -- MVC Separation
 
-\*\*Verify that important state changes generate the required Domain
-Events.\*\*
+**Verify that:**
+
+- Controllers handle incoming requests.
+- Controllers delegate business operations.
+- Complex business logic is not placed directly inside Controllers.
+- Data/domain responsibilities remain separated from presentation concerns.
+
+---
+
+### AT-003 -- Event Persistence
+
+**Verify that important state changes generate the required Domain Events.**
 
 Examples:
 
-\- \`JobCreated\`
+- `JobCreated`
+- `ApplicationSubmitted`
+- `AIEvaluationCompleted`
+- `ApplicationAccepted`
+- `ApplicationRejected`
 
-\- \`ApplicationSubmitted\`
-
-\- \`AIEvaluationCompleted\`
-
-\- \`ApplicationAccepted\`
-
-\- \`ApplicationRejected\`
-
----
-
-\### AT-004 -- Independent AI Agent
-
-\*\*Verify that:\*\*
-
-\- The Agent runs independently from the Flask request lifecycle.
-
-\- Flask can continue serving normal requests while AI evaluation is
-running.
+This verifies event persistence. It does not by itself mean that full
+Event Sourcing has been implemented.
 
 ---
 
-\### AT-005 -- Relational and Vector Database Separation
+### AT-004 -- Independent AI Agent
 
-\*\*Verify that:\*\*
+**Verify that:**
 
-\- Transactional system data is stored in the relational database.
-
-\- Embeddings are stored in the Vector Database.
-
-\- Vector storage is used for semantic retrieval rather than primary
-
-transactional persistence.
+- The Agent runs independently from the Flask request lifecycle.
+- Flask can continue serving normal requests while AI evaluation is running.
 
 ---
 
-\### AT-006 -- MCP Tool Integration
+### AT-005 -- Relational and Vector Database Separation
 
-\*\*Verify that:\*\*
+**Verify that:**
 
-\- Required MCP Tools expose their expected interfaces.
-
-\- The AI Agent can invoke the Tools.
-
-\- Tool failure can be handled without corrupting Application data.
+- Transactional system data is stored in the relational database.
+- Embeddings are stored in the Vector Database.
+- Vector storage is used for semantic retrieval rather than primary
+  transactional persistence.
 
 ---
 
-\# 7. Quality and Failure Scenarios
+### AT-006 -- MCP Tool Integration
+
+**Verify that:**
+
+- Required MCP Tools expose their expected interfaces.
+- The AI Agent can invoke the Tools.
+- Tool failure can be handled without corrupting Application data.
+
+---
+
+# 7. Quality and Failure Scenarios
 
 Quality requirements should be concrete enough to verify.
 
-For the initial project version, the following scenarios are considered
-
-important.
-
 ---
 
-\### QS-001 -- Authorization Security
+### QS-001 -- Authorization Security
 
-\*\*Context:\*\* Protected Candidate or HR functionality.
+**Context:** Protected Candidate or Recruiter functionality.
 
-\*\*Stimulus:\*\* A user attempts to access functionality not allowed
-for their role.
+**Stimulus:** A session attempts to access functionality not allowed for
+its authenticated mode.
 
-\*\*Expected Response:\*\* Access is denied and protected information is
-not
-
+**Expected Response:** Access is denied and protected information is not
 returned.
 
 ---
 
-\### QS-002 -- AI Failure Reliability
+### QS-002 -- AI Failure Reliability
 
-\*\*Context:\*\* A valid Application has already been stored.
+**Context:** A valid Application has already been stored.
 
-\*\*Stimulus:\*\* AI evaluation fails because of an AI, RAG, or external
-service
+**Stimulus:** AI evaluation fails because of an AI, RAG, or external
+service failure.
 
-failure.
-
-\*\*Expected Response:\*\* Core Application, Candidate, Job, and CV data
-remain
-
+**Expected Response:** Core Application, Candidate, Job, and CV data remain
 intact and the evaluation can be identified as incomplete or failed.
 
 ---
 
-\### QS-003 -- Data Isolation
+### QS-003 -- Data Isolation
 
-\*\*Context:\*\* Multiple Candidates use the system.
+**Context:** Multiple Users use the system in Candidate mode.
 
-\*\*Stimulus:\*\* A Candidate requests their Applications.
+**Stimulus:** A Candidate session requests Applications.
 
-\*\*Expected Response:\*\* Only Applications belonging to that
-authenticated
-
-Candidate are returned.
+**Expected Response:** Only Applications belonging to that authenticated
+User are returned.
 
 ---
 
-\### QS-004 -- AI Processing Independence
+### QS-004 -- AI Processing Independence
 
-\*\*Context:\*\* The AI Agent is evaluating an Application.
+**Context:** The AI Agent is evaluating an Application.
 
-\*\*Stimulus:\*\* Another user sends a normal web request to Flask.
+**Stimulus:** Another user sends a normal web request to Flask.
 
-\*\*Expected Response:\*\* The web request can be processed
-independently from the
-
-ongoing AI evaluation.
+**Expected Response:** The web request can be processed independently from
+the ongoing AI evaluation.
 
 ---
 
-\# 8. End-to-End Acceptance Test
+# 8. End-to-End Acceptance Test
 
-\## E2E-001 -- Complete Recruitment Workflow
+## E2E-001 -- Complete Recruitment Workflow
 
-\*\*Given:\*\*
+**Given:**
 
-\- An HR Recruiter account exists.
+- One registered User account exists.
 
-\- A Candidate account exists.
+**When:**
 
-\*\*When:\*\*
+1. The user logs in as Recruiter.
+2. The Recruiter creates an open Job.
+3. The user logs out and logs in as Candidate.
+4. The Candidate searches for the Job.
+5. The Candidate views the Job details.
+6. The Candidate uploads a valid CV.
+7. The Candidate submits an Application.
+8. The Application is stored.
+9. The AI Agent processes the Application.
+10. An AI Evaluation is generated and stored.
+11. The user logs out and logs in as Recruiter.
+12. The Recruiter opens the Job Applicants view.
+13. The Recruiter opens the Application.
+14. The Recruiter reviews the CV and AI Evaluation.
+15. The Recruiter accepts or rejects the Application.
+16. The user logs in as Candidate and views the Application status.
 
-1\. HR logs in.
+**Then:**
 
-2\. HR creates an open Job.
-
-3\. Candidate logs in.
-
-4\. Candidate searches for the Job.
-
-5\. Candidate views the Job details.
-
-6\. Candidate uploads a valid CV.
-
-7\. Candidate submits an Application.
-
-8\. The Application is stored.
-
-9\. The AI Agent processes the Application.
-
-10\. An AI Evaluation is generated and stored.
-
-11\. HR opens the Job Applicants view.
-
-12\. HR opens the Candidate's Application.
-
-13\. HR reviews the CV and AI Evaluation.
-
-14\. HR accepts or rejects the Application.
-
-15\. Candidate views the Application status.
-
-\*\*Then:\*\*
-
-\- The complete recruitment workflow succeeds.
-
-\- Required information is persisted correctly.
-
-\- Required Domain Events are recorded.
-
-\- The AI Evaluation is available to HR.
-
-\- AI does not make the final hiring decision.
-
-\- The HR decision is stored.
-
-\- The Candidate sees the updated Application status.
+- The complete recruitment workflow succeeds.
+- Required information is persisted correctly.
+- Required Domain Events are recorded.
+- The AI Evaluation is available to the Recruiter session.
+- AI does not make the final hiring decision.
+- The Recruiter decision is stored.
+- The Candidate session sees the updated Application status.
 
 ---
 
-\# 9. Test Traceability
+# 9. Test Traceability
 
 Tests should remain traceable to Features and requirements.
 
 Example:
 
-\`\`\`text
+```text
+F-001 Authentication and Login Modes
+        │
+        ├── T-001 Shared Registration
+        ├── T-002 Candidate Login
+        ├── T-003 Recruiter Login
+        └── ...
+```
 
-F-005 Job Application
+Architecture tests use the `AT` prefix.
 
-        │
+Quality scenarios use the `QS` prefix.
 
-        ├── T-016 Successful Application
-
-        ├── T-017 Nonexistent Job
-
-        ├── T-018 Closed Job
-
-        └── T-019 Application Ownership
-
-\`\`\`
-
-Architecture tests use the \`AT\` prefix.
-
-Quality scenarios use the \`QS\` prefix.
-
-End-to-End tests use the \`E2E\` prefix.
-
-This naming convention allows developers and AI coding agents to
-understand
-
-what requirement each test validates.
+End-to-End tests use the `E2E` prefix.
 
 ---
 
-\# 10. Feature Completion Criteria
+# 10. Feature Completion Criteria
 
 A Feature is considered complete when:
 
-1\. Its Acceptance Criteria from \`FEATURES.md\` are satisfied.
-
-2\. Relevant automated tests pass.
-
-3\. Required authorization rules are verified.
-
-4\. Required data is persisted correctly.
-
-5\. Required Domain Events are generated.
-
-6\. The implementation follows \`ARCHITECTURE.md\`.
-
-7\. Previously completed Feature tests continue to pass.
+1. Its Acceptance Criteria from `FEATURES.md` are satisfied.
+2. Relevant automated tests pass.
+3. Required authorization rules are verified.
+4. Required data is persisted correctly.
+5. Required Domain Events are generated.
+6. The implementation follows `ARCHITECTURE.md`.
+7. Previously completed Feature tests continue to pass.
 
 The complete system is ready for final validation when the End-to-End
-
 recruitment workflow passes successfully.
 
 ---
 
-\# 11. Testing Principle
+# 11. Testing Principle
 
 Testing is part of development rather than only a final project phase.
 
 The preferred workflow for each Feature is:
 
-\`\`\`text
-
+```text
 SPEC
-
-  ↓
-
+  ↓
 ARCHITECTURE
-
-  ↓
-
+  ↓
 FEATURE
-
-  ↓
-
+  ↓
 TEST
-
-  ↓
-
+  ↓
 IMPLEMENT
-
-  ↓
-
+  ↓
 VALIDATE
-
-\`\`\`
+```
 
 The implementation should always be validated against the documented
-
 requirements rather than only against whether the application appears to
 work.

@@ -171,7 +171,7 @@ Check applicable concerns such as:
 - Independent AI Agent processing.
 - RAG integration.
 - MCP integration.
-- Candidate and HR authorization boundaries.
+- Candidate and Recruiter session authorization boundaries.
 
 Do not perform unrelated architecture work merely because it appears in the
 project documentation.

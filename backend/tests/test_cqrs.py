@@ -1,22 +1,25 @@
+"""
+Verifies Command/Query separation and UserRegistered event persistence.
+"""
+
 from backend.app.commands.create_user import CreateUserCommand
 from backend.app.extensions import db
 from backend.app.models.domain_event import DomainEvent
-from backend.app.models.user import ROLE_CANDIDATE, ROLE_HR_RECRUITER, User
+from backend.app.models.user import User
 from backend.app.queries.get_user import GetUserQuery
 
 
 def test_create_user_command_persists_user_and_registered_event(app):
     user = CreateUserCommand().execute(
-        email="candidate@example.com",
+        email="user@example.com",
         password="secret-password",
-        role=ROLE_CANDIDATE,
     )
 
     stored = db.session.get(User, user.id)
     assert stored is not None
-    assert stored.email == "candidate@example.com"
-    assert stored.role == ROLE_CANDIDATE
+    assert stored.email == "user@example.com"
     assert stored.password_hash != "secret-password"
+    assert "role" not in stored.__table__.columns
 
     events = DomainEvent.query.filter_by(
         event_type="UserRegistered",
@@ -25,20 +28,17 @@ def test_create_user_command_persists_user_and_registered_event(app):
     ).all()
     assert len(events) == 1
     assert events[0].aggregate_version == 1
-    assert events[0].payload["email"] == "candidate@example.com"
-    assert events[0].payload["role"] == ROLE_CANDIDATE
+    assert events[0].payload == {"email": "user@example.com"}
 
 
 def test_create_user_command_increments_aggregate_version_per_user(app):
     first = CreateUserCommand().execute(
         email="one@example.com",
         password="secret-password",
-        role=ROLE_CANDIDATE,
     )
     second = CreateUserCommand().execute(
         email="two@example.com",
         password="secret-password",
-        role=ROLE_HR_RECRUITER,
     )
 
     first_event = DomainEvent.query.filter_by(aggregate_id=str(first.id)).one()
@@ -51,7 +51,6 @@ def test_get_user_query_returns_user_without_writing(app):
     created = CreateUserCommand().execute(
         email="reader@example.com",
         password="secret-password",
-        role=ROLE_CANDIDATE,
     )
     event_count_before = DomainEvent.query.count()
     user_count_before = User.query.count()

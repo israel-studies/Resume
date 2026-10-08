@@ -158,52 +158,57 @@ foundation.
 
 development.
 
+\### Phase 2 Follow-up -- Session Mode Correction
+
+\-   [x] T019b Remove permanent User.role, persist Candidate/Recruiter
+    as session mode only, add migration 002, and align tests and
+    documentation.
+
 ------------------------------------------------------------------------
 
-\# Phase 3 -- F-001 Authentication & Role-Based Access
+\# Phase 3 -- F-001 Authentication and Login Modes
 
-\*\*Goal:\*\* Allow Candidate and HR Recruiter users to authenticate and
-
-enforce permissions.
+\*\*Goal:\*\* Allow one User account to authenticate in Candidate or
+Recruiter mode and enforce server-side mode authorization.
 
 \*\*Relevant Documentation:\*\* - \`SPEC.md\` → FR-001 to FR-003 -
 
 \`FEATURES.md\` → F-001 - \`ARCHITECTURE.md\` → Section 13 -
 \`TESTS.md\` →
 
-T-001 to T-004
+T-001 to T-014
 
 \### Tasks
 
-\-   \[ \] T020 \\\[F-001\\\] Write authentication and authorization
-tests.
+\-   \[ \] T020 \\\[F-001\\\] Write authentication and login-mode tests.
 
-\-   \[ \] T021 \\\[F-001\\\] Implement user registration.
+\-   \[ \] T021 \\\[F-001\\\] Implement shared user registration.
 
-\-   \[ \] T022 \\\[F-001\\\] Implement user login.
+\-   \[ \] T022 \\\[F-001\\\] Implement shared login with Candidate /
+    Recruiter selector, Candidate default, last-mode UX preference,
+    Remember Me as a separate setting, and server-side session mode.
 
-\-   \[ \] T023 \\\[F-001\\\] Implement Candidate and HR Recruiter role
+\-   \[ \] T023 \\\[F-001\\\] Implement backend session-mode
+    authorization, logout, and no in-app mode switch.
 
-    authorization.
+\-   \[ \] T024 \\\[F-001\\\] Implement the required authentication UI
+    and different Candidate / Recruiter destinations.
 
-\-   \[ \] T024 \\\[F-001\\\] Implement the required authentication UI.
+\-   \[ \] T025 \\\[F-001\\\] Run T-001 to T-014 and fix failures.
 
-\-   \[ \] T025 \\\[F-001\\\] Run T-001 to T-004 and fix failures.
-
-\*\*Checkpoint:\*\* Candidate and HR Recruiter authentication works and
-
-permissions are separated.
+\*\*Checkpoint:\*\* The same User can log in as Candidate or Recruiter,
+and mode authorization is enforced on the backend.
 
 ------------------------------------------------------------------------
 
 \# Phase 4 -- F-002 Job Management
 
-\*\*Goal:\*\* Allow HR Recruiters to create and manage Jobs.
+\*\*Goal:\*\* Allow Recruiter sessions to create and manage Jobs.
 
 \*\*Relevant Documentation:\*\* - \`FEATURES.md\` → F-002 -
 \`ARCHITECTURE.md\`
 
-→ Sections 6--9 - \`TESTS.md\` → T-005 to T-007
+→ Sections 6--9 - \`TESTS.md\` → T-015 to T-017
 
 \### Tasks
 
@@ -222,9 +227,9 @@ Management.
 
 \-   \[ \] T032 \\\[F-002\\\] Persist the \`JobCreated\` event.
 
-\-   \[ \] T033 \\\[F-002\\\] Run T-005 to T-007 and fix failures.
+\-   \[ \] T033 \\\[F-002\\\] Run T-015 to T-017 and fix failures.
 
-\*\*Checkpoint:\*\* HR Recruiters can create and manage Jobs.
+\*\*Checkpoint:\*\* Recruiter sessions can create and manage Jobs.
 
 ------------------------------------------------------------------------
 
@@ -233,9 +238,9 @@ Management.
 \*\*Goal:\*\* Allow Candidates to find and view available Jobs.
 
 \*\*Relevant Documentation:\*\* - \`FEATURES.md\` → F-003 - \`TESTS.md\`
-→ T-008
+→ T-018
 
-to T-011
+to T-021
 
 \### Tasks
 
@@ -249,7 +254,7 @@ to T-011
 
 \-   \[ \] T038 \\\[F-003\\\] Implement the Candidate Jobs UI.
 
-\-   \[ \] T039 \\\[F-003\\\] Run T-008 to T-011 and fix failures.
+\-   \[ \] T039 \\\[F-003\\\] Run T-018 to T-021 and fix failures.
 
 \*\*Checkpoint:\*\* Candidates can search and view open Jobs.
 
@@ -265,8 +270,8 @@ prepare CV content for later embedding.
 \*\*Relevant Documentation:\*\* - \`SPEC.md\` → Section 6 -
 \`FEATURES.md\` →
 
-F-004 - \`ARCHITECTURE.md\` → Sections 8, 11 - \`TESTS.md\` → T-012 to
-T-015
+F-004 - \`ARCHITECTURE.md\` → Sections 8, 11 - \`TESTS.md\` → T-022 to
+T-025
 
 \### Tasks
 
@@ -282,7 +287,7 @@ T-015
 
 \-   \[ \] T045 \\\[F-004\\\] Implement the Candidate CV upload UI.
 
-\-   \[ \] T046 \\\[F-004\\\] Run T-012 to T-015 and fix failures.
+\-   \[ \] T046 \\\[F-004\\\] Run T-022 to T-025 and fix failures.
 
 \*\*Checkpoint:\*\* Valid PDF CVs can be uploaded, validated, stored,
 and
@@ -299,7 +304,7 @@ converted to readable text.
 
 \`FEATURES.md\` → F-005 - \`ARCHITECTURE.md\` → Sections 7, 9, 14 -
 
-\`TESTS.md\` → T-016 to T-019
+\`TESTS.md\` → T-026 to T-029
 
 \### Tasks
 
@@ -319,7 +324,7 @@ endpoint.
 \-   \[ \] T052 \\\[F-005\\\] Persist the \`ApplicationSubmitted\`
 event.
 
-\-   \[ \] T053 \\\[F-005\\\] Run T-016 to T-019 and fix failures.
+\-   \[ \] T053 \\\[F-005\\\] Run T-026 to T-029 and fix failures.
 
 \*\*Checkpoint:\*\* A Candidate can submit a valid Application to an
 open
@@ -333,9 +338,9 @@ Job.
 \*\*Goal:\*\* Allow Candidates to view their Applications and statuses.
 
 \*\*Relevant Documentation:\*\* - \`FEATURES.md\` → F-006 - \`TESTS.md\`
-→ T-020
+→ T-030
 
-to T-022
+to T-032
 
 \### Tasks
 
@@ -350,7 +355,7 @@ isolation.
 \-   \[ \] T057 \\\[F-006\\\] Implement the Candidate Application
 Tracking UI.
 
-\-   \[ \] T058 \\\[F-006\\\] Run T-020 to T-022 and fix failures.
+\-   \[ \] T058 \\\[F-006\\\] Run T-030 to T-032 and fix failures.
 
 \*\*Checkpoint:\*\* Candidates can see only their own Applications and
 
@@ -360,14 +365,14 @@ current statuses.
 
 \# Phase 9 -- F-007 HR Applicant Management
 
-\*\*Goal:\*\* Allow HR Recruiters to review Applicants and their CV
+\*\*Goal:\*\* Allow Recruiter sessions to review Applicants and their CV
 
 information.
 
 \*\*Relevant Documentation:\*\* - \`FEATURES.md\` → F-007 - \`TESTS.md\`
-→ T-023
+→ T-033
 
-to T-025
+to T-035
 
 \### Tasks
 
@@ -381,9 +386,9 @@ to T-025
 
 \-   \[ \] T063 \\\[F-007\\\] Implement the HR Applicant details view.
 
-\-   \[ \] T064 \\\[F-007\\\] Run T-023 to T-025 and fix failures.
+\-   \[ \] T064 \\\[F-007\\\] Run T-033 to T-035 and fix failures.
 
-\*\*Checkpoint:\*\* HR Recruiters can review Applicants and their CV
+\*\*Checkpoint:\*\* Recruiter sessions can review Applicants and their CV
 
 information.
 
@@ -497,7 +502,7 @@ using the independent Deep Agent, RAG, internet search, and MCP tools.
 \`FEATURES.md\` → F-008 - \`ARCHITECTURE.md\` → Sections 10, 11, 12, 15
 -
 
-\`TESTS.md\` → T-026 to T-030
+\`TESTS.md\` → T-036 to T-040
 
 \### Tasks
 
@@ -542,7 +547,7 @@ advisory
 
     and cannot make the final hiring decision.
 
-\-   \[ \] T094 \\\[F-008\\\] Run T-026 to T-033 and fix failures.
+\-   \[ \] T094 \\\[F-008\\\] Run T-036 to T-040 and fix failures.
 
 \*\*Checkpoint:\*\* The independent Deep Agent can use RAG, internet
 search,
@@ -553,13 +558,13 @@ and MCP tools to generate and store an advisory AI Evaluation.
 
 \# Phase 13 -- F-009 HR Recruitment Decision
 
-\*\*Goal:\*\* Allow HR Recruiters to make the final recruitment
+\*\*Goal:\*\* Allow Recruiter sessions to make the final recruitment
 decision.
 
 \*\*Relevant Documentation:\*\* - \`FEATURES.md\` → F-009 - \`TESTS.md\`
-→ T-031
+→ T-041
 
-to T-034
+to T-044
 
 \### Tasks
 
@@ -579,9 +584,9 @@ to T-034
 \-   \[ \] T100 \\\[F-009\\\] Verify that AI cannot make the final
 decision.
 
-\-   \[ \] T101 \\\[F-009\\\] Run T-034 to T-037 and fix failures.
+\-   \[ \] T101 \\\[F-009\\\] Run T-041 to T-044 and fix failures.
 
-\*\*Checkpoint:\*\* HR Recruiters can review the AI recommendation and
+\*\*Checkpoint:\*\* Recruiter sessions can review the AI recommendation and
 make
 
 the final decision.
@@ -590,12 +595,12 @@ the final decision.
 
 \# Phase 14 -- F-010 Recruitment Dashboard
 
-\*\*Goal:\*\* Provide HR Recruiters with a recruitment overview.
+\*\*Goal:\*\* Provide Recruiter sessions with a recruitment overview.
 
 \*\*Relevant Documentation:\*\* - \`FEATURES.md\` → F-010 - \`TESTS.md\`
-→ T-035
+→ T-045
 
-to T-037
+to T-047
 
 \### Tasks
 
@@ -615,9 +620,9 @@ modify
 
     state.
 
-\-   \[ \] T107 \\\[F-010\\\] Run T-038 to T-040 and fix failures.
+\-   \[ \] T107 \\\[F-010\\\] Run T-045 to T-047 and fix failures.
 
-\*\*Checkpoint:\*\* HR Recruiters can view open Jobs and the number of
+\*\*Checkpoint:\*\* Recruiter sessions can view open Jobs and the number of
 
 Applicants for each Job.
 
@@ -666,7 +671,7 @@ Section 6
 
     using MCP Studio and are integrated with the Agent.
 
-\-   \[ \] T117 Verify Candidate and HR Recruiter authorization
+\-   \[ \] T117 Verify Candidate and Recruiter session authorization
 boundaries.
 
 \-   \[ \] T118 Verify that AI remains advisory and HR retains the final
@@ -957,7 +962,7 @@ The project is complete when:
 
     and work with the Agent.
 
-\-   Candidate and HR Recruiter authorization boundaries are enforced.
+\-   Candidate and Recruiter session authorization boundaries are enforced.
 
 \-   AI evaluation remains advisory and HR makes the final hiring
 

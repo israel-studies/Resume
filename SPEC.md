@@ -10,8 +10,8 @@
 The AI Recruitment System is a web-based recruitment platform that
 connects job candidates with HR recruiters.
 
-The system allows HR recruiters to publish job openings and review
-candidates who apply for them.
+The system allows users in Recruiter mode to publish job openings and
+review candidates who apply for them.
 
 Candidates can browse available jobs, upload their CV, and submit
 applications.
@@ -38,26 +38,32 @@ The main goals of the system are:
 
 -   Manage job openings and candidate applications.
 -   Allow candidates to upload CV documents and apply for jobs.
--   Allow HR recruiters to review applications.
+-   Allow Recruiter sessions to review applications.
 -   Use AI to evaluate candidate-job compatibility.
 -   Use CV embeddings and RAG for semantic Candidate-Job retrieval.
 -   Use internet search and MCP-based tools as part of the AI evaluation
     workflow.
 -   Present recruitment information in a clear dashboard.
--   Assist HR recruiters in making informed decisions while keeping the
+-   Assist Recruiter sessions in making informed decisions while keeping the
     final hiring decision with HR.
 
 ------------------------------------------------------------------------
 
-## 3. User Roles
+## 3. User Identity and Login Modes
 
-The system supports two primary user roles.
+The system has one User account type with one set of credentials
+(email and password).
 
-### 3.1 Candidate
+Candidate and Recruiter are not permanent account roles. They are
+authenticated usage modes selected at login.
 
-A Candidate can:
+Every registered user may use both modes. There is no company
+verification or recruiter-approval process in the current version.
 
--   Register and log in to the system.
+### 3.1 Candidate mode
+
+In a Candidate session, the user can:
+
 -   View available job openings.
 -   Search for jobs.
 -   View the details of a selected job.
@@ -65,11 +71,10 @@ A Candidate can:
 -   Apply for a job.
 -   View the status of submitted applications.
 
-### 3.2 HR Recruiter
+### 3.2 Recruiter mode
 
-An HR Recruiter can:
+In a Recruiter session, the user can:
 
--   Register and log in to the system.
 -   Create job openings.
 -   View and manage job openings.
 -   View candidates who applied for each job.
@@ -82,17 +87,19 @@ An HR Recruiter can:
 
 ## 4. Main User Scenarios
 
-### US-001 -- Candidate Login
+### US-001 -- Login With Mode
 
-As a Candidate, I want to log in to the system so that I can access job
-openings and manage my applications.
+As a registered user, I want to log in as Candidate or Recruiter so that
+I can use the matching side of the platform.
 
 **Priority:** P1
 
 **Acceptance Scenario:**
 
-Given a registered candidate, when valid login credentials are entered,
-then the candidate is authenticated and enters the Candidate area.
+Given a registered User, when valid credentials and a selected mode are
+submitted, then a server-side session is created with that mode and the
+user enters the matching interface. Candidate is the default mode on a
+first visit. Switching mode requires logout and a new login.
 
 ------------------------------------------------------------------------
 
@@ -141,14 +148,14 @@ stored and associated with the candidate and job.
 
 ### US-005 -- Create Job
 
-As an HR Recruiter, I want to create a job opening so that candidates
+As a Recruiter, I want to create a job opening so that candidates
 can apply for it.
 
 **Priority:** P1
 
 **Acceptance Scenario:**
 
-Given a logged-in HR recruiter, when the recruiter enters the required
+Given a Recruiter session, when the recruiter enters the required
 job information and submits it, then the job becomes available in the
 system.
 
@@ -156,7 +163,7 @@ system.
 
 ### US-006 -- Review Applications
 
-As an HR Recruiter, I want to see the candidates who applied for a job
+As a Recruiter, I want to see the candidates who applied for a job
 so that I can review their applications.
 
 **Priority:** P1
@@ -170,7 +177,7 @@ job, then the system displays its applicants in a table.
 
 ### US-007 -- AI Candidate Evaluation
 
-As an HR Recruiter, I want to receive an AI-based evaluation of a
+As a Recruiter, I want to receive an AI-based evaluation of a
 candidate so that I can better assess the candidate's suitability for
 the job.
 
@@ -188,7 +195,7 @@ compatibility with the job requirements.
 
 ### US-008 -- Application Decision
 
-As an HR Recruiter, I want to accept or reject an application so that I
+As a Recruiter, I want to accept or reject an application so that I
 can manage the recruitment process.
 
 **Priority:** P2
@@ -202,14 +209,14 @@ it, then the application status is updated.
 
 ### US-009 -- Recruitment Dashboard
 
-As an HR Recruiter, I want to view a dashboard so that I can quickly
+As a Recruiter, I want to view a dashboard so that I can quickly
 understand the current recruitment status.
 
 **Priority:** P2
 
 **Acceptance Scenario:**
 
-Given a logged-in HR recruiter, when the recruiter opens the dashboard,
+Given a Recruiter session, when the recruiter opens the dashboard,
 then the system displays open jobs and the number of applicants for each
 job.
 
@@ -217,11 +224,12 @@ job.
 
 ## 5. Functional Requirements
 
--   **FR-001:** The system MUST support user authentication.
--   **FR-002:** The system MUST support at least Candidate and HR
-    Recruiter roles.
+-   **FR-001:** The system MUST support shared user registration and
+    authentication with one User account.
+-   **FR-002:** The system MUST support Candidate and Recruiter as
+    login modes of the same account, not as permanent account types.
 -   **FR-003:** The system MUST restrict functionality according to the
-    user's role.
+    authenticated server-side session mode.
 -   **FR-004:** The system MUST allow candidates to search and view
     available jobs.
 -   **FR-005:** The system MUST allow candidates to view details of a
@@ -230,15 +238,15 @@ job.
 -   **FR-007:** The system MUST allow candidates to apply for a job.
 -   **FR-008:** The system MUST associate each application with a
     candidate and a job.
--   **FR-009:** The system MUST allow HR recruiters to create job
+-   **FR-009:** The system MUST allow a Recruiter session to create job
     openings.
--   **FR-010:** The system MUST allow HR recruiters to view job openings
-    and their applicants.
+-   **FR-010:** The system MUST allow a Recruiter session to view job
+    openings and their applicants.
 -   **FR-011:** The system MUST display application data in a table.
--   **FR-012:** The system MUST provide an HR dashboard showing open
-    jobs and applicant counts for each job.
--   **FR-013:** The system MUST allow HR recruiters to accept or reject
-    applications.
+-   **FR-012:** The system MUST provide a Recruiter dashboard showing
+    open jobs and applicant counts for each job.
+-   **FR-013:** The system MUST allow a Recruiter session to accept or
+    reject applications.
 -   **FR-014:** The system MUST process submitted applications using a
     Candidate Evaluation Agent implemented with a Deep Agent
     infrastructure.
@@ -256,9 +264,10 @@ job.
     developed using MCP Studio and integrated with the Candidate
     Evaluation Agent.
 -   **FR-020:** The system MUST store the AI evaluation so that it can
-    be viewed by HR.
+    be viewed in a Recruiter session.
 -   **FR-021:** The AI evaluation MUST be advisory; the final
-    recruitment decision MUST be made by an authorized HR Recruiter.
+    recruitment decision MUST be made by an authenticated Recruiter
+    session.
 -   **FR-022:** Important state-changing operations MUST persist the
     required Domain Events as part of the project's Event Sourcing
     implementation.
@@ -285,17 +294,17 @@ For the initial version of the system:
 
 ### User
 
-Represents a registered system user.
-
-Main roles: - Candidate - HR Recruiter
+Represents a registered system account (email, password, account data).
+Candidate and Recruiter are session modes, not User fields.
 
 ### Candidate
 
-Represents a job candidate and their recruitment-related information.
+Represents candidate-specific recruitment information associated with a
+User, not a separate account type.
 
 ### Job
 
-Represents a job opening created by an HR recruiter.
+Represents a job opening created in a Recruiter session.
 
 ### CV
 
@@ -325,7 +334,8 @@ recruitment workflow history.
 The initial version will handle essential error scenarios:
 
 -   Invalid login credentials.
--   Unauthorized access to functionality belonging to another user role.
+-   Unauthorized access to functionality belonging to another login
+    mode.
 -   Attempt to apply to a job that does not exist or is no longer open.
 -   Missing CV when a CV is required.
 -   Unsupported CV file format.
@@ -347,12 +357,14 @@ outside the scope of the initial version.
 
 The system will be considered successful when:
 
--   Candidates can authenticate and access the Candidate area.
--   HR recruiters can authenticate and access the HR area.
--   HR recruiters can create job openings.
+-   A registered User can authenticate in Candidate mode and access the
+    Candidate area.
+-   The same User can authenticate in Recruiter mode and access the
+    Recruiter area.
+-   A Recruiter session can create job openings.
 -   Candidates can search and view job openings and job details.
 -   Candidates can upload a CV and submit an application.
--   HR recruiters can view applicants for a job in a table.
+-   A Recruiter session can view applicants for a job in a table.
 -   CV content can be embedded and retrieved semantically from the
     Vector Database.
 -   The Candidate Evaluation Agent is implemented using a Deep Agent
@@ -363,8 +375,8 @@ The system will be considered successful when:
     integrated with the Candidate Evaluation Agent.
 -   The Candidate Evaluation Agent can process an application and
     generate a stored advisory evaluation.
--   HR recruiters can view the AI evaluation.
--   HR recruiters can accept or reject an application.
+-   A Recruiter session can view the AI evaluation.
+-   A Recruiter session can accept or reject an application.
 -   The AI evaluation does not automatically make the final hiring
     decision.
 -   Important Domain Events are persisted.
@@ -376,10 +388,13 @@ The system will be considered successful when:
 ## 10. Assumptions and Scope
 
 -   The first version is a web application.
--   The system contains two main roles: Candidate and HR Recruiter.
+-   The system has one User account type and two login modes: Candidate
+    and Recruiter.
+-   There is no recruiter approval or company verification in the
+    current version.
 -   CV documents are uploaded as PDF files.
 -   Candidates provide their own CV documents.
--   HR recruiters define the requirements of each job.
+-   A Recruiter session defines the requirements of each job.
 -   The backend application server is Flask.
 -   Primary transactional data is stored in a cloud-hosted relational
     database.

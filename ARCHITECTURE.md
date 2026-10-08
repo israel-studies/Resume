@@ -216,7 +216,7 @@ preserving the architecture defined in this document.
 
 \### 5.1 Web Client
 
-The Web Client provides the user interface for both system roles.
+The Web Client provides the user interface for both login modes.
 
 \#### Candidate Interface
 
@@ -236,7 +236,7 @@ The Candidate interface is responsible for:
 
 \- Viewing application status.
 
-\#### HR Recruiter Interface
+\#### Recruiter Interface
 
 The HR interface is responsible for:
 
@@ -427,13 +427,13 @@ The View represents the information presented to the user.
 The system presents different interfaces and information according to
 the
 
-authenticated user's role.
+authenticated session mode.
 
 For example:
 
 \- Candidates see jobs and their own applications.
 
-\- HR recruiters see jobs, applicants, AI evaluations, and dashboard
+\- Recruiter sessions see jobs, applicants, AI evaluations, and dashboard
 data.
 
 \### 6.3 Controller
@@ -516,13 +516,16 @@ The main entities are:
 
 \### User
 
-Represents an authenticated user of the system.
+Represents a registered application account.
 
-A user has a role:
+A User has credentials and account data. Candidate and Recruiter are
+not stored as a permanent User role.
 
-\- Candidate
+An authenticated session has:
 
-\- HR Recruiter
+\- user_id
+
+\- mode: candidate or recruiter
 
 \### Candidate
 
@@ -530,7 +533,7 @@ Represents candidate-specific information associated with a user.
 
 \### Job
 
-Represents a job opening created by an HR recruiter.
+Represents a job opening created in a Recruiter session.
 
 A Job contains information such as:
 
@@ -784,43 +787,43 @@ external services will be finalized during implementation.
 All external tool results are supporting information for the AI
 evaluation.
 
-They do not replace the HR recruiter's final hiring decision.
+They do not replace the Recruiter session's final hiring decision.
 
 ---
 
 \## 13. Authentication and Authorization
 
-The system uses role-based access control.
+The system uses session-mode authorization.
 
-Supported roles are:
+There is one User account. Login selects a mode:
 
-\- Candidate
+\- candidate
 
-\- HR Recruiter
+\- recruiter
 
-Authentication verifies the identity of the user.
+Authentication verifies the identity of the User.
 
-Authorization determines which operations an authenticated user is
-allowed
-
-to perform.
+Authorization uses the server-side session (`user_id` and `mode`).
+Frontend mode selection is never trusted as authorization.
 
 Examples:
 
-\- Candidates cannot create jobs.
+\- A Candidate session cannot create jobs.
 
-\- Candidates cannot view applications belonging to other candidates.
+\- A Candidate session cannot view applications belonging to other users.
 
-\- HR recruiters can create and manage jobs.
+\- A Recruiter session can create and manage jobs.
 
-\- HR recruiters can review applications.
+\- A Recruiter session can review applications.
 
-\- HR recruiters can view AI evaluations.
+\- A Recruiter session can view AI evaluations.
 
-\- HR recruiters can accept or reject applications.
+\- A Recruiter session can accept or reject applications.
 
-The exact authentication mechanism will be selected during
-implementation.
+\- Switching mode requires logout and a new login.
+
+The login screen remembers the last selected mode as a client-side UX
+preference only. Remember Me is a separate concept.
 
 ---
 
@@ -942,7 +945,7 @@ Cloud Database
 
       ▼
 
-HR Recruiter can view the evaluation
+Recruiter session can view the evaluation
 
 ---
 
@@ -1080,7 +1083,7 @@ recommendation.
 
 It does not automatically make the final hiring decision.
 
-The final decision remains the responsibility of the HR recruiter.
+The final decision remains the responsibility of an authenticated Recruiter session.
 
 ------------------------------------------------------------------------
 
@@ -1100,9 +1103,9 @@ The implementation must:
 -   Include internet search as part of the AI evaluation workflow.
 -   Support external services through MCP where appropriate.
 -   Include at least two custom MCP Tools developed using MCP Studio.
--   Support Candidate and HR Recruiter roles.
+-   Support Candidate and Recruiter as login modes of one User account.
 -   Keep AI evaluation advisory and leave the final hiring decision to
-    HR.
+    an authenticated Recruiter session.
 -   Maintain the source code in a GitHub repository.
 -   Follow the project specification defined in `SPEC.md`.
 
