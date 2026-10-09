@@ -91,6 +91,8 @@ An authenticated server-side session containing user_id and mode.
 
 \- Email addresses must uniquely identify users.
 
+\- A password must be at least 8 characters.
+
 \- A user must be authenticated before accessing protected
 functionality.
 
@@ -160,6 +162,8 @@ Job information such as:
 
 \- Requirements.
 
+\- Location.
+
 \- Job status.
 
 \## Main Flow
@@ -184,8 +188,12 @@ A stored job opening that can be displayed to candidates.
 
 \- Only Recruiters can create and manage jobs.
 
-\- A job must contain the required information before it can be
-published.
+\- A recruiter can manage only jobs they own.
+
+\- A job must contain title, description, requirements, and location
+before it can be published.
+
+\- A recruiter can edit, close, and reopen an owned job.
 
 \- Closed jobs cannot receive new applications.
 
@@ -199,9 +207,13 @@ published.
 
 \## Acceptance Criteria
 
-\- An Recruiter can create a valid job.
+\- A Recruiter can create a valid job.
 
 \- The created job is stored in the system.
+
+\- A Recruiter can list, view, edit, close, and reopen owned jobs.
+
+\- A Recruiter cannot access another user's jobs.
 
 \- Available jobs can later be viewed by candidates.
 
@@ -241,9 +253,21 @@ A list of available jobs and detailed information about a selected job.
 
 \## Business Rules
 
-\- Candidates should only be able to apply to jobs that are open.
+\- Candidates can discover only Jobs whose status is open.
 
-\- Search results should be based on available job information.
+\- Closed or missing Jobs are not listed and are not retrievable as
+
+available Candidate Jobs.
+
+\- Search is a deterministic SQL text match across title, location,
+
+description, and requirements. It is not semantic or AI search.
+
+\- Candidates cannot create, edit, close, or reopen Jobs.
+
+\- Applying to a Job belongs to F-005. Closed Jobs must not receive new
+
+applications when that feature is implemented.
 
 \## Main Data
 
@@ -253,13 +277,17 @@ A list of available jobs and detailed information about a selected job.
 
 \## Acceptance Criteria
 
-\- A Candidate can view available jobs.
+\- A Candidate can view available open Jobs.
 
-\- A Candidate can search for jobs.
+\- A Candidate can search open Jobs by title, location, description, or
 
-\- A Candidate can select a job and view its details.
+requirements.
 
-\- Closed or unavailable jobs cannot be submitted as new applications.
+\- A Candidate can select an open Job and view its details.
+
+\- Closed or unavailable Jobs cannot be submitted as new applications.
+
+This apply-rejection behavior is implemented in F-005.
 
 ---
 

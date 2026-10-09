@@ -180,21 +180,21 @@ T-001 to T-014
 
 \### Tasks
 
-\-   \[ \] T020 \\\[F-001\\\] Write authentication and login-mode tests.
+\-   \[x\] T020 \\\[F-001\\\] Write authentication and login-mode tests.
 
-\-   \[ \] T021 \\\[F-001\\\] Implement shared user registration.
+\-   \[x\] T021 \\\[F-001\\\] Implement shared user registration.
 
-\-   \[ \] T022 \\\[F-001\\\] Implement shared login with Candidate /
+\-   \[x\] T022 \\\[F-001\\\] Implement shared login with Candidate /
     Recruiter selector, Candidate default, last-mode UX preference,
     Remember Me as a separate setting, and server-side session mode.
 
-\-   \[ \] T023 \\\[F-001\\\] Implement backend session-mode
+\-   \[x\] T023 \\\[F-001\\\] Implement backend session-mode
     authorization, logout, and no in-app mode switch.
 
-\-   \[ \] T024 \\\[F-001\\\] Implement the required authentication UI
+\-   \[x\] T024 \\\[F-001\\\] Implement the required authentication UI
     and different Candidate / Recruiter destinations.
 
-\-   \[ \] T025 \\\[F-001\\\] Run T-001 to T-014 and fix failures.
+\-   \[x\] T025 \\\[F-001\\\] Run T-001 to T-014 and fix failures.
 
 \*\*Checkpoint:\*\* The same User can log in as Candidate or Recruiter,
 and mode authorization is enforced on the backend.
@@ -208,26 +208,26 @@ and mode authorization is enforced on the backend.
 \*\*Relevant Documentation:\*\* - \`FEATURES.md\` → F-002 -
 \`ARCHITECTURE.md\`
 
-→ Sections 6--9 - \`TESTS.md\` → T-015 to T-017
+→ Sections 6--9 - \`TESTS.md\` → T-015 to T-025
 
 \### Tasks
 
-\-   \[ \] T026 \\\[F-002\\\] Write Job Management tests.
+\-   \[x\] T026 \\\[F-002\\\] Write Job Management tests.
 
-\-   \[ \] T027 \\\[F-002\\\] Create the Job model.
+\-   \[x\] T027 \\\[F-002\\\] Create the Job model.
 
-\-   \[ \] T028 \\\[F-002\\\] Implement Job Commands.
+\-   \[x\] T028 \\\[F-002\\\] Implement Job Commands.
 
-\-   \[ \] T029 \\\[F-002\\\] Implement Job Queries.
+\-   \[x\] T029 \\\[F-002\\\] Implement Job Queries.
 
-\-   \[ \] T030 \\\[F-002\\\] Implement Flask endpoints for Job
+\-   \[x\] T030 \\\[F-002\\\] Implement Flask endpoints for Job
 Management.
 
-\-   \[ \] T031 \\\[F-002\\\] Implement the HR Job Management UI.
+\-   \[x\] T031 \\\[F-002\\\] Implement the HR Job Management UI.
 
-\-   \[ \] T032 \\\[F-002\\\] Persist the \`JobCreated\` event.
+\-   \[x\] T032 \\\[F-002\\\] Persist the \`JobCreated\` event.
 
-\-   \[ \] T033 \\\[F-002\\\] Run T-015 to T-017 and fix failures.
+\-   \[x\] T033 \\\[F-002\\\] Run T-015 to T-025 and fix failures.
 
 \*\*Checkpoint:\*\* Recruiter sessions can create and manage Jobs.
 
@@ -238,23 +238,25 @@ Management.
 \*\*Goal:\*\* Allow Candidates to find and view available Jobs.
 
 \*\*Relevant Documentation:\*\* - \`FEATURES.md\` → F-003 - \`TESTS.md\`
-→ T-018
+→ T-026
 
-to T-021
+to T-029
 
 \### Tasks
 
-\-   \[ \] T034 \\\[F-003\\\] Write Job Discovery tests.
+\-   \[x\] T034 \\\[F-003\\\] Write Job Discovery tests.
 
-\-   \[ \] T035 \\\[F-003\\\] Implement available Job Queries.
+\-   \[x\] T035 \\\[F-003\\\] Implement available Job Queries.
 
-\-   \[ \] T036 \\\[F-003\\\] Implement Job search.
+\-   \[x\] T036 \\\[F-003\\\] Implement Job search.
 
-\-   \[ \] T037 \\\[F-003\\\] Implement Job details retrieval.
+\-   \[x\] T037 \\\[F-003\\\] Implement Job details retrieval.
 
-\-   \[ \] T038 \\\[F-003\\\] Implement the Candidate Jobs UI.
+\-   \[x\] T038 \\\[F-003\\\] Implement the Candidate Jobs UI.
 
-\-   \[ \] T039 \\\[F-003\\\] Run T-018 to T-021 and fix failures.
+\-   \[x\] T039 \\\[F-003\\\] Run T-026 to T-028 and discovery
+    authorization/search/404 tests. T-029 apply rejection remains
+    deferred to F-005.
 
 \*\*Checkpoint:\*\* Candidates can search and view open Jobs.
 
@@ -270,8 +272,8 @@ prepare CV content for later embedding.
 \*\*Relevant Documentation:\*\* - \`SPEC.md\` → Section 6 -
 \`FEATURES.md\` →
 
-F-004 - \`ARCHITECTURE.md\` → Sections 8, 11 - \`TESTS.md\` → T-022 to
-T-025
+F-004 - \`ARCHITECTURE.md\` → Sections 8, 11 - \`TESTS.md\` → T-030 to
+T-033
 
 \### Tasks
 
@@ -287,7 +289,7 @@ T-025
 
 \-   \[ \] T045 \\\[F-004\\\] Implement the Candidate CV upload UI.
 
-\-   \[ \] T046 \\\[F-004\\\] Run T-022 to T-025 and fix failures.
+\-   \[ \] T046 \\\[F-004\\\] Run T-030 to T-033 and fix failures.
 
 \*\*Checkpoint:\*\* Valid PDF CVs can be uploaded, validated, stored,
 and
@@ -304,7 +306,7 @@ converted to readable text.
 
 \`FEATURES.md\` → F-005 - \`ARCHITECTURE.md\` → Sections 7, 9, 14 -
 
-\`TESTS.md\` → T-026 to T-029
+\`TESTS.md\` → T-034 to T-037
 
 \### Tasks
 
@@ -324,7 +326,7 @@ endpoint.
 \-   \[ \] T052 \\\[F-005\\\] Persist the \`ApplicationSubmitted\`
 event.
 
-\-   \[ \] T053 \\\[F-005\\\] Run T-026 to T-029 and fix failures.
+\-   \[ \] T053 \\\[F-005\\\] Run T-034 to T-037 and fix failures.
 
 \*\*Checkpoint:\*\* A Candidate can submit a valid Application to an
 open
@@ -338,9 +340,9 @@ Job.
 \*\*Goal:\*\* Allow Candidates to view their Applications and statuses.
 
 \*\*Relevant Documentation:\*\* - \`FEATURES.md\` → F-006 - \`TESTS.md\`
-→ T-030
+→ T-038
 
-to T-032
+to T-040
 
 \### Tasks
 
@@ -355,7 +357,7 @@ isolation.
 \-   \[ \] T057 \\\[F-006\\\] Implement the Candidate Application
 Tracking UI.
 
-\-   \[ \] T058 \\\[F-006\\\] Run T-030 to T-032 and fix failures.
+\-   \[ \] T058 \\\[F-006\\\] Run T-038 to T-040 and fix failures.
 
 \*\*Checkpoint:\*\* Candidates can see only their own Applications and
 
@@ -370,9 +372,9 @@ current statuses.
 information.
 
 \*\*Relevant Documentation:\*\* - \`FEATURES.md\` → F-007 - \`TESTS.md\`
-→ T-033
+→ T-041
 
-to T-035
+to T-043
 
 \### Tasks
 
@@ -386,7 +388,7 @@ to T-035
 
 \-   \[ \] T063 \\\[F-007\\\] Implement the HR Applicant details view.
 
-\-   \[ \] T064 \\\[F-007\\\] Run T-033 to T-035 and fix failures.
+\-   \[ \] T064 \\\[F-007\\\] Run T-041 to T-043 and fix failures.
 
 \*\*Checkpoint:\*\* Recruiter sessions can review Applicants and their CV
 
@@ -502,7 +504,7 @@ using the independent Deep Agent, RAG, internet search, and MCP tools.
 \`FEATURES.md\` → F-008 - \`ARCHITECTURE.md\` → Sections 10, 11, 12, 15
 -
 
-\`TESTS.md\` → T-036 to T-040
+\`TESTS.md\` → T-044 to T-048
 
 \### Tasks
 
@@ -547,7 +549,7 @@ advisory
 
     and cannot make the final hiring decision.
 
-\-   \[ \] T094 \\\[F-008\\\] Run T-036 to T-040 and fix failures.
+\-   \[ \] T094 \\\[F-008\\\] Run T-044 to T-048 and fix failures.
 
 \*\*Checkpoint:\*\* The independent Deep Agent can use RAG, internet
 search,
@@ -562,9 +564,9 @@ and MCP tools to generate and store an advisory AI Evaluation.
 decision.
 
 \*\*Relevant Documentation:\*\* - \`FEATURES.md\` → F-009 - \`TESTS.md\`
-→ T-041
+→ T-049
 
-to T-044
+to T-052
 
 \### Tasks
 
@@ -584,7 +586,7 @@ to T-044
 \-   \[ \] T100 \\\[F-009\\\] Verify that AI cannot make the final
 decision.
 
-\-   \[ \] T101 \\\[F-009\\\] Run T-041 to T-044 and fix failures.
+\-   \[ \] T101 \\\[F-009\\\] Run T-049 to T-052 and fix failures.
 
 \*\*Checkpoint:\*\* Recruiter sessions can review the AI recommendation and
 make
@@ -598,9 +600,9 @@ the final decision.
 \*\*Goal:\*\* Provide Recruiter sessions with a recruitment overview.
 
 \*\*Relevant Documentation:\*\* - \`FEATURES.md\` → F-010 - \`TESTS.md\`
-→ T-045
+→ T-053
 
-to T-047
+to T-055
 
 \### Tasks
 
@@ -620,7 +622,7 @@ modify
 
     state.
 
-\-   \[ \] T107 \\\[F-010\\\] Run T-045 to T-047 and fix failures.
+\-   \[ \] T107 \\\[F-010\\\] Run T-053 to T-055 and fix failures.
 
 \*\*Checkpoint:\*\* Recruiter sessions can view open Jobs and the number of
 

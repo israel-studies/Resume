@@ -488,9 +488,16 @@ Queries retrieve information without changing system state.
 
 Examples:
 
+\- \`ListOwnedJobsQuery\`
+
+\- \`GetOwnedJobQuery\`
+
 \- \`GetAvailableJobsQuery\`
 
 \- \`GetJobDetailsQuery\`
+
+Candidate Job Discovery uses these two Queries. Search is ordinary
+SQL text matching on existing Job fields, not vector or RAG retrieval.
 
 \- \`GetJobApplicantsQuery\`
 
@@ -537,11 +544,15 @@ Represents a job opening created in a Recruiter session.
 
 A Job contains information such as:
 
+\- owner_user_id
+
 \- Title
 
 \- Description
 
 \- Requirements
+
+\- Location
 
 \- Status
 
@@ -590,6 +601,12 @@ Examples include:
 \- \`UserRegistered\`
 
 \- \`JobCreated\`
+
+\- \`JobUpdated\`
+
+\- \`JobClosed\`
+
+\- \`JobReopened\`
 
 \- \`ApplicationSubmitted\`
 
