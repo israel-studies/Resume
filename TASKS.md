@@ -277,19 +277,21 @@ T-033
 
 \### Tasks
 
-\-   \[ \] T040 \\\[F-004\\\] Write CV validation and processing tests.
+\-   \[x\] T040 \\\[F-004\\\] Write CV validation and processing tests.
 
-\-   \[ \] T041 \\\[F-004\\\] Create the CV data model.
+\-   \[x\] T041 \\\[F-004\\\] Create the CV data model.
 
-\-   \[ \] T042 \\\[F-004\\\] Implement PDF upload validation.
+\-   \[x\] T042 \\\[F-004\\\] Implement PDF and DOCX upload validation.
 
-\-   \[ \] T043 \\\[F-004\\\] Implement PDF text extraction.
+\-   \[x\] T043 \\\[F-004\\\] Implement PDF and DOCX text extraction.
 
-\-   \[ \] T044 \\\[F-004\\\] Implement CV persistence.
+\-   \[x\] T044 \\\[F-004\\\] Implement CV persistence.
 
-\-   \[ \] T045 \\\[F-004\\\] Implement the Candidate CV upload UI.
+\-   \[x\] T045 \\\[F-004\\\] Implement the Candidate CV upload UI.
 
-\-   \[ \] T046 \\\[F-004\\\] Run T-030 to T-033 and fix failures.
+\-   \[x\] T046 \\\[F-004\\\] Run T-030 to T-032 plus replace/delete
+    and authorization tests. T-033 apply rejection remains deferred
+    to F-005.
 
 \*\*Checkpoint:\*\* Valid PDF CVs can be uploaded, validated, stored,
 and

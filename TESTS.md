@@ -487,7 +487,7 @@ F-005 T-036 and is not implemented in Phase 5.
 
 ### T-031 -- Unsupported CV Format
 
-**Given:** A non-PDF file is provided.
+**Given:** A file that is not PDF or DOCX is provided.
 
 **When:** An upload is attempted.
 
@@ -512,6 +512,9 @@ F-005 T-036 and is not implemented in Phase 5.
 **When:** No CV is provided.
 
 **Then:** The application is not accepted.
+
+Phase 6 stores and manages the current CV only. T-033 application
+rejection remains deferred to F-005 and is not implemented in Phase 6.
 
 ---
 

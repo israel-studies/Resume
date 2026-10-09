@@ -474,6 +474,10 @@ Examples:
 
 \- \`CreateJobCommand\`
 
+\- \`SaveCvCommand\`
+
+\- \`DeleteCvCommand\`
+
 \- \`SubmitApplicationCommand\`
 
 \- \`UpdateApplicationStatusCommand\`
@@ -496,8 +500,12 @@ Examples:
 
 \- \`GetJobDetailsQuery\`
 
-Candidate Job Discovery uses these two Queries. Search is ordinary
-SQL text matching on existing Job fields, not vector or RAG retrieval.
+\- \`GetCurrentCvQuery\`
+
+Candidate Job Discovery uses SQL text matching on existing Job fields,
+not vector or RAG retrieval. Candidate CV management stores extracted
+or pasted text in PostgreSQL for later embedding; it does not write
+vectors.
 
 \- \`GetJobApplicantsQuery\`
 
@@ -558,12 +566,12 @@ A Job contains information such as:
 
 \### CV
 
-Represents a CV uploaded by a candidate.
+Represents the Candidate's current CV.
 
-The system stores the document information and the extracted text
-required
-
-for AI processing.
+PostgreSQL stores CV metadata and extracted or pasted text. Original
+PDF/DOCX files are stored in private Supabase Storage. PostgreSQL is
+the source of truth for the current CV. Object-storage cleanup is
+best-effort after a successful database commit.
 
 \### Application
 
@@ -607,6 +615,12 @@ Examples include:
 \- \`JobClosed\`
 
 \- \`JobReopened\`
+
+\- \`CvStored\`
+
+\- \`CvReplaced\`
+
+\- \`CvDeleted\`
 
 \- \`ApplicationSubmitted\`
 

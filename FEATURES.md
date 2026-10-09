@@ -295,8 +295,8 @@ This apply-rejection behavior is implemented in F-005.
 
 \## Purpose
 
-Allow Candidates to upload a CV and prepare its content for AI
-processing.
+Allow Candidates to maintain one current CV and store its readable text
+for later application and AI processing.
 
 \## Actor
 
@@ -304,36 +304,50 @@ processing.
 
 \## Input
 
-\- PDF CV document.
+\- A PDF or DOCX file, or pasted CV text.
 
 \## Main Flow
 
-1\. The Candidate selects a CV file.
+1\. The Candidate opens קורות החיים.
 
-2\. The system validates that a file was provided.
+2\. The Candidate uploads a PDF/DOCX file or pastes CV text.
 
-3\. The system verifies that the file format is supported.
+3\. The system validates the input and extracts or stores readable text.
 
-4\. The system stores the CV information.
+4\. Original files are stored in private object storage. Extracted or
+pasted text is stored in PostgreSQL.
 
-5\. The system extracts readable text from the PDF.
-
-6\. The extracted content becomes available for application and AI
-processing.
+5\. The Candidate can view, replace, or delete the current CV.
 
 \## Output
 
-A stored CV with extracted text.
+One current CV per Candidate, with readable text.
 
 \## Business Rules
 
-\- The initial version supports PDF CV documents.
+\- Each Candidate has at most one current CV.
 
-\- Unsupported file formats are rejected.
+\- Supported files are PDF and DOCX. Unsupported types are rejected.
 
-\- A CV must contain extractable text to be processed by the AI system.
+\- Pasted text is stored as the CV text. No original file is required.
 
-\- A Candidate can only manage their own CV information.
+\- A file CV must contain extractable text.
+
+\- Replace updates the current CV. After PostgreSQL commit succeeds,
+the previous storage object is deleted best-effort. Cleanup failure
+does not fail the new CV.
+
+\- Delete removes the current CV row first (PostgreSQL is source of
+truth), then best-effort deletes the storage object.
+
+\- Later Applications must snapshot this CV. Replace/delete of the
+current CV must not change an already submitted application. Snapshots
+are not implemented in F-004.
+
+\- Embeddings, vector storage, and RAG are later phases.
+
+\- A Candidate can only manage their own CV. Authorization uses the
+server-side session.
 
 \## Main Data
 
@@ -345,13 +359,17 @@ A stored CV with extracted text.
 
 \## Acceptance Criteria
 
-\- A Candidate can upload a valid PDF CV.
+\- A Candidate can upload a valid PDF or DOCX CV.
+
+\- A Candidate can save pasted CV text.
 
 \- Unsupported formats are rejected.
 
-\- The system extracts readable text from a valid CV.
+\- The system extracts readable text from a valid file CV.
 
-\- The user receives an error if the CV cannot be processed.
+\- The user receives an error if the document cannot be processed.
+
+\- A Candidate can view, replace, and delete the current CV.
 
 ---
 
@@ -402,6 +420,11 @@ A stored job application.
 \- The selected job must exist and be open.
 
 \- A valid CV must be associated with the application.
+
+\- The application must snapshot the CV that was submitted. Later
+replace or delete of the Candidate's current CV must not change an
+already submitted application. This snapshot is implemented in F-005,
+not F-004.
 
 \- The application must belong to the authenticated Candidate.
 

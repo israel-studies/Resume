@@ -1,0 +1,213 @@
+/**
+ * Candidate current-CV screen: upload, paste, view, replace, and delete.
+ */
+
+import { useEffect, useState, type FormEvent } from 'react'
+import {
+  ApiError,
+  getCandidateDashboard,
+  logoutAccount,
+  type DashboardView,
+} from '../auth/authApi'
+import {
+  deleteCurrentCv,
+  getCurrentCv,
+  saveCvFile,
+  saveCvText,
+  type CandidateCv,
+} from '../cvs/candidateCvApi'
+import { navigate } from '../navigation'
+import { AppShell } from '../ui/AppShell'
+import { hebrewDate, hebrewError } from '../ui/displayLabels'
+
+export function CandidateCvPage() {
+  const [view, setView] = useState<DashboardView | null>(null)
+  const [cv, setCv] = useState<CandidateCv | null>(null)
+  const [loaded, setLoaded] = useState(false)
+  const [text, setText] = useState('')
+  const [file, setFile] = useState<File | null>(null)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [pending, setPending] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    Promise.all([getCandidateDashboard(), getCurrentCv()])
+      .then(([dashboard, current]) => {
+        if (cancelled) {
+          return
+        }
+        setView(dashboard)
+        setCv(current)
+        setLoaded(true)
+      })
+      .catch((err) => {
+        if (cancelled) {
+          return
+        }
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+          navigate('/login')
+          return
+        }
+        setError(hebrewError(err, 'לא ניתן לטעון את קורות החיים.'))
+        setLoaded(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  async function onLogout() {
+    await logoutAccount().catch(() => undefined)
+    navigate('/login')
+  }
+
+  async function onSaveFile(event: FormEvent) {
+    event.preventDefault()
+    if (file === null) {
+      setError('יש לבחור קובץ PDF או DOCX.')
+      return
+    }
+    setError('')
+    setNotice('')
+    setPending(true)
+    try {
+      const saved = await saveCvFile(file)
+      setCv(saved)
+      setFile(null)
+      setNotice(cv ? 'קורות החיים עודכנו.' : 'קורות החיים נשמרו.')
+    } catch (err) {
+      setError(hebrewError(err, 'לא ניתן לשמור את הקובץ.'))
+    } finally {
+      setPending(false)
+    }
+  }
+
+  async function onSaveText(event: FormEvent) {
+    event.preventDefault()
+    setError('')
+    setNotice('')
+    setPending(true)
+    try {
+      const saved = await saveCvText(text)
+      setCv(saved)
+      setText('')
+      setNotice(cv ? 'קורות החיים עודכנו.' : 'קורות החיים נשמרו.')
+    } catch (err) {
+      setError(hebrewError(err, 'לא ניתן לשמור את הטקסט.'))
+    } finally {
+      setPending(false)
+    }
+  }
+
+  async function onDelete() {
+    if (!window.confirm('למחוק את קורות החיים הנוכחיים?')) {
+      return
+    }
+    setError('')
+    setNotice('')
+    setPending(true)
+    try {
+      await deleteCurrentCv()
+      setCv(null)
+      setNotice('קורות החיים נמחקו.')
+    } catch (err) {
+      setError(hebrewError(err, 'לא ניתן למחוק את קורות החיים.'))
+    } finally {
+      setPending(false)
+    }
+  }
+
+  if (view === null && error) {
+    return (
+      <main className="page-message">
+        <p className="form-error" role="alert">{error}</p>
+      </main>
+    )
+  }
+
+  if (view === null || !loaded) {
+    return (
+      <main className="page-message">
+        <p>טוען…</p>
+      </main>
+    )
+  }
+
+  return (
+    <AppShell mode="candidate" email={view.email} current="cv" onLogout={onLogout}>
+      <header className="page-header">
+        <div>
+          <h1>קורות החיים שלי</h1>
+          <p>שמרו קובץ PDF או DOCX, או הדביקו טקסט. נשמר עותק נוכחי אחד בלבד.</p>
+        </div>
+      </header>
+
+      {error ? <p className="form-error" role="alert">{error}</p> : null}
+      {notice ? <p className="form-success" role="status">{notice}</p> : null}
+
+      {cv ? (
+        <section className="content-card">
+          <h2>קורות החיים הנוכחיים</h2>
+          <p>
+            מקור: {cv.source === 'file' ? 'קובץ' : 'טקסט'}
+            {cv.original_filename ? ` · ${cv.original_filename}` : ''}
+          </p>
+          <p className="muted">
+            עודכן לאחרונה: {hebrewDate(cv.updated_at) || hebrewDate(cv.created_at)}
+          </p>
+          <p className="body-copy">{cv.extracted_text}</p>
+          <div className="button-row">
+            <button type="button" className="danger-button" onClick={onDelete} disabled={pending}>
+              מחיקה
+            </button>
+          </div>
+        </section>
+      ) : (
+        <section className="empty-state">
+          <h2>אין קורות חיים עדיין</h2>
+          <p>העלו קובץ או הדביקו טקסט כדי לשמור את קורות החיים הנוכחיים.</p>
+        </section>
+      )}
+
+      <section className="content-card">
+        <h2>{cv ? 'החלפה מקובץ' : 'העלאת קובץ'}</h2>
+        <form onSubmit={onSaveFile}>
+          <label htmlFor="cv-file">קובץ PDF או DOCX</label>
+          <input
+            id="cv-file"
+            name="file"
+            type="file"
+            accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+          />
+          <div className="button-row">
+            <button type="submit" disabled={pending}>
+              {cv ? 'החלפת הקובץ' : 'שמירת הקובץ'}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section className="content-card">
+        <h2>{cv ? 'החלפה מטקסט' : 'הדבקת טקסט'}</h2>
+        <form onSubmit={onSaveText}>
+          <label htmlFor="cv-text">טקסט קורות החיים</label>
+          <textarea
+            id="cv-text"
+            name="text"
+            rows={8}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            placeholder="הדביקו כאן את קורות החיים..."
+          />
+          <div className="button-row">
+            <button type="submit" disabled={pending}>
+              {cv ? 'החלפת הטקסט' : 'שמירת הטקסט'}
+            </button>
+          </div>
+        </form>
+      </section>
+    </AppShell>
+  )
+}

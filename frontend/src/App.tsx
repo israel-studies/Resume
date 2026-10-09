@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import './App.css'
 import { getCurrentUser } from './auth/authApi'
 import { navigate } from './navigation'
+import { CandidateCvPage } from './pages/CandidateCvPage'
 import { CandidateJobDetailPage } from './pages/CandidateJobDetailPage'
 import { CandidateJobsPage } from './pages/CandidateJobsPage'
 import { LoginPage } from './pages/LoginPage'
@@ -54,6 +55,9 @@ export default function App() {
   }
   if (path === '/candidate') {
     return <CandidateJobsPage />
+  }
+  if (path === '/candidate/cv') {
+    return <CandidateCvPage />
   }
   const candidateDetailMatch = path.match(/^\/candidate\/jobs\/(\d+)$/)
   if (candidateDetailMatch) {

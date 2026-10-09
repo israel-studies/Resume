@@ -281,15 +281,21 @@ job.
 
 For the initial version of the system:
 
--   Candidates upload their CV as a PDF document.
--   A CV file must be provided when required for an application.
+-   Candidates may provide a CV as a PDF or DOCX file, or by pasting
+    text.
+-   Each Candidate has at most one current CV, which can be replaced or
+    deleted.
+-   A CV must be available later when an application requires one.
 -   The system must reject unsupported file formats.
--   The system must be able to extract readable text from the uploaded
-    CV before AI processing.
--   Extracted CV content must be prepared for embedding and semantic
-    retrieval through the Vector Database.
--   If text cannot be extracted from the CV, the system should inform
+-   The system must be able to extract readable text from an uploaded
+    file CV before AI processing.
+-   Extracted or pasted CV text is stored in PostgreSQL and is the
+    source later phases will chunk, embed, and retrieve through RAG.
+    Embeddings and the Vector Database are not part of CV management.
+-   If text cannot be extracted from a file CV, the system should inform
     the candidate that the document cannot be processed.
+-   Original PDF/DOCX files are stored in private cloud object storage.
+    PostgreSQL is the source of truth for the current CV.
 
 ------------------------------------------------------------------------
 
@@ -398,7 +404,8 @@ The system will be considered successful when:
     and Recruiter.
 -   There is no recruiter approval or company verification in the
     current version.
--   CV documents are uploaded as PDF files.
+-   CV documents may be uploaded as PDF or DOCX files, or pasted as
+    text.
 -   Candidates provide their own CV documents.
 -   A Recruiter session defines the requirements of each job.
 -   The backend application server is Flask.

@@ -263,7 +263,14 @@ Phase 2 דורש ב-`.env` המקומי (לא ב-Git):
 ```text
 DATABASE_URL=
 SECRET_KEY=
+SUPABASE_URL=
+SUPABASE_SERVICE_ROLE_KEY=
+SUPABASE_RESUMES_BUCKET=resumes
 ```
+
+`SUPABASE_SERVICE_ROLE_KEY` is backend-only. Create a private Storage
+bucket named `resumes` (or the configured bucket name) in the Supabase
+dashboard. Do not expose this key to the frontend.
 
 אין להעתיק ערכים אמיתיים ל-`.env.example`. Suite הבדיקות הרגיל אינו קורא את מסד הענן.
 
@@ -374,9 +381,9 @@ npm run build
 
 ## סטטוס הפרויקט
 
-Phase 1 עד Phase 5 הושלמו: Flask רץ מקומית, pytest עובר מול SQLite, הרשמה ומשרות נשמרות ב-Supabase, ומסכי Recruiter Job Management ו-Candidate Job Discovery רצים דרך Vite.
+Phase 1 עד Phase 6 הושלמו: Flask רץ מקומית, pytest עובר מול SQLite, הרשמה, משרות וקורות חיים נשמרים ב-Supabase, וקובצי PDF/DOCX נשמרים ב-Supabase Storage.
 
-השלב הבא הוא Phase 6 ב-`TASKS.md` (CV Management).
+השלב הבא הוא Phase 7 ב-`TASKS.md` (Job Application).
 
 ---
 

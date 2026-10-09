@@ -22,6 +22,11 @@
   width: 100%;
 }
 
+.app-main > .content-card + .content-card,
+.app-main > .empty-state + .content-card {
+  margin-top: 16px;
+}
+
 .auth-kicker,
 .brand-title,
 .nav-link {
@@ -68,6 +73,7 @@ input[type='email'],
 input[type='password'],
 input[type='text'],
 input[type='search'],
+input[type='file'],
 input:not([type]),
 textarea {
   width: 100%;
@@ -142,8 +148,14 @@ textarea {
 }
 
 .form-error {
-  margin: 0;
+  margin: 0 0 16px;
   color: var(--danger);
+  font-weight: 600;
+}
+
+.form-success {
+  margin: 0 0 16px;
+  color: var(--open-text);
   font-weight: 600;
 }
 

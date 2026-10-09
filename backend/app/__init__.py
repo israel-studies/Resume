@@ -30,6 +30,11 @@ def create_app(config=None):
 
     from backend.app import models as _models  # noqa: F401
 
+    if app.config.get("TESTING") and app.config.get("CV_OBJECT_STORAGE") is None:
+        from backend.app.cvs.object_storage import InMemoryObjectStorage
+
+        app.config["CV_OBJECT_STORAGE"] = InMemoryObjectStorage()
+
     app.register_blueprint(health_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(candidate_bp)

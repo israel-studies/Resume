@@ -1,0 +1,67 @@
+/**
+ * Calls Candidate current-CV endpoints through the Vite /api proxy.
+ */
+
+import { ApiError } from '../auth/authApi'
+
+export type CvSource = 'file' | 'text'
+
+export type CandidateCv = {
+  id: number
+  source: CvSource
+  original_filename: string | null
+  content_type: string | null
+  extracted_text: string
+  created_at: string
+  updated_at: string
+}
+
+async function parse(response: Response) {
+  const body = (await response.json().catch(() => ({}))) as {
+    error?: string
+  } & CandidateCv
+  if (!response.ok) {
+    throw new ApiError(response.status, body.error ?? 'Request failed')
+  }
+  return body
+}
+
+export async function getCurrentCv() {
+  const response = await fetch('/api/candidate/cv', { credentials: 'same-origin' })
+  if (response.status === 404) {
+    return null
+  }
+  return parse(response)
+}
+
+export async function saveCvFile(file: File) {
+  const data = new FormData()
+  data.append('file', file)
+  const response = await fetch('/api/candidate/cv', {
+    method: 'PUT',
+    credentials: 'same-origin',
+    body: data,
+  })
+  return parse(response)
+}
+
+export async function saveCvText(text: string) {
+  const response = await fetch('/api/candidate/cv', {
+    method: 'PUT',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  })
+  return parse(response)
+}
+
+export async function deleteCurrentCv() {
+  const response = await fetch('/api/candidate/cv', {
+    method: 'DELETE',
+    credentials: 'same-origin',
+  })
+  if (!response.ok) {
+    const body = (await response.json().catch(() => ({}))) as { error?: string }
+    throw new ApiError(response.status, body.error ?? 'Request failed')
+  }
+}
