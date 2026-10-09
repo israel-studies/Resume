@@ -1,12 +1,13 @@
 /**
- * Routes authentication and recruiter job screens from the current path.
+ * Routes authentication, Candidate discovery, and Recruiter job screens.
  */
 
 import { useEffect, useState } from 'react'
 import './App.css'
 import { getCurrentUser } from './auth/authApi'
 import { navigate } from './navigation'
-import { CandidateDashboardPage } from './pages/CandidateDashboardPage'
+import { CandidateJobDetailPage } from './pages/CandidateJobDetailPage'
+import { CandidateJobsPage } from './pages/CandidateJobsPage'
 import { LoginPage } from './pages/LoginPage'
 import { RecruiterDashboardPage } from './pages/RecruiterDashboardPage'
 import { RecruiterJobDetailPage } from './pages/RecruiterJobDetailPage'
@@ -52,7 +53,11 @@ export default function App() {
     return <LoginPage />
   }
   if (path === '/candidate') {
-    return <CandidateDashboardPage />
+    return <CandidateJobsPage />
+  }
+  const candidateDetailMatch = path.match(/^\/candidate\/jobs\/(\d+)$/)
+  if (candidateDetailMatch) {
+    return <CandidateJobDetailPage jobId={Number(candidateDetailMatch[1])} />
   }
   if (path === '/recruiter') {
     return <RecruiterDashboardPage />

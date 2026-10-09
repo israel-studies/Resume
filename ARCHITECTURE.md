@@ -496,6 +496,9 @@ Examples:
 
 \- \`GetJobDetailsQuery\`
 
+Candidate Job Discovery uses these two Queries. Search is ordinary
+SQL text matching on existing Job fields, not vector or RAG retrieval.
+
 \- \`GetJobApplicantsQuery\`
 
 \- \`GetCandidateApplicationsQuery\`

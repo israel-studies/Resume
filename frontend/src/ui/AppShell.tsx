@@ -34,16 +34,14 @@ export function AppShell({ mode, email, current, onLogout, children }: AppShellP
           >
             לוח בקרה
           </button>
-          {mode === 'recruiter' ? (
-            <button
-              type="button"
-              className={current === 'jobs' ? 'nav-link is-active' : 'nav-link'}
-              aria-current={current === 'jobs' ? 'page' : undefined}
-              onClick={() => navigate('/recruiter')}
-            >
-              משרות
-            </button>
-          ) : null}
+          <button
+            type="button"
+            className={current === 'jobs' ? 'nav-link is-active' : 'nav-link'}
+            aria-current={current === 'jobs' ? 'page' : undefined}
+            onClick={() => navigate(mode === 'recruiter' ? '/recruiter' : '/candidate')}
+          >
+            משרות
+          </button>
         </nav>
         <div className="sidebar-account">
           <p className="account-email">

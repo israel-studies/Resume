@@ -374,9 +374,9 @@ npm run build
 
 ## סטטוס הפרויקט
 
-Phase 1 עד Phase 4 הושלמו: Flask רץ מקומית, pytest עובר מול SQLite, הרשמה ומשרות נשמרות ב-Supabase, ומסכי Recruiter Job Management רצים דרך Vite.
+Phase 1 עד Phase 5 הושלמו: Flask רץ מקומית, pytest עובר מול SQLite, הרשמה ומשרות נשמרות ב-Supabase, ומסכי Recruiter Job Management ו-Candidate Job Discovery רצים דרך Vite.
 
-השלב הבא הוא Phase 5 ב-`TASKS.md` (Job Discovery).
+השלב הבא הוא Phase 6 ב-`TASKS.md` (CV Management).
 
 ---
 

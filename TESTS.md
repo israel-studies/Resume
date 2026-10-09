@@ -466,6 +466,11 @@ that Job.
 
 **Then:** The application is rejected.
 
+Phase 5 covers closed-Job unavailability for discovery only: a closed
+Job is omitted from Candidate search results and returns 404 from
+Candidate job details. T-029 application rejection remains deferred to
+F-005 T-036 and is not implemented in Phase 5.
+
 ---
 
 ## F-004 -- CV Management

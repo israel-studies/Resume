@@ -253,9 +253,21 @@ A list of available jobs and detailed information about a selected job.
 
 \## Business Rules
 
-\- Candidates should only be able to apply to jobs that are open.
+\- Candidates can discover only Jobs whose status is open.
 
-\- Search results should be based on available job information.
+\- Closed or missing Jobs are not listed and are not retrievable as
+
+available Candidate Jobs.
+
+\- Search is a deterministic SQL text match across title, location,
+
+description, and requirements. It is not semantic or AI search.
+
+\- Candidates cannot create, edit, close, or reopen Jobs.
+
+\- Applying to a Job belongs to F-005. Closed Jobs must not receive new
+
+applications when that feature is implemented.
 
 \## Main Data
 
@@ -265,13 +277,17 @@ A list of available jobs and detailed information about a selected job.
 
 \## Acceptance Criteria
 
-\- A Candidate can view available jobs.
+\- A Candidate can view available open Jobs.
 
-\- A Candidate can search for jobs.
+\- A Candidate can search open Jobs by title, location, description, or
 
-\- A Candidate can select a job and view its details.
+requirements.
 
-\- Closed or unavailable jobs cannot be submitted as new applications.
+\- A Candidate can select an open Job and view its details.
+
+\- Closed or unavailable Jobs cannot be submitted as new applications.
+
+This apply-rejection behavior is implemented in F-005.
 
 ---
 

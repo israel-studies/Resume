@@ -244,17 +244,19 @@ to T-029
 
 \### Tasks
 
-\-   \[ \] T034 \\\[F-003\\\] Write Job Discovery tests.
+\-   \[x\] T034 \\\[F-003\\\] Write Job Discovery tests.
 
-\-   \[ \] T035 \\\[F-003\\\] Implement available Job Queries.
+\-   \[x\] T035 \\\[F-003\\\] Implement available Job Queries.
 
-\-   \[ \] T036 \\\[F-003\\\] Implement Job search.
+\-   \[x\] T036 \\\[F-003\\\] Implement Job search.
 
-\-   \[ \] T037 \\\[F-003\\\] Implement Job details retrieval.
+\-   \[x\] T037 \\\[F-003\\\] Implement Job details retrieval.
 
-\-   \[ \] T038 \\\[F-003\\\] Implement the Candidate Jobs UI.
+\-   \[x\] T038 \\\[F-003\\\] Implement the Candidate Jobs UI.
 
-\-   \[ \] T039 \\\[F-003\\\] Run T-026 to T-029 and fix failures.
+\-   \[x\] T039 \\\[F-003\\\] Run T-026 to T-028 and discovery
+    authorization/search/404 tests. T-029 apply rejection remains
+    deferred to F-005.
 
 \*\*Checkpoint:\*\* Candidates can search and view open Jobs.
 

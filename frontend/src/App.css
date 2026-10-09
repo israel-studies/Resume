@@ -67,6 +67,7 @@ legend {
 input[type='email'],
 input[type='password'],
 input[type='text'],
+input[type='search'],
 input:not([type]),
 textarea {
   width: 100%;
@@ -382,6 +383,32 @@ button:disabled {
 .body-copy {
   white-space: pre-wrap;
   margin: 0 0 20px;
+}
+
+.search-form {
+  margin-bottom: 24px;
+}
+
+.search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.search-row input {
+  flex: 1 1 220px;
+}
+
+.discovery-list {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.page-message .secondary-button {
+  margin-top: 12px;
 }
 
 @media (max-width: 860px) {
