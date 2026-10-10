@@ -1,0 +1,24 @@
+"""
+Copies the current CV onto an Application as an independent snapshot.
+"""
+
+from datetime import datetime, timezone
+
+from backend.app.cvs.object_storage import get_cv_storage, new_application_storage_path
+from backend.app.cvs.sources import SOURCE_FILE
+
+
+def apply_current_cv_snapshot(application, cv):
+    previous_path = application.submitted_cv_storage_path
+    application.submitted_cv_source = cv.source
+    application.submitted_cv_original_filename = cv.original_filename
+    application.submitted_cv_content_type = cv.content_type
+    application.submitted_cv_text = cv.extracted_text
+    application.submitted_cv_updated_at = datetime.now(timezone.utc)
+
+    new_path = None
+    if cv.source == SOURCE_FILE and cv.storage_path:
+        new_path = new_application_storage_path(application.id, cv.original_filename)
+        get_cv_storage().copy(cv.storage_path, new_path)
+    application.submitted_cv_storage_path = new_path
+    return previous_path

@@ -1,5 +1,6 @@
 """
-Stores original CV files. PostgreSQL remains the source of truth for the current CV.
+Stores original CV files and Application-owned snapshot copies.
+PostgreSQL remains the source of truth for current CVs and Applications.
 """
 
 import logging
@@ -25,6 +26,12 @@ class InMemoryObjectStorage:
         self.objects[path] = data
         return path
 
+    def copy(self, from_path, to_path):
+        if from_path not in self.objects:
+            raise ObjectStorageError(f"missing object {from_path}")
+        self.objects[to_path] = self.objects[from_path]
+        return to_path
+
     def delete(self, path):
         if path in self.fail_delete_paths:
             raise ObjectStorageError(f"forced delete failure for {path}")
@@ -32,13 +39,24 @@ class InMemoryObjectStorage:
 
 
 class SupabaseObjectStorage:
-    """Uploads and deletes original CV files in a private Supabase Storage bucket."""
+    """Uploads, copies, and deletes files in the private resumes Storage bucket."""
 
     def __init__(self, url, service_role_key, bucket):
         from supabase import create_client
 
         self._client = create_client(url, service_role_key)
         self._bucket = bucket
+
+    def _raise(self, operation, path, exc, dest_path=None):
+        extra = f" dest={dest_path}" if dest_path else ""
+        logger.exception(
+            "Storage %s failed bucket=%s path=%s%s",
+            operation,
+            self._bucket,
+            path,
+            extra,
+        )
+        raise ObjectStorageError(str(exc)) from exc
 
     def put(self, path, data, content_type):
         try:
@@ -48,14 +66,21 @@ class SupabaseObjectStorage:
                 {"content-type": content_type or "application/octet-stream", "upsert": "true"},
             )
         except Exception as exc:
-            raise ObjectStorageError(str(exc)) from exc
+            self._raise("put", path, exc)
         return path
+
+    def copy(self, from_path, to_path):
+        try:
+            self._client.storage.from_(self._bucket).copy(from_path, to_path)
+        except Exception as exc:
+            self._raise("copy", from_path, exc, dest_path=to_path)
+        return to_path
 
     def delete(self, path):
         try:
             self._client.storage.from_(self._bucket).remove([path])
         except Exception as exc:
-            raise ObjectStorageError(str(exc)) from exc
+            self._raise("delete", path, exc)
 
 
 def get_cv_storage():
@@ -73,6 +98,11 @@ def get_cv_storage():
 def new_storage_path(owner_user_id, filename):
     suffix = (filename or "cv").split("/")[-1].split("\\")[-1] or "cv"
     return f"{owner_user_id}/{uuid4().hex}_{suffix}"
+
+
+def new_application_storage_path(application_id, filename):
+    suffix = (filename or "cv").split("/")[-1].split("\\")[-1] or "cv"
+    return f"applications/{application_id}/{uuid4().hex}_{suffix}"
 
 
 def best_effort_delete(path):

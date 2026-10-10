@@ -480,6 +480,8 @@ Examples:
 
 \- \`SubmitApplicationCommand\`
 
+\- \`UpdateApplicationCvCommand\`
+
 \- \`UpdateApplicationStatusCommand\`
 
 \- \`SaveAIEvaluationCommand\`
@@ -501,6 +503,12 @@ Examples:
 \- \`GetJobDetailsQuery\`
 
 \- \`GetCurrentCvQuery\`
+
+\- \`GetJobQuery\`
+
+\- \`GetCandidateJobApplicationQuery\`
+
+\- \`GetOwnedApplicationQuery\`
 
 Candidate Job Discovery uses SQL text matching on existing Job fields,
 not vector or RAG retrieval. Candidate CV management stores extracted
@@ -577,13 +585,22 @@ best-effort after a successful database commit.
 
 Represents a candidate applying for a specific job.
 
-An Application connects:
+An Application connects a Candidate, a Job, and an independent CV
+snapshot. Snapshot fields live on the \`applications\` row. There is no
+foreign key to the mutable \`cvs\` row. File snapshots use an
+Application-owned Storage copy. Each Candidate may have at most one
+Application per Job.
+
+Statuses: \`submitted\` is written in Phase 7. \`accepted\` and
+\`rejected\` are reserved for later Recruiter decisions. A snapshot may
+be updated only while status is \`submitted\` and the Job is still
+\`open\`.
 
 \- Candidate
 
 \- Job
 
-\- CV
+\- CV snapshot
 
 \- Application Status
 
@@ -623,6 +640,8 @@ Examples include:
 \- \`CvDeleted\`
 
 \- \`ApplicationSubmitted\`
+
+\- \`ApplicationCvUpdated\`
 
 \- \`AIEvaluationCompleted\`
 
@@ -876,7 +895,7 @@ Web Client
 
     │
 
-    │ Upload CV and Submit Application
+    │ Save current CV (F-004), then Submit Application
 
     ▼
 
@@ -890,7 +909,7 @@ SubmitApplicationCommand
 
     │
 
-    ├──────── Save Application
+    ├──────── Snapshot current CV onto Application
 
     │
 

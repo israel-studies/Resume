@@ -308,27 +308,28 @@ converted to readable text.
 
 \`FEATURES.md\` → F-005 - \`ARCHITECTURE.md\` → Sections 7, 9, 14 -
 
-\`TESTS.md\` → T-034 to T-037
+\`TESTS.md\` → T-033 to T-037
 
 \### Tasks
 
-\-   \[ \] T047 \\\[F-005\\\] Write Job Application tests.
+\-   \[x\] T047 \\\[F-005\\\] Write Job Application tests.
 
-\-   \[ \] T048 \\\[F-005\\\] Create the Application model and status
+\-   \[x\] T048 \\\[F-005\\\] Create the Application model and status
 
     representation.
 
-\-   \[ \] T049 \\\[F-005\\\] Implement \`SubmitApplicationCommand\`.
+\-   \[x\] T049 \\\[F-005\\\] Implement \`SubmitApplicationCommand\`
+and \`UpdateApplicationCvCommand\`.
 
-\-   \[ \] T050 \\\[F-005\\\] Implement the Application submission
+\-   \[x\] T050 \\\[F-005\\\] Implement the Application submission
 endpoint.
 
-\-   \[ \] T051 \\\[F-005\\\] Implement the Candidate Application UI.
+\-   \[x\] T051 \\\[F-005\\\] Implement the Candidate Application UI.
 
-\-   \[ \] T052 \\\[F-005\\\] Persist the \`ApplicationSubmitted\`
-event.
+\-   \[x\] T052 \\\[F-005\\\] Persist the \`ApplicationSubmitted\`
+and \`ApplicationCvUpdated\` events.
 
-\-   \[ \] T053 \\\[F-005\\\] Run T-034 to T-037 and fix failures.
+\-   \[x\] T053 \\\[F-005\\\] Run T-033 to T-037 and fix failures.
 
 \*\*Checkpoint:\*\* A Candidate can submit a valid Application to an
 open

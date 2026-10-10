@@ -265,9 +265,9 @@ description, and requirements. It is not semantic or AI search.
 
 \- Candidates cannot create, edit, close, or reopen Jobs.
 
-\- Applying to a Job belongs to F-005. Closed Jobs must not receive new
-
-applications when that feature is implemented.
+\- Applying to a Job belongs to F-005. Closed Jobs cannot receive new
+applications, and existing submitted snapshots cannot be updated after
+the Job is closed.
 
 \## Main Data
 
@@ -342,7 +342,7 @@ truth), then best-effort deletes the storage object.
 
 \- Later Applications must snapshot this CV. Replace/delete of the
 current CV must not change an already submitted application. Snapshots
-are not implemented in F-004.
+are implemented in F-005.
 
 \- Embeddings, vector storage, and RAG are later phases.
 
@@ -377,7 +377,8 @@ server-side session.
 
 \## Purpose
 
-Allow a Candidate to submit an application for a specific job.
+Allow a Candidate to submit exactly one application for an open job,
+using a snapshot of the current CV.
 
 \## Actor
 
@@ -385,48 +386,76 @@ Allow a Candidate to submit an application for a specific job.
 
 \## Input
 
-\- Candidate.
+\- Authenticated Candidate session.
 
 \- Selected Job.
 
-\- CV.
+\- The Candidate's current CV.
 
 \## Main Flow
 
 1\. The Candidate selects an open job.
 
-2\. The Candidate chooses or provides a valid CV.
+2\. The Candidate must already have a current CV. Apply does not upload
+a file.
 
 3\. The Candidate submits the application.
 
-4\. The system validates the request.
+4\. The system validates the request using the server-side session.
 
 5\. \`SubmitApplicationCommand\` is executed.
 
-6\. The application is stored in the database.
+6\. The application stores an independent CV snapshot and
+\`status=submitted\`.
 
 7\. An \`ApplicationSubmitted\` domain event is created.
 
-8\. The application becomes available for AI evaluation.
+8\. The application is stored for later AI evaluation. This feature
+does not start the AI Agent.
+
+9\. While the Application is \`submitted\` and the Job is still
+\`open\`, the Candidate may explicitly update the snapshot from the
+current CV via \`UpdateApplicationCvCommand\`.
 
 \## Output
 
-A stored job application.
+A stored job application with a CV snapshot independent of the mutable
+profile CV.
 
 \## Business Rules
 
-\- The Candidate must be authenticated.
+\- The Candidate must be authenticated. Candidate identity comes from
+the session only.
 
-\- The selected job must exist and be open.
+\- A current CV is required. Missing CV rejects the application
+(T-033).
 
-\- A valid CV must be associated with the application.
+\- The selected job must exist and be open to receive a new
+application.
 
-\- The application must snapshot the CV that was submitted. Later
-replace or delete of the Candidate's current CV must not change an
-already submitted application. This snapshot is implemented in F-005,
-not F-004.
+\- Each Candidate may have at most one Application per Job. A second
+submit is rejected and does not insert another row.
 
-\- The application must belong to the authenticated Candidate.
+\- The application snapshots the current CV text and, for a file CV, an
+Application-owned Storage copy. Later replace or delete of the profile
+CV must not change an already submitted application.
+
+\- A Candidate may update that snapshot only when both are true: the
+Application status is \`submitted\`, and the related Job is still
+\`open\`.
+
+\- Once the Recruiter closes the Job: no new Applications may be
+submitted; existing Applications remain stored and viewable; Candidates
+may no longer update their submitted CV snapshot.
+
+\- Accepted or rejected Applications remain non-editable. Those
+statuses are reserved for F-009 and are not written here.
+
+\- \`submitted_cv_updated_at\` is the later stale-evaluation hook. This
+feature does not create AI evaluations.
+
+\- The application must belong to the authenticated Candidate. Another
+Candidate requesting it receives 404.
 
 \## Main Data
 
@@ -442,13 +471,21 @@ not F-004.
 
 \## Acceptance Criteria
 
-\- A Candidate can submit a valid application.
+\- A Candidate can submit a valid application to an open Job when a
+current CV exists.
 
 \- The application is associated with the correct Candidate and Job.
 
-\- Invalid or closed jobs cannot receive new applications.
+\- Missing CV, missing Job, closed Job, and duplicate submit are
+rejected.
+
+\- Profile CV replace does not change an existing Application snapshot.
+
+\- An explicit snapshot update copies the current CV only while the
+Application is submitted and the Job is open.
 
 \- A successful submission creates an \`ApplicationSubmitted\` event.
+An explicit snapshot update creates an \`ApplicationCvUpdated\` event.
 
 ---
 

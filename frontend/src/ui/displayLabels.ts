@@ -27,6 +27,10 @@ const API_ERRORS: Record<string, string> = {
   'cv storage failed': 'שמירת הקובץ נכשלה. נסו שוב מאוחר יותר.',
   'job is already closed': 'המשרה כבר סגורה.',
   'job is already open': 'המשרה כבר פתוחה.',
+  'job is closed': 'המשרה סגורה ולא ניתן להגיש או לעדכן מועמדות.',
+  'application already exists': 'כבר הגשת מועמדות למשרה זו.',
+  'application not found': 'המועמדות לא נמצאה.',
+  'application is not editable': 'לא ניתן לעדכן את קורות החיים במועמדות זו.',
   'invalid job information': 'פרטי המשרה אינם תקינים.',
   'invalid mode': 'מצב ההתחברות אינו תקין.',
   unauthenticated: 'יש להתחבר מחדש.',
@@ -40,6 +44,16 @@ export function hebrewMode(mode: string): string {
 
 export function hebrewStatus(status: string): string {
   return status === 'closed' ? 'סגורה' : 'פתוחה'
+}
+
+export function hebrewApplicationStatus(status: string): string {
+  if (status === 'accepted') {
+    return 'התקבלה'
+  }
+  if (status === 'rejected') {
+    return 'נדחתה'
+  }
+  return 'הוגשה'
 }
 
 export function hebrewDate(value: string): string {

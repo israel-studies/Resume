@@ -238,7 +238,9 @@ job.
 -   **FR-005:** The system MUST allow candidates to view details of a
     selected job.
 -   **FR-006:** The system MUST allow candidates to upload a CV.
--   **FR-007:** The system MUST allow candidates to apply for a job.
+-   **FR-007:** The system MUST allow candidates to apply for a job
+    using a snapshot of their current CV. A Candidate may have at most
+    one application per job.
 -   **FR-008:** The system MUST associate each application with a
     candidate and a job.
 -   **FR-009:** The system MUST allow a Recruiter session to create job

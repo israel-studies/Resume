@@ -513,8 +513,8 @@ F-005 T-036 and is not implemented in Phase 5.
 
 **Then:** The application is not accepted.
 
-Phase 6 stores and manages the current CV only. T-033 application
-rejection remains deferred to F-005 and is not implemented in Phase 6.
+Phase 7 implements T-033: apply without a current CV is rejected with
+400 `cv not found` and no Application row is created.
 
 ---
 
@@ -558,7 +558,13 @@ is recorded.
 **When:** Another authenticated Candidate session requests that
 Application.
 
-**Then:** Access is denied.
+**Then:** Access is denied. The API returns 404 so existence is not
+leaked.
+
+Additional Phase 7 coverage (no new official IDs): unique
+Candidate+Job, snapshot isolation from profile CV replace, explicit
+snapshot update, and a submitted Application that cannot update its CV
+after the Job is closed.
 
 ---
 
