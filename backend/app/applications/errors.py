@@ -31,3 +31,8 @@ class ApplicationNotFoundError(ValueError):
 class ApplicationNotEditableError(ValueError):
     def __init__(self):
         super().__init__("application is not editable")
+
+
+class ApplicationNotWithdrawableError(ValueError):
+    def __init__(self):
+        super().__init__("application is not withdrawable")

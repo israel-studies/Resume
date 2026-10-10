@@ -1,11 +1,12 @@
 /**
- * Routes authentication, Candidate discovery, and Recruiter job screens.
+ * Routes authentication, Candidate discovery, Applications, and Recruiter job screens.
  */
 
 import { useEffect, useState } from 'react'
 import './App.css'
 import { getCurrentUser } from './auth/authApi'
 import { navigate } from './navigation'
+import { CandidateApplicationsPage } from './pages/CandidateApplicationsPage'
 import { CandidateCvPage } from './pages/CandidateCvPage'
 import { CandidateJobDetailPage } from './pages/CandidateJobDetailPage'
 import { CandidateJobsPage } from './pages/CandidateJobsPage'
@@ -58,6 +59,9 @@ export default function App() {
   }
   if (path === '/candidate/cv') {
     return <CandidateCvPage />
+  }
+  if (path === '/candidate/applications') {
+    return <CandidateApplicationsPage />
   }
   const candidateDetailMatch = path.match(/^\/candidate\/jobs\/(\d+)$/)
   if (candidateDetailMatch) {

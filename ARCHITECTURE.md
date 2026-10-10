@@ -482,6 +482,10 @@ Examples:
 
 \- \`UpdateApplicationCvCommand\`
 
+\- \`WithdrawApplicationCommand\`
+
+\- \`ResubmitApplicationCommand\`
+
 \- \`UpdateApplicationStatusCommand\`
 
 \- \`SaveAIEvaluationCommand\`
@@ -509,6 +513,8 @@ Examples:
 \- \`GetCandidateJobApplicationQuery\`
 
 \- \`GetOwnedApplicationQuery\`
+
+\- \`ListCandidateApplicationsQuery\`
 
 Candidate Job Discovery uses SQL text matching on existing Job fields,
 not vector or RAG retrieval. Candidate CV management stores extracted
@@ -591,10 +597,12 @@ foreign key to the mutable \`cvs\` row. File snapshots use an
 Application-owned Storage copy. Each Candidate may have at most one
 Application per Job.
 
-Statuses: \`submitted\` is written in Phase 7. \`accepted\` and
-\`rejected\` are reserved for later Recruiter decisions. A snapshot may
-be updated only while status is \`submitted\` and the Job is still
-\`open\`.
+Statuses: \`submitted\` and \`withdrawn\` are written by the Candidate.
+\`accepted\` and \`rejected\` are reserved for later Recruiter
+decisions. A snapshot may be updated only while status is \`submitted\`
+and the Job is still \`open\`. A Candidate may withdraw a submitted
+Application even after the Job closes. Re-submit reuses the same unique
+Candidate+Job row while the Job is open.
 
 \- Candidate
 
@@ -642,6 +650,10 @@ Examples include:
 \- \`ApplicationSubmitted\`
 
 \- \`ApplicationCvUpdated\`
+
+\- \`ApplicationWithdrawn\`
+
+\- \`ApplicationResubmitted\`
 
 \- \`AIEvaluationCompleted\`
 

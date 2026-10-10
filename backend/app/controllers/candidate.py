@@ -15,13 +15,17 @@ from backend.app.applications.errors import (
     ApplicationJobNotFoundError,
     ApplicationNotEditableError,
     ApplicationNotFoundError,
+    ApplicationNotWithdrawableError,
 )
+from backend.app.applications.status import STATUS_WITHDRAWN
 from backend.app.auth.decorators import mode_required
 from backend.app.auth.modes import MODE_CANDIDATE
 from backend.app.commands.delete_cv import CvNotFoundError, DeleteCvCommand
+from backend.app.commands.resubmit_application import ResubmitApplicationCommand
 from backend.app.commands.save_cv import SaveCvCommand
 from backend.app.commands.submit_application import SubmitApplicationCommand
 from backend.app.commands.update_application_cv import UpdateApplicationCvCommand
+from backend.app.commands.withdraw_application import WithdrawApplicationCommand
 from backend.app.cvs.extraction import CvValidationError
 from backend.app.cvs.object_storage import ObjectStorageError
 from backend.app.queries.get_available_jobs import GetAvailableJobsQuery
@@ -30,6 +34,7 @@ from backend.app.queries.get_current_cv import GetCurrentCvQuery
 from backend.app.queries.get_current_user import GetCurrentUserQuery
 from backend.app.queries.get_job_details import GetJobDetailsQuery
 from backend.app.queries.get_owned_application import GetOwnedApplicationQuery
+from backend.app.queries.list_candidate_applications import ListCandidateApplicationsQuery
 
 bp = Blueprint("candidate", __name__, url_prefix="/candidate")
 
@@ -74,7 +79,46 @@ def _application_payload(application):
             else None
         ),
         "created_at": application.created_at.isoformat() if application.created_at else None,
+        "updated_at": application.updated_at.isoformat() if application.updated_at else None,
     }
+
+
+def _application_list_payload(application, job):
+    return {
+        "id": application.id,
+        "job_id": application.job_id,
+        "status": application.status,
+        "created_at": application.created_at.isoformat() if application.created_at else None,
+        "updated_at": application.updated_at.isoformat() if application.updated_at else None,
+        "submitted_cv_updated_at": (
+            application.submitted_cv_updated_at.isoformat()
+            if application.submitted_cv_updated_at
+            else None
+        ),
+        "job_title": job.title,
+        "job_location": job.location,
+        "job_status": job.status,
+    }
+
+
+def _write_application_errors(exc):
+    if isinstance(exc, ApplicationCvRequiredError):
+        return jsonify(error=str(exc)), 400
+    if isinstance(exc, ApplicationJobNotFoundError):
+        return jsonify(error=str(exc)), 404
+    if isinstance(exc, ApplicationNotFoundError):
+        return jsonify(error=str(exc)), 404
+    if isinstance(
+        exc,
+        (
+            ApplicationJobClosedError,
+            ApplicationAlreadyExistsError,
+            ApplicationNotEditableError,
+            ApplicationNotWithdrawableError,
+        ),
+    ):
+        return jsonify(error=str(exc)), 409
+    raise exc
 
 
 def _candidate_id():
@@ -159,16 +203,21 @@ def delete_cv():
 @bp.post("/jobs/<int:job_id>/applications")
 @mode_required(MODE_CANDIDATE)
 def submit_application(job_id):
+    existing = GetCandidateJobApplicationQuery().execute(_candidate_id(), job_id)
     try:
+        if existing is not None and existing.status == STATUS_WITHDRAWN:
+            application = ResubmitApplicationCommand().execute(_candidate_id(), job_id)
+            return jsonify(_application_payload(application)), 200
         application = SubmitApplicationCommand().execute(_candidate_id(), job_id)
-    except ApplicationCvRequiredError as exc:
-        return jsonify(error=str(exc)), 400
-    except ApplicationJobNotFoundError as exc:
-        return jsonify(error=str(exc)), 404
-    except ApplicationJobClosedError as exc:
-        return jsonify(error=str(exc)), 409
-    except ApplicationAlreadyExistsError as exc:
-        return jsonify(error=str(exc)), 409
+    except (
+        ApplicationCvRequiredError,
+        ApplicationJobNotFoundError,
+        ApplicationJobClosedError,
+        ApplicationAlreadyExistsError,
+        ApplicationNotEditableError,
+        ApplicationNotFoundError,
+    ) as exc:
+        return _write_application_errors(exc)
     except ObjectStorageError:
         logger.exception(
             "Application snapshot storage failed during submit job_id=%s", job_id
@@ -205,10 +254,29 @@ def update_application_cv(job_id):
     return jsonify(_application_payload(application))
 
 
+@bp.get("/applications")
+@mode_required(MODE_CANDIDATE)
+def list_applications():
+    rows = ListCandidateApplicationsQuery().execute(_candidate_id())
+    return jsonify([_application_list_payload(application, job) for application, job in rows])
+
+
 @bp.get("/applications/<int:application_id>")
 @mode_required(MODE_CANDIDATE)
 def get_application(application_id):
     application = GetOwnedApplicationQuery().execute(_candidate_id(), application_id)
     if application is None:
         return jsonify(error="application not found"), 404
+    return jsonify(_application_payload(application))
+
+
+@bp.post("/applications/<int:application_id>/withdraw")
+@mode_required(MODE_CANDIDATE)
+def withdraw_application(application_id):
+    try:
+        application = WithdrawApplicationCommand().execute(
+            _candidate_id(), application_id
+        )
+    except (ApplicationNotFoundError, ApplicationNotWithdrawableError) as exc:
+        return _write_application_errors(exc)
     return jsonify(_application_payload(application))

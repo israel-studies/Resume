@@ -1,10 +1,12 @@
 """
-Defines Application statuses. Phase 7 writes submitted only.
+Defines Application statuses. Phase 8 writes submitted and withdrawn.
 """
 
 STATUS_SUBMITTED = "submitted"
+STATUS_WITHDRAWN = "withdrawn"
 STATUS_ACCEPTED = "accepted"
 STATUS_REJECTED = "rejected"
 
 EDITABLE_STATUSES = {STATUS_SUBMITTED}
+WITHDRAWABLE_STATUSES = {STATUS_SUBMITTED}
 FINAL_STATUSES = {STATUS_ACCEPTED, STATUS_REJECTED}

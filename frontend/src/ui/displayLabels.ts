@@ -31,6 +31,7 @@ const API_ERRORS: Record<string, string> = {
   'application already exists': 'כבר הגשת מועמדות למשרה זו.',
   'application not found': 'המועמדות לא נמצאה.',
   'application is not editable': 'לא ניתן לעדכן את קורות החיים במועמדות זו.',
+  'application is not withdrawable': 'לא ניתן לבטל מועמדות זו.',
   'invalid job information': 'פרטי המשרה אינם תקינים.',
   'invalid mode': 'מצב ההתחברות אינו תקין.',
   unauthenticated: 'יש להתחבר מחדש.',
@@ -52,6 +53,9 @@ export function hebrewApplicationStatus(status: string): string {
   }
   if (status === 'rejected') {
     return 'נדחתה'
+  }
+  if (status === 'withdrawn') {
+    return 'בוטלה על ידך'
   }
   return 'הוגשה'
 }

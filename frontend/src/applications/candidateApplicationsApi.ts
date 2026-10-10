@@ -1,10 +1,10 @@
 /**
- * Calls Candidate Application endpoints through the Vite /api proxy.
+ * Calls Candidate Application submit, list, withdraw, and snapshot endpoints.
  */
 
 import { ApiError } from '../auth/authApi'
 
-export type ApplicationStatus = 'submitted' | 'accepted' | 'rejected'
+export type ApplicationStatus = 'submitted' | 'withdrawn' | 'accepted' | 'rejected'
 
 export type CandidateApplication = {
   id: number
@@ -16,6 +16,19 @@ export type CandidateApplication = {
   submitted_cv_text: string
   submitted_cv_updated_at: string
   created_at: string
+  updated_at?: string
+}
+
+export type CandidateApplicationSummary = {
+  id: number
+  job_id: number
+  status: ApplicationStatus
+  created_at: string
+  updated_at: string
+  submitted_cv_updated_at: string
+  job_title: string
+  job_location: string
+  job_status: 'open' | 'closed'
 }
 
 async function parse(response: Response) {
@@ -49,6 +62,28 @@ export async function submitJobApplication(jobId: number) {
 
 export async function updateJobApplicationCv(jobId: number) {
   const response = await fetch(`/api/candidate/jobs/${jobId}/application/cv`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+  })
+  return parse(response)
+}
+
+export async function listMyApplications() {
+  const response = await fetch('/api/candidate/applications', {
+    credentials: 'same-origin',
+  })
+  const body = (await response.json().catch(() => ({}))) as {
+    error?: string
+  } & CandidateApplicationSummary[]
+  if (!response.ok) {
+    throw new ApiError(response.status, body.error ?? 'Request failed')
+  }
+  return body as CandidateApplicationSummary[]
+}
+
+export async function withdrawApplication(applicationId: number) {
+  const response = await fetch(`/api/candidate/applications/${applicationId}/withdraw`, {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },

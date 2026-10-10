@@ -7,6 +7,7 @@ import {
   getJobApplication,
   submitJobApplication,
   updateJobApplicationCv,
+  withdrawApplication,
   type CandidateApplication,
 } from '../applications/candidateApplicationsApi'
 import { ApiError, getCandidateDashboard, logoutAccount } from '../auth/authApi'
@@ -74,9 +75,30 @@ export function CandidateJobDetailPage({ jobId }: CandidateJobDetailPageProps) {
     try {
       const submitted = await submitJobApplication(jobId)
       setApplication(submitted)
-      setNotice('המועמדות הוגשה.')
+      setNotice(application?.status === 'withdrawn' ? 'המועמדות הוגשה מחדש.' : 'המועמדות הוגשה.')
     } catch (err) {
       setError(hebrewError(err, 'לא ניתן להגיש מועמדות.'))
+    } finally {
+      setPending(false)
+    }
+  }
+
+  async function onWithdraw() {
+    if (application === null) {
+      return
+    }
+    if (!window.confirm('לבטל את המועמדות למשרה זו? המועמדות תישמר בהיסטוריה.')) {
+      return
+    }
+    setError('')
+    setNotice('')
+    setPending(true)
+    try {
+      const withdrawn = await withdrawApplication(application.id)
+      setApplication(withdrawn)
+      setNotice('המועמדות בוטלה.')
+    } catch (err) {
+      setError(hebrewError(err, 'לא ניתן לבטל את המועמדות.'))
     } finally {
       setPending(false)
     }
@@ -121,6 +143,9 @@ export function CandidateJobDetailPage({ jobId }: CandidateJobDetailPageProps) {
 
   const canUpdateSnapshot =
     application !== null && application.status === 'submitted' && job.status === 'open'
+  const canWithdraw = application !== null && application.status === 'submitted'
+  const canResubmit =
+    application !== null && application.status === 'withdrawn' && job.status === 'open'
 
   return (
     <AppShell mode="candidate" email={email} current="jobs" onLogout={onLogout}>
@@ -164,15 +189,36 @@ export function CandidateJobDetailPage({ jobId }: CandidateJobDetailPageProps) {
                 : ''}
             </p>
             <p className="body-copy">{application.submitted_cv_text}</p>
-            {canUpdateSnapshot ? (
+            {canUpdateSnapshot || canWithdraw || canResubmit ? (
               <div className="button-row">
-                <button type="button" onClick={onUpdateSnapshot} disabled={pending}>
-                  עדכון קורות החיים במועמדות
-                </button>
+                {canUpdateSnapshot ? (
+                  <button type="button" onClick={onUpdateSnapshot} disabled={pending}>
+                    עדכון קורות החיים במועמדות
+                  </button>
+                ) : null}
+                {canWithdraw ? (
+                  <button type="button" className="danger-button" onClick={onWithdraw} disabled={pending}>
+                    ביטול מועמדות
+                  </button>
+                ) : null}
+                {canResubmit && cv ? (
+                  <button type="button" onClick={onApply} disabled={pending}>
+                    הגשת מועמדות מחדש
+                  </button>
+                ) : null}
               </div>
-            ) : (
+            ) : application.status === 'withdrawn' && !cv ? (
+              <>
+                <p>יש לשמור קורות חיים לפני הגשת מועמדות מחדש.</p>
+                <div className="button-row">
+                  <button type="button" className="secondary-button" onClick={() => navigate('/candidate/cv')}>
+                    מעבר לקורות החיים שלי
+                  </button>
+                </div>
+              </>
+            ) : application.status === 'submitted' ? (
               <p className="muted">לא ניתן לעדכן את קורות החיים במועמדות זו.</p>
-            )}
+            ) : null}
           </>
         ) : cv ? (
           <>

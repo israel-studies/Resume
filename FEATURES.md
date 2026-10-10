@@ -493,9 +493,8 @@ An explicit snapshot update creates an \`ApplicationCvUpdated\` event.
 
 \## Purpose
 
-Allow Candidates to view the applications they have submitted and their
-
-current status.
+Allow Candidates to view and manage their own Applications, including
+withdraw and re-submit on the same Candidate+Job row.
 
 \## Actor
 
@@ -503,26 +502,52 @@ current status.
 
 \## Input
 
-Authenticated Candidate.
+Authenticated Candidate session.
 
 \## Main Flow
 
-1\. The Candidate opens the applications area.
+1\. The Candidate opens המועמדויות שלי.
 
-2\. The system retrieves applications belonging to that Candidate.
+2\. \`ListCandidateApplicationsQuery\` returns Applications owned by
+the session user, including withdrawn rows and Applications whose Job
+is now closed.
 
-3\. The system displays the relevant job and application status.
+3\. The Candidate may withdraw a \`submitted\` Application
+(\`WithdrawApplicationCommand\`). The row and CV snapshot remain.
+
+4\. If the Application is \`withdrawn\` and the Job is still open, the
+Candidate may re-submit on the same row
+(\`ResubmitApplicationCommand\`) using a fresh snapshot of the current
+CV.
 
 \## Output
 
-A list of the Candidate's applications and their current statuses.
+The Candidate's Applications with current status and Job information.
 
 \## Business Rules
 
-\- Candidates can only view their own applications.
+\- Candidate identity comes from the server-side session only.
 
-\- Application status must reflect the current state stored by the
-system.
+\- Candidates can only view or manage their own Applications. Another
+Candidate's Application is returned as 404.
+
+\- Status values: \`submitted\`, \`withdrawn\`, and later
+\`accepted\` / \`rejected\`. Phase 8 writes \`withdrawn\` and
+re-submit back to \`submitted\`. Accept/reject remain F-009.
+
+\- Withdrawal is allowed while status is \`submitted\`, even if the Job
+is closed. It does not delete the Application or snapshot.
+
+\- Re-submit is allowed only while status is \`withdrawn\` and the Job
+is open. It reuses the same unique Candidate+Job row and snapshots the
+current CV. Missing CV is rejected with the existing \`cv not found\`
+behavior.
+
+\- Closed Jobs remain hidden from Candidate discovery. Historical
+Applications still appear on המועמדויות שלי.
+
+\- Hebrew display for \`withdrawn\` is בוטלה על ידך. The stored value
+remains \`withdrawn\`.
 
 \## Main Data
 
@@ -534,13 +559,19 @@ system.
 
 \- Application Status
 
+\- Domain Event
+
 \## Acceptance Criteria
 
-\- A Candidate can view submitted applications.
+\- A Candidate can view submitted, withdrawn, and closed-Job
+Applications they own.
 
-\- Each application displays its current status.
+\- Each application displays its current stored status.
 
 \- A Candidate cannot view another Candidate's applications.
+
+\- A Candidate can withdraw a submitted Application and later
+re-submit it on the same row while the Job is open.
 
 ---
 

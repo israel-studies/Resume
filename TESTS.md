@@ -598,6 +598,12 @@ after the Job is closed.
 
 **Then:** The updated status is displayed.
 
+Phase 8 covers the Candidate-visible part of T-040: the list returns
+the stored status. Recruiter accept/reject writes remain F-009. Phase 8
+also covers withdraw, re-submit on the same row, ownership, closed-Job
+history, and missing-CV / closed-Job re-submit rejection (no new
+official IDs).
+
 ---
 
 ## F-007 -- Recruiter Applicant Management

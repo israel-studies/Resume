@@ -9,7 +9,7 @@ import { navigate } from '../navigation'
 type AppShellProps = {
   mode: 'candidate' | 'recruiter'
   email: string
-  current: 'dashboard' | 'jobs' | 'cv'
+  current: 'dashboard' | 'jobs' | 'cv' | 'applications'
   onLogout: () => void
   children: ReactNode
 }
@@ -43,14 +43,24 @@ export function AppShell({ mode, email, current, onLogout, children }: AppShellP
             משרות
           </button>
           {mode === 'candidate' ? (
-            <button
-              type="button"
-              className={current === 'cv' ? 'nav-link is-active' : 'nav-link'}
-              aria-current={current === 'cv' ? 'page' : undefined}
-              onClick={() => navigate('/candidate/cv')}
-            >
-              קורות החיים
-            </button>
+            <>
+              <button
+                type="button"
+                className={current === 'applications' ? 'nav-link is-active' : 'nav-link'}
+                aria-current={current === 'applications' ? 'page' : undefined}
+                onClick={() => navigate('/candidate/applications')}
+              >
+                המועמדויות שלי
+              </button>
+              <button
+                type="button"
+                className={current === 'cv' ? 'nav-link is-active' : 'nav-link'}
+                aria-current={current === 'cv' ? 'page' : undefined}
+                onClick={() => navigate('/candidate/cv')}
+              >
+                קורות החיים
+              </button>
+            </>
           ) : null}
         </nav>
         <div className="sidebar-account">

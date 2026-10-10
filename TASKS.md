@@ -349,18 +349,17 @@ to T-040
 
 \### Tasks
 
-\-   \[ \] T054 \\\[F-006\\\] Write Application Tracking tests.
+\-   \[x\] T054 \\\[F-006\\\] Write Application Tracking tests.
 
-\-   \[ \] T055 \\\[F-006\\\] Implement the Candidate Applications
-Query.
+\-   \[x\] T055 \\\[F-006\\\] Implement \`ListCandidateApplicationsQuery\`.
 
-\-   \[ \] T056 \\\[F-006\\\] Enforce Candidate ownership and data
-isolation.
+\-   \[x\] T056 \\\[F-006\\\] Enforce Candidate ownership and implement
+\`WithdrawApplicationCommand\` and \`ResubmitApplicationCommand\`.
 
-\-   \[ \] T057 \\\[F-006\\\] Implement the Candidate Application
+\-   \[x\] T057 \\\[F-006\\\] Implement the Candidate Application
 Tracking UI.
 
-\-   \[ \] T058 \\\[F-006\\\] Run T-038 to T-040 and fix failures.
+\-   \[x\] T058 \\\[F-006\\\] Run T-038 to T-040 and fix failures.
 
 \*\*Checkpoint:\*\* Candidates can see only their own Applications and
 
