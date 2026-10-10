@@ -339,6 +339,17 @@ button:disabled {
   gap: 12px;
 }
 
+.job-table-actions {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.job-table-actions button {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
 .job-cards {
   display: none;
   list-style: none;
@@ -383,6 +394,10 @@ button:disabled {
 .status-badge.is-closed {
   background: var(--closed-bg);
   color: var(--closed-text);
+}
+
+.is-inactive {
+  opacity: 0.7;
 }
 
 .button-row {

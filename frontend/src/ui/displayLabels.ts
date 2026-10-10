@@ -32,6 +32,8 @@ const API_ERRORS: Record<string, string> = {
   'application not found': 'המועמדות לא נמצאה.',
   'application is not editable': 'לא ניתן לעדכן את קורות החיים במועמדות זו.',
   'application is not withdrawable': 'לא ניתן לבטל מועמדות זו.',
+  'application is withdrawn': 'המועמד הסיר את מועמדותו.',
+  'cv file not found': 'אין קובץ קורות חיים למועמדות זו.',
   'invalid job information': 'פרטי המשרה אינם תקינים.',
   'invalid mode': 'מצב ההתחברות אינו תקין.',
   unauthenticated: 'יש להתחבר מחדש.',
@@ -58,6 +60,13 @@ export function hebrewApplicationStatus(status: string): string {
     return 'בוטלה על ידך'
   }
   return 'הוגשה'
+}
+
+export function hebrewRecruiterApplicationStatus(status: string): string {
+  if (status === 'withdrawn') {
+    return 'המועמד הסיר את מועמדותו'
+  }
+  return hebrewApplicationStatus(status)
 }
 
 export function hebrewDate(value: string): string {

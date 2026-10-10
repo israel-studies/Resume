@@ -108,17 +108,23 @@ export function RecruiterDashboardPage() {
                     </td>
                     <td>{hebrewDate(job.updated_at)}</td>
                     <td>
-                      <div className="table-actions">
+                      <div className="table-actions job-table-actions">
                         <button
                           type="button"
-                          className="text-button"
+                          className="secondary-button"
                           onClick={() => navigate(`/recruiter/jobs/${job.id}`)}
                         >
                           צפייה
                         </button>
                         <button
                           type="button"
-                          className="text-button"
+                          onClick={() => navigate(`/recruiter/jobs/${job.id}/applicants`)}
+                        >
+                          צפייה במועמדים
+                        </button>
+                        <button
+                          type="button"
+                          className="secondary-button"
                           onClick={() => navigate(`/recruiter/jobs/${job.id}/edit`)}
                         >
                           עריכה
@@ -143,6 +149,9 @@ export function RecruiterDashboardPage() {
                 <div className="button-row">
                   <button type="button" className="secondary-button" onClick={() => navigate(`/recruiter/jobs/${job.id}`)}>
                     צפייה
+                  </button>
+                  <button type="button" onClick={() => navigate(`/recruiter/jobs/${job.id}/applicants`)}>
+                    צפייה במועמדים
                   </button>
                   <button type="button" className="secondary-button" onClick={() => navigate(`/recruiter/jobs/${job.id}/edit`)}>
                     עריכה

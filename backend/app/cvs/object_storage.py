@@ -1,6 +1,6 @@
 """
-Stores original CV files and Application-owned snapshot copies.
-PostgreSQL remains the source of truth for current CVs and Applications.
+Stores original CV files and Application-owned snapshot copies,
+and mints short-lived signed URLs for authorized Recruiter file access.
 """
 
 import logging
@@ -9,6 +9,8 @@ from uuid import uuid4
 from flask import current_app
 
 logger = logging.getLogger(__name__)
+
+SIGNED_URL_EXPIRES_IN = 300
 
 
 class ObjectStorageError(Exception):
@@ -36,6 +38,12 @@ class InMemoryObjectStorage:
         if path in self.fail_delete_paths:
             raise ObjectStorageError(f"forced delete failure for {path}")
         self.objects.pop(path, None)
+
+    def create_signed_url(self, path, expires_in=SIGNED_URL_EXPIRES_IN):
+        if path not in self.objects:
+            raise ObjectStorageError(f"missing object {path}")
+        token = uuid4().hex
+        return f"https://signed.test/cv?token={token}&exp={expires_in}"
 
 
 class SupabaseObjectStorage:
@@ -81,6 +89,18 @@ class SupabaseObjectStorage:
             self._client.storage.from_(self._bucket).remove([path])
         except Exception as exc:
             self._raise("delete", path, exc)
+
+    def create_signed_url(self, path, expires_in=SIGNED_URL_EXPIRES_IN):
+        try:
+            result = self._client.storage.from_(self._bucket).create_signed_url(
+                path, expires_in
+            )
+        except Exception as exc:
+            self._raise("sign", path, exc)
+        url = result.get("signedURL") or result.get("signedUrl")
+        if not url:
+            self._raise("sign", path, ObjectStorageError("signed URL was empty"))
+        return url
 
 
 def get_cv_storage():

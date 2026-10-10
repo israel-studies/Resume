@@ -1,5 +1,5 @@
 /**
- * Routes authentication, Candidate discovery, Applications, and Recruiter job screens.
+ * Routes authentication, Candidate, Applications, and Recruiter applicant screens.
  */
 
 import { useEffect, useState } from 'react'
@@ -11,6 +11,8 @@ import { CandidateCvPage } from './pages/CandidateCvPage'
 import { CandidateJobDetailPage } from './pages/CandidateJobDetailPage'
 import { CandidateJobsPage } from './pages/CandidateJobsPage'
 import { LoginPage } from './pages/LoginPage'
+import { RecruiterApplicantsPage } from './pages/RecruiterApplicantsPage'
+import { RecruiterApplicationDetailPage } from './pages/RecruiterApplicationDetailPage'
 import { RecruiterDashboardPage } from './pages/RecruiterDashboardPage'
 import { RecruiterJobDetailPage } from './pages/RecruiterJobDetailPage'
 import { RecruiterJobFormPage } from './pages/RecruiterJobFormPage'
@@ -72,6 +74,14 @@ export default function App() {
   }
   if (path === '/recruiter/jobs/new') {
     return <RecruiterJobFormPage />
+  }
+  const applicantsMatch = path.match(/^\/recruiter\/jobs\/(\d+)\/applicants$/)
+  if (applicantsMatch) {
+    return <RecruiterApplicantsPage jobId={Number(applicantsMatch[1])} />
+  }
+  const recruiterApplicationMatch = path.match(/^\/recruiter\/applications\/(\d+)$/)
+  if (recruiterApplicationMatch) {
+    return <RecruiterApplicationDetailPage applicationId={Number(recruiterApplicationMatch[1])} />
   }
   const editMatch = path.match(/^\/recruiter\/jobs\/(\d+)\/edit$/)
   if (editMatch) {

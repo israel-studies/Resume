@@ -575,11 +575,12 @@ re-submit it on the same row while the Job is open.
 
 ---
 
-\# F-007 -- HR Applicant Management
+\# F-007 -- Recruiter Applicant Management
 
 \## Purpose
 
-Allow Recruiters to review Candidates who applied for a job.
+Allow a Recruiter to review Applications for Jobs they own and inspect
+the submitted CV snapshot.
 
 \## Actor
 
@@ -587,56 +588,69 @@ Allow Recruiters to review Candidates who applied for a job.
 
 \## Input
 
-Selected job and application.
+Authenticated Recruiter session and an owned Job or Application.
 
 \## Main Flow
 
-1\. The Recruiter selects a job.
+1\. The Recruiter opens צפייה במועמדים for an owned Job.
 
-2\. The system retrieves the applications for that job.
+2\. \`ListOwnedJobApplicationsQuery\` returns Applications for that
+Job, including withdrawn rows.
 
-3\. The applications are displayed in a table.
+3\. The Recruiter opens one Application.
 
-4\. The recruiter selects an application.
+4\. \`GetOwnedJobApplicationQuery\` returns Candidate email, Job
+context, status, and the Application CV snapshot when access is
+allowed.
 
-5\. The system displays Candidate and CV information.
-
-6\. If an AI evaluation exists, it can also be displayed.
+5\. For a file snapshot that is not withdrawn, a dedicated endpoint
+mints a short-lived signed URL.
 
 \## Output
 
-Applicant information for a selected job.
+Applicant list and Application details for an owned Job.
 
 \## Business Rules
 
-\- Only authorized Recruiters can access applicant management
-functionality.
+\- Recruiter identity comes from the server-side session. Other
+Recruiters receive 404 for Jobs or Applications they do not own.
 
-\- Applicant information must correspond to the selected job.
+\- The Recruiter sees the Application snapshot, not the Candidate's
+current profile CV.
 
-\- Candidate information must not be exposed to unauthorized users.
+\- Candidate identity is email only. No extra profile or contact
+fields.
+
+\- Withdrawn Applications remain visible as history. Recruiter Hebrew
+wording is המועמד הסיר את מועמדותו. The backend does not expose CV
+text, file access, signed URL, or storage path while status is
+\`withdrawn\`. After resubmit, access uses the new snapshot.
+
+\- Accepted or rejected Applications, if present, remain readable.
+This feature does not write those statuses.
+
+\- AI evaluation is not displayed here.
 
 \## Main Data
 
 \- Job
 
-\- Candidate
+\- Candidate email
 
 \- Application
 
-\- CV
-
-\- AI Evaluation
+\- Application CV snapshot
 
 \## Acceptance Criteria
 
-\- HR can view applicants for a job.
+\- A Recruiter can view applicants for an owned Job.
 
-\- Applicants are displayed in a table.
+\- Applicants are displayed in a table or cards.
 
-\- HR can open an application and view its details.
+\- A Recruiter can open an Application and view its snapshot when it
+is not withdrawn.
 
-\- Unauthorized users cannot access HR applicant information.
+\- Unauthorized users cannot access Recruiter applicant information.
 
 ---
 

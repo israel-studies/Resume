@@ -381,9 +381,9 @@ npm run build
 
 ## סטטוס הפרויקט
 
-Phase 1 עד Phase 8 הושלמו: Flask רץ מקומית, pytest עובר מול SQLite, הרשמה, משרות, קורות חיים ומועמדויות נשמרים ב-Supabase, וקובצי PDF/DOCX נשמרים ב-Supabase Storage.
+Phase 1 עד Phase 9 הושלמו: Flask רץ מקומית, pytest עובר מול SQLite, הרשמה, משרות, קורות חיים ומועמדויות נשמרים ב-Supabase, קובצי PDF/DOCX נשמרים ב-Supabase Storage, ומגייס יכול לצפות במועמדים ובצילום קורות החיים של מועמדות פעילה.
 
-השלב הבא הוא Phase 9 ב-`TASKS.md` (F-007 Recruiter Applicant Management).
+השלב הבא הוא Phase 10 ב-`TASKS.md` (AI Foundation).
 
 ---
 

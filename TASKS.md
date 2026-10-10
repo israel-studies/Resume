@@ -380,17 +380,20 @@ to T-043
 
 \### Tasks
 
-\-   \[ \] T059 \\\[F-007\\\] Write HR Applicant Management tests.
+\-   \[x\] T059 \\\[F-007\\\] Write Recruiter Applicant Management
+tests.
 
-\-   \[ \] T060 \\\[F-007\\\] Implement Job Applicants Query.
+\-   \[x\] T060 \\\[F-007\\\] Implement \`ListOwnedJobApplicationsQuery\`.
 
-\-   \[ \] T061 \\\[F-007\\\] Implement Applicant details retrieval.
+\-   \[x\] T061 \\\[F-007\\\] Implement Applicant details retrieval
+and authorized CV-file access.
 
-\-   \[ \] T062 \\\[F-007\\\] Implement the HR Applicants table.
+\-   \[x\] T062 \\\[F-007\\\] Implement the Recruiter Applicants table.
 
-\-   \[ \] T063 \\\[F-007\\\] Implement the HR Applicant details view.
+\-   \[x\] T063 \\\[F-007\\\] Implement the Recruiter Applicant
+details view.
 
-\-   \[ \] T064 \\\[F-007\\\] Run T-041 to T-043 and fix failures.
+\-   \[x\] T064 \\\[F-007\\\] Run T-041 to T-043 and fix failures.
 
 \*\*Checkpoint:\*\* Recruiter sessions can review Applicants and their CV
 

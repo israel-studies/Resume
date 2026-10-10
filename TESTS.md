@@ -614,7 +614,9 @@ official IDs).
 
 **When:** The Recruiter opens the applicants view.
 
-**Then:** Applicants for that Job are displayed.
+**Then:** Applicants for that Job are displayed, including withdrawn
+rows as history. The list includes Candidate email and status, not CV
+text or a storage path.
 
 ---
 
@@ -624,7 +626,12 @@ official IDs).
 
 **When:** The Recruiter opens an applicant.
 
-**Then:** Candidate and CV information are available.
+**Then:** Candidate email and the Application CV snapshot are available
+when status is not withdrawn. Withdrawn details keep historical
+metadata and omit CV text, file access, signed URL, and storage path.
+A file snapshot uses a dedicated authorized endpoint and a short-lived
+signed URL. After resubmit, access uses the new snapshot. Accepted or
+rejected Applications, if present, remain readable.
 
 ---
 
@@ -634,7 +641,8 @@ official IDs).
 
 **When:** The user attempts to access Recruiter applicant information.
 
-**Then:** Access is denied.
+**Then:** Access is denied. Candidate mode receives 403. Other
+Recruiters receive 404 for Jobs or Applications they do not own.
 
 ---
 

@@ -516,6 +516,10 @@ Examples:
 
 \- \`ListCandidateApplicationsQuery\`
 
+\- \`ListOwnedJobApplicationsQuery\`
+
+\- \`GetOwnedJobApplicationQuery\`
+
 Candidate Job Discovery uses SQL text matching on existing Job fields,
 not vector or RAG retrieval. Candidate CV management stores extracted
 or pasted text in PostgreSQL for later embedding; it does not write
@@ -596,6 +600,13 @@ snapshot. Snapshot fields live on the \`applications\` row. There is no
 foreign key to the mutable \`cvs\` row. File snapshots use an
 Application-owned Storage copy. Each Candidate may have at most one
 Application per Job.
+
+A Recruiter session may read snapshots for Applications on Jobs they
+own. Withdrawn Applications remain listed as history. Recruiter APIs
+omit CV text, file access, signed URL, and storage path while status is
+\`withdrawn\`. File access for a submitted snapshot uses a dedicated
+authorized endpoint that mints a short-lived signed URL. The
+service-role key and raw storage path are not exposed to the client.
 
 Statuses: \`submitted\` and \`withdrawn\` are written by the Candidate.
 \`accepted\` and \`rejected\` are reserved for later Recruiter

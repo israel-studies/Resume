@@ -1,9 +1,10 @@
 """
-Exposes Recruiter dashboard data and owned Job management endpoints.
+Exposes Recruiter Job management and owned-Job applicant review endpoints.
 """
 
 from flask import Blueprint, jsonify, request, session
 
+from backend.app.applications.status import STATUS_WITHDRAWN
 from backend.app.auth.decorators import mode_required
 from backend.app.auth.modes import MODE_RECRUITER
 from backend.app.commands.close_job import CloseJobCommand, InvalidJobStatusError
@@ -14,8 +15,15 @@ from backend.app.commands.reopen_job import InvalidJobStatusError as ReopenInval
 from backend.app.commands.reopen_job import JobNotFoundError as ReopenJobNotFoundError
 from backend.app.commands.update_job import UpdateJobCommand
 from backend.app.commands.update_job import JobNotFoundError as UpdateJobNotFoundError
+from backend.app.cvs.object_storage import (
+    ObjectStorageError,
+    SIGNED_URL_EXPIRES_IN,
+    get_cv_storage,
+)
 from backend.app.queries.get_current_user import GetCurrentUserQuery
 from backend.app.queries.get_owned_job import GetOwnedJobQuery
+from backend.app.queries.get_owned_job_application import GetOwnedJobApplicationQuery
+from backend.app.queries.list_owned_job_applications import ListOwnedJobApplicationsQuery
 from backend.app.queries.list_owned_jobs import ListOwnedJobsQuery
 
 bp = Blueprint("recruiter", __name__, url_prefix="/recruiter")
@@ -37,6 +45,41 @@ def _job_payload(job):
 
 def _owner_id():
     return session.get("user_id")
+
+
+def _iso(value):
+    return value.isoformat() if value else None
+
+
+def _has_file(application):
+    return bool(application.submitted_cv_storage_path)
+
+
+def _applicant_list_payload(application, candidate):
+    payload = {
+        "id": application.id,
+        "job_id": application.job_id,
+        "status": application.status,
+        "created_at": _iso(application.created_at),
+        "updated_at": _iso(application.updated_at),
+        "submitted_cv_updated_at": _iso(application.submitted_cv_updated_at),
+        "candidate_email": candidate.email,
+    }
+    if application.status != STATUS_WITHDRAWN:
+        payload["submitted_cv_source"] = application.submitted_cv_source
+        payload["submitted_cv_original_filename"] = application.submitted_cv_original_filename
+        payload["has_file"] = _has_file(application)
+    return payload
+
+
+def _applicant_detail_payload(application, job, candidate):
+    payload = _applicant_list_payload(application, candidate)
+    payload["job_title"] = job.title
+    payload["job_location"] = job.location
+    payload["job_status"] = job.status
+    if application.status != STATUS_WITHDRAWN:
+        payload["submitted_cv_text"] = application.submitted_cv_text
+    return payload
 
 
 @bp.get("/dashboard")
@@ -112,3 +155,43 @@ def reopen_job(job_id):
     except ReopenInvalidStatusError as exc:
         return jsonify(error=str(exc)), 409
     return jsonify(_job_payload(job))
+
+
+@bp.get("/jobs/<int:job_id>/applications")
+@mode_required(MODE_RECRUITER)
+def list_job_applications(job_id):
+    job = GetOwnedJobQuery().execute(_owner_id(), job_id)
+    if job is None:
+        return jsonify(error="job not found"), 404
+    rows = ListOwnedJobApplicationsQuery().execute(job_id)
+    return jsonify(
+        [_applicant_list_payload(application, candidate) for application, candidate in rows]
+    )
+
+
+@bp.get("/applications/<int:application_id>")
+@mode_required(MODE_RECRUITER)
+def get_application(application_id):
+    row = GetOwnedJobApplicationQuery().execute(_owner_id(), application_id)
+    if row is None:
+        return jsonify(error="application not found"), 404
+    application, job, candidate = row
+    return jsonify(_applicant_detail_payload(application, job, candidate))
+
+
+@bp.get("/applications/<int:application_id>/cv-file")
+@mode_required(MODE_RECRUITER)
+def get_application_cv_file(application_id):
+    row = GetOwnedJobApplicationQuery().execute(_owner_id(), application_id)
+    if row is None:
+        return jsonify(error="application not found"), 404
+    application, _job, _candidate = row
+    if application.status == STATUS_WITHDRAWN:
+        return jsonify(error="application is withdrawn"), 409
+    if not _has_file(application):
+        return jsonify(error="cv file not found"), 404
+    try:
+        url = get_cv_storage().create_signed_url(application.submitted_cv_storage_path)
+    except ObjectStorageError:
+        return jsonify(error="cv storage failed"), 503
+    return jsonify(url=url, expires_in=SIGNED_URL_EXPIRES_IN)

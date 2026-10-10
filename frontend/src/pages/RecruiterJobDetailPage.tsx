@@ -107,6 +107,9 @@ export function RecruiterJobDetailPage({ jobId }: RecruiterJobDetailPageProps) {
           </p>
         </div>
         <div className="button-row">
+          <button type="button" onClick={() => navigate(`/recruiter/jobs/${job.id}/applicants`)}>
+            צפייה במועמדים
+          </button>
           <button type="button" className="secondary-button" onClick={() => navigate(`/recruiter/jobs/${job.id}/edit`)}>
             עריכת משרה
           </button>
