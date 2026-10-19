@@ -9,3 +9,9 @@ alembic==1.20.0
 pypdf==6.20.0
 python-docx==1.2.0
 supabase==2.32.0
+deepagents==0.7.13
+langchain-google-genai==4.4.1
+langchain-openai==1.7.0
+openai==3.28.0
+pgvector==0.5.1
+tavily-python==0.8.5

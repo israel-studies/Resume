@@ -381,9 +381,23 @@ npm run build
 
 ## סטטוס הפרויקט
 
-Phase 1 עד Phase 9 הושלמו: Flask רץ מקומית, pytest עובר מול SQLite, הרשמה, משרות, קורות חיים ומועמדויות נשמרים ב-Supabase, קובצי PDF/DOCX נשמרים ב-Supabase Storage, ומגייס יכול לצפות במועמדים ובצילום קורות החיים של מועמדות פעילה.
+Phase 1 עד Phase 10 הושלמו: Flask רץ מקומית, pytest עובר מול SQLite עם כפילויות AI, ויש תהליך נפרד `python -m agent.worker` להערכת מועמדים מייעצת. הערכת ה-AI נשמרת לפי גרסת צילום קורות החיים של המועמדות. תצוגת ההערכה למגייס היא Phase 12, וכלי MCP הם Phase 11.
 
-השלב הבא הוא Phase 10 ב-`TASKS.md` (AI Foundation).
+לאחר מיגרציה 006 מול Supabase:
+
+```text
+.\.venv\Scripts\python.exe -m flask --app backend.wsgi db upgrade
+```
+
+הרצת ה-worker המקומית (תהליך נפרד מ-Flask):
+
+```text
+.\.venv\Scripts\python.exe -m agent.worker
+```
+
+`AI_USE_FAKES=1` מריץ את ה-worker בלי קריאות Gemini/Tavily. להרצה חיה נדרשים `GOOGLE_API_KEY`, `GEMINI_CHAT_MODEL`, `GEMINI_EMBEDDING_MODEL`, `GEMINI_EMBEDDING_DIMENSIONS` ו-`TAVILY_API_KEY`. מזהי המודלים מוגדרים רק ב-`.env` ולא בקוד. דוגמה מתועדת ל-embeddings: `gemini-embedding-001` ב-768 ממדים (עם נרמול L2). שינוי מודל או ממד embeddings אחרי שכבר נשמרו וקטורים דורש re-embedding; אין לערבב מודלים או ממדים. שכבת Gemini החינמית עלולה להשתמש בנתונים לשיפור מוצרי Google — אין לשלוח קורות חיים אמיתיים. `.env` נשאר מקומי ולא נכנס ל-Git.
+
+השלב הבא הוא Phase 11 ב-`TASKS.md` (MCP Studio Tools).
 
 ---
 

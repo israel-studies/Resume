@@ -15,6 +15,7 @@ from backend.app.applications.errors import (
 from backend.app.applications.snapshot import apply_current_cv_snapshot
 from backend.app.applications.status import STATUS_SUBMITTED
 from backend.app.commands.base import Command
+from backend.app.commands.request_ai_evaluation import RequestAiEvaluationCommand
 from backend.app.cvs.object_storage import best_effort_delete
 from backend.app.events.store import append_event
 from backend.app.extensions import db
@@ -46,6 +47,7 @@ class SubmitApplicationCommand(Command):
             candidate_user_id=candidate_user_id,
             job_id=job_id,
             status=STATUS_SUBMITTED,
+            snapshot_version=1,
             submitted_cv_source=cv.source,
             submitted_cv_text=cv.extracted_text,
             submitted_cv_updated_at=now,
@@ -78,4 +80,5 @@ class SubmitApplicationCommand(Command):
             db.session.rollback()
             best_effort_delete(new_path)
             raise
+        RequestAiEvaluationCommand().execute(application.id)
         return application

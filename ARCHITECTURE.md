@@ -608,6 +608,12 @@ omit CV text, file access, signed URL, and storage path while status is
 authorized endpoint that mints a short-lived signed URL. The
 service-role key and raw storage path are not exposed to the client.
 
+Each Application has a \`snapshot_version\` that increments when the
+Candidate updates the Application CV or resubmits. AI evaluations and
+vector chunks are keyed by that version. The current evaluation is the
+row matching \`Application.snapshot_version\`. Completed older rows are
+kept for history.
+
 Statuses: \`submitted\` and \`withdrawn\` are written by the Candidate.
 \`accepted\` and \`rejected\` are reserved for later Recruiter
 decisions. A snapshot may be updated only while status is \`submitted\`
@@ -694,12 +700,11 @@ unnecessary complexity into the project.
 
 \## 10. Candidate Evaluation Agent Architecture
 
-The Candidate Evaluation Agent is implemented using a Deep Agent
-
-infrastructure and runs as an independent process from the Flask
-application
-
-server.
+The Candidate Evaluation Agent is implemented using the \`deepagents\`
+library (\`create_deep_agent\`) and runs as \`python -m agent.worker\`,
+an independent process from the Flask application server. Flask only
+persists a pending evaluation. The worker claims work through the
+database. Flask HTTP handlers never invoke the LLM.
 
 Its responsibility is to process applications that require AI
 evaluation.
@@ -1186,19 +1191,37 @@ The implementation must:
 
 ## 19. Open Technical Decisions
 
-The following implementation details are intentionally left open and
-will be selected before or during the relevant implementation phase:
+Selected during implementation:
 
--   Cloud relational database technology and provider.
--   Vector database technology.
--   Authentication mechanism.
--   AI model/provider.
--   Embedding model.
--   Internet search provider.
+-   Cloud relational database: Supabase PostgreSQL.
+-   Vector database: the same Supabase Postgres project with pgvector,
+    accessed through a dedicated `VectorStore` port and
+    `cv_embedding_chunks` table.
+-   Authentication: Flask server-side sessions.
+-   AI model/provider: Google Gemini free tier. Live chat and
+    embedding model ids are read only from environment variables
+    (`GEMINI_CHAT_MODEL`, `GEMINI_EMBEDDING_MODEL`,
+    `GEMINI_EMBEDDING_DIMENSIONS`). Application code does not
+    hard-code model ids. Changing the chat model requires updating
+    `.env` and restarting the worker.
+-   Embedding model: configured as `GEMINI_EMBEDDING_MODEL` with
+    `GEMINI_EMBEDDING_DIMENSIONS` (documented example:
+    `gemini-embedding-001` at 768 dimensions, L2-normalized).
+    Indexing and retrieval use the same configured dimension.
+    Changing the embedding model or dimension after vectors exist
+    requires re-embedding those chunks. Do not mix embeddings from
+    different models or dimensions.
+-   Gemini Free Tier may use prompts to improve Google products.
+    Do not send real CV data to live providers.
+-   Internet search provider: Tavily, through `InternetSearchPort`,
+    for Job technologies only.
+-   Deep Agent library: `deepagents` (`create_deep_agent`), run by
+    `python -m agent.worker`.
+
+Still open for later phases:
+
 -   MCP external services.
 -   Responsibilities of the two custom MCP Studio Tools.
--   Specific Deep Agent libraries and configuration required by the
-    selected implementation.
 
 The frontend technology has been selected as React with TypeScript and
 Vite.

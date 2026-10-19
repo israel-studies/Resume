@@ -1,0 +1,10 @@
+"""
+Deep Agent tool for professional/technical context. Never searches personal data.
+"""
+
+from backend.app.search.internet_search import get_internet_search
+
+
+def search_professional_context(query: str) -> list:
+    """Search professional or technical documentation about Job tools and skills."""
+    return get_internet_search().search(query)

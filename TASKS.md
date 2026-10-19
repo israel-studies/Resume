@@ -416,42 +416,42 @@ AT-006
 
 \### Tasks
 
-\-   \[ \] T065 Select the AI model/provider and the specific Deep Agent
+\-   \[x\] T065 Select the AI model/provider and the specific Deep Agent
 
     library/configuration.
 
-\-   \[ \] T066 Select and configure the Vector Database.
+\-   \[x\] T066 Select and configure the Vector Database.
 
-\-   \[ \] T067 Select the embedding model.
+\-   \[x\] T067 Select the embedding model.
 
-\-   \[ \] T068 Implement CV chunking and embedding generation.
+\-   \[x\] T068 Implement CV chunking and embedding generation.
 
-\-   \[ \] T069 Implement storage of CV embeddings in the Vector
+\-   \[x\] T069 Implement storage of CV embeddings in the Vector
 Database.
 
-\-   \[ \] T070 Implement semantic retrieval and Candidate-Job matching
+\-   \[x\] T070 Implement semantic retrieval and Candidate-Job matching
 
     from the Vector Database.
 
-\-   \[ \] T071 Create the Candidate Evaluation Agent using a Deep Agent
+\-   \[x\] T071 Create the Candidate Evaluation Agent using a Deep Agent
 
     infrastructure.
 
-\-   \[ \] T072 Configure the Agent to run as an independent process
+\-   \[x\] T072 Configure the Agent to run as an independent process
 from
 
     Flask.
 
-\-   \[ \] T073 Select and configure the internet-search provider for
+\-   \[x\] T073 Select and configure the internet-search provider for
 the
 
     evaluation workflow.
 
 \-   \[ \] T074 Configure the MCP integration foundation.
 
-\-   \[ \] T075 Verify semantic retrieval from stored CV embeddings.
+\-   \[x\] T075 Verify semantic retrieval from stored CV embeddings.
 
-\-   \[ \] T076 Verify that the Deep Agent process can run independently
+\-   \[x\] T076 Verify that the Deep Agent process can run independently
 
     from Flask.
 

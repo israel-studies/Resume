@@ -656,6 +656,10 @@ is not withdrawn.
 
 \# F-008 -- AI Candidate Evaluation
 
+Phase 10 built the independent worker, versioned evaluations, and RAG
+foundation. Recruiter viewing of the current evaluation remains Phase
+12. MCP Studio tools remain Phase 11.
+
 \## Purpose
 
 Evaluate the compatibility between a Candidate and a Job and provide an

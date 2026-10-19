@@ -1,5 +1,5 @@
 """
-Defines the Application persistence model and its submitted CV snapshot.
+Defines the Application persistence model, snapshot version, and submitted CV snapshot.
 """
 
 from datetime import datetime, timezone
@@ -24,6 +24,7 @@ class Application(db.Model):
     )
     job_id = db.Column(db.Integer, db.ForeignKey("jobs.id"), nullable=False, index=True)
     status = db.Column(db.String(32), nullable=False, default=STATUS_SUBMITTED)
+    snapshot_version = db.Column(db.Integer, nullable=False, default=1)
     submitted_cv_source = db.Column(db.String(16), nullable=False)
     submitted_cv_original_filename = db.Column(db.String(255), nullable=True)
     submitted_cv_content_type = db.Column(db.String(128), nullable=True)

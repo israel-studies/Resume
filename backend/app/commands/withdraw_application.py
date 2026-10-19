@@ -10,6 +10,7 @@ from backend.app.applications.errors import (
 )
 from backend.app.applications.status import STATUS_WITHDRAWN, WITHDRAWABLE_STATUSES
 from backend.app.commands.base import Command
+from backend.app.commands.cancel_ai_evaluation import CancelAiEvaluationCommand
 from backend.app.events.store import append_event
 from backend.app.extensions import db
 from backend.app.queries.get_owned_application import GetOwnedApplicationQuery
@@ -37,4 +38,5 @@ class WithdrawApplicationCommand(Command):
             },
         )
         db.session.commit()
+        CancelAiEvaluationCommand().execute(application.id)
         return application

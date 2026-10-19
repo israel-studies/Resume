@@ -648,6 +648,12 @@ Recruiters receive 404 for Jobs or Applications they do not own.
 
 ## F-008 -- AI Candidate Evaluation
 
+Phase 10 adds automated foundation tests for versioned enqueue,
+snapshot isolation, RAG retrieval, worker `--once` with fakes, and
+failure handling. Official T-044 to T-048 remain the Recruiter-visible
+evaluation suite for Phase 12. Automated tests must use fakes and must
+not call live Gemini or Tavily.
+
 ### T-044 -- Successful AI Evaluation
 
 **Given:**

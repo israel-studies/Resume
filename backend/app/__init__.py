@@ -35,6 +35,24 @@ def create_app(config=None):
 
         app.config["CV_OBJECT_STORAGE"] = InMemoryObjectStorage()
 
+    if app.config.get("TESTING") or app.config.get("AI_USE_FAKES"):
+        if app.config.get("AI_EMBEDDING_MODEL") is None:
+            from backend.app.rag.embeddings import FakeEmbeddingModel
+
+            app.config["AI_EMBEDDING_MODEL"] = FakeEmbeddingModel()
+        if app.config.get("CV_VECTOR_STORE") is None:
+            from backend.app.rag.vector_store import InMemoryVectorStore
+
+            app.config["CV_VECTOR_STORE"] = InMemoryVectorStore()
+        if app.config.get("INTERNET_SEARCH") is None:
+            from backend.app.search.internet_search import FakeInternetSearch
+
+            app.config["INTERNET_SEARCH"] = FakeInternetSearch()
+        if app.config.get("AI_EVALUATION_AGENT") is None:
+            from backend.app.evaluations.fake_agent import FakeEvaluationAgent
+
+            app.config["AI_EVALUATION_AGENT"] = FakeEvaluationAgent()
+
     app.register_blueprint(health_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(candidate_bp)
