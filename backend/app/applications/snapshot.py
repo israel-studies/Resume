@@ -1,11 +1,14 @@
 """
 Copies the current CV onto an Application as an independent snapshot.
+
+GitHub consent and at most one approved profile URL are frozen with that snapshot.
 """
 
 from datetime import datetime, timezone
 
 from backend.app.cvs.object_storage import get_cv_storage, new_application_storage_path
 from backend.app.cvs.sources import SOURCE_FILE
+from backend.app.github.profile_urls import extract_approved_github_profile
 
 
 def apply_current_cv_snapshot(application, cv):
@@ -15,6 +18,12 @@ def apply_current_cv_snapshot(application, cv):
     application.submitted_cv_content_type = cv.content_type
     application.submitted_cv_text = cv.extracted_text
     application.submitted_cv_updated_at = datetime.now(timezone.utc)
+    consent = bool(getattr(cv, "github_analysis_consent", False))
+    application.github_analysis_consent = consent
+    if consent:
+        application.github_profile_url = extract_approved_github_profile(cv.extracted_text)
+    else:
+        application.github_profile_url = None
 
     new_path = None
     if cv.source == SOURCE_FILE and cv.storage_path:

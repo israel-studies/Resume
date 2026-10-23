@@ -27,6 +27,7 @@ from backend.app.commands.submit_application import SubmitApplicationCommand
 from backend.app.commands.update_application_cv import UpdateApplicationCvCommand
 from backend.app.commands.withdraw_application import WithdrawApplicationCommand
 from backend.app.cvs.extraction import CvValidationError
+from backend.app.github.consent import parse_github_analysis_consent
 from backend.app.cvs.object_storage import ObjectStorageError
 from backend.app.queries.get_available_jobs import GetAvailableJobsQuery
 from backend.app.queries.get_candidate_job_application import GetCandidateJobApplicationQuery
@@ -59,6 +60,7 @@ def _cv_payload(cv):
         "original_filename": cv.original_filename,
         "content_type": cv.content_type,
         "extracted_text": cv.extracted_text,
+        "github_analysis_consent": bool(cv.github_analysis_consent),
         "created_at": cv.created_at.isoformat() if cv.created_at else None,
         "updated_at": cv.updated_at.isoformat() if cv.updated_at else None,
     }
@@ -73,6 +75,8 @@ def _application_payload(application):
         "submitted_cv_original_filename": application.submitted_cv_original_filename,
         "submitted_cv_content_type": application.submitted_cv_content_type,
         "submitted_cv_text": application.submitted_cv_text,
+        "github_analysis_consent": bool(application.github_analysis_consent),
+        "github_profile_url": application.github_profile_url,
         "submitted_cv_updated_at": (
             application.submitted_cv_updated_at.isoformat()
             if application.submitted_cv_updated_at
@@ -168,11 +172,15 @@ def save_cv():
     file_bytes = None
     filename = None
     text = None
+    consent = False
     if uploaded is not None and uploaded.filename:
         file_bytes = uploaded.read()
         filename = uploaded.filename
+        consent = parse_github_analysis_consent(request.form.get("github_analysis_consent"))
     elif request.is_json:
-        text = (request.get_json(silent=True) or {}).get("text")
+        payload = request.get_json(silent=True) or {}
+        text = payload.get("text")
+        consent = parse_github_analysis_consent(payload.get("github_analysis_consent"))
     else:
         return jsonify(error="file or text is required"), 400
 
@@ -182,6 +190,7 @@ def save_cv():
             file_bytes=file_bytes,
             filename=filename,
             text=text,
+            github_analysis_consent=consent,
         )
     except CvValidationError as exc:
         return jsonify(error=str(exc)), 400

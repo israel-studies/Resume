@@ -26,6 +26,7 @@ export function CandidateCvPage() {
   const [loaded, setLoaded] = useState(false)
   const [text, setText] = useState('')
   const [file, setFile] = useState<File | null>(null)
+  const [githubConsent, setGithubConsent] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [pending, setPending] = useState(false)
@@ -72,9 +73,10 @@ export function CandidateCvPage() {
     setNotice('')
     setPending(true)
     try {
-      const saved = await saveCvFile(file)
+      const saved = await saveCvFile(file, githubConsent)
       setCv(saved)
       setFile(null)
+      setGithubConsent(false)
       setNotice(cv ? 'קורות החיים עודכנו.' : 'קורות החיים נשמרו.')
     } catch (err) {
       setError(hebrewError(err, 'לא ניתן לשמור את הקובץ.'))
@@ -89,9 +91,10 @@ export function CandidateCvPage() {
     setNotice('')
     setPending(true)
     try {
-      const saved = await saveCvText(text)
+      const saved = await saveCvText(text, githubConsent)
       setCv(saved)
       setText('')
+      setGithubConsent(false)
       setNotice(cv ? 'קורות החיים עודכנו.' : 'קורות החיים נשמרו.')
     } catch (err) {
       setError(hebrewError(err, 'לא ניתן לשמור את הטקסט.'))
@@ -157,6 +160,10 @@ export function CandidateCvPage() {
             עודכן לאחרונה: {hebrewDate(cv.updated_at) || hebrewDate(cv.created_at)}
           </p>
           <p className="body-copy">{cv.extracted_text}</p>
+          <p>
+            אישור ניתוח GitHub:{' '}
+            {cv.github_analysis_consent ? 'ניתן בעת השמירה האחרונה' : 'לא ניתן'}
+          </p>
           <div className="button-row">
             <button type="button" className="danger-button" onClick={onDelete} disabled={pending}>
               מחיקה
@@ -169,6 +176,24 @@ export function CandidateCvPage() {
           <p>העלו קובץ או הדביקו טקסט כדי לשמור את קורות החיים הנוכחיים.</p>
         </section>
       )}
+
+      <section className="content-card" lang="he" dir="rtl">
+        <h2>ניתוח GitHub ציבורי</h2>
+        <p id="github-analysis-disclosure">
+          כאשר קורות החיים כוללים קישור לפרופיל GitHub, המערכת יכולה לבדוק מידע ציבורי על הפרויקטים שלך לצורך הערכת ההתאמה למשרה. הבדיקה תתבצע רק באישורך, ולא תכלול מאגרים פרטיים או הרצת קוד. היעדר קישור GitHub או אי-מתן אישור לא יפגעו בעצם הגשת המועמדות.
+        </p>
+        <label className="choice github-consent" htmlFor="github-analysis-consent">
+          <input
+            id="github-analysis-consent"
+            name="github_analysis_consent"
+            type="checkbox"
+            checked={githubConsent}
+            aria-describedby="github-analysis-disclosure"
+            onChange={(event) => setGithubConsent(event.target.checked)}
+          />
+          אני מאשר/ת ניתוח של מידע ציבורי מפרופיל GitHub שמופיע בקורות החיים שלי.
+        </label>
+      </section>
 
       <section className="content-card">
         <h2>{cv ? 'החלפה מקובץ' : 'העלאת קובץ'}</h2>

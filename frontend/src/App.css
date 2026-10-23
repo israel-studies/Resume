@@ -142,6 +142,19 @@ textarea {
   margin-top: 8px;
 }
 
+.github-consent {
+  align-items: flex-start;
+  min-height: 44px;
+  line-height: 1.5;
+}
+
+.github-consent input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.2rem;
+  accent-color: var(--accent);
+}
+
 .field-hint {
   margin: 0 0 8px;
   font-size: 14px;

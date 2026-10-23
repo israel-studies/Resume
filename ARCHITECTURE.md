@@ -333,7 +333,8 @@ The Agent uses:
 
 \- External capabilities exposed through MCP.
 
-\- Custom MCP Tools developed using MCP Studio.
+\- Custom MCP tools `get_github_portfolio` and `inspect_github_repository`.
+MCP Studio, as a named product, is still unconfirmed.
 
 The Agent combines relevant retrieved information to generate an
 evaluation of
@@ -366,25 +367,19 @@ access
 
 external tools and services.
 
-The system will include at least two custom MCP Tools developed using
+The evaluation agent includes two custom MCP tools, `get_github_portfolio`
+and `inspect_github_repository`. They are implemented with the official
+Python MCP SDK and invoked through MCP `tools/call`. They read public
+GitHub data only for a profile URL that the candidate put in the CV and
+explicitly approved.
 
-MCP Studio.
+The course phrase "MCP Studio" is still an interpretation. No specific
+Studio product was identified in the repository or used to generate these
+tools. Lecturer confirmation is still required before claiming that
+wording.
 
-The tools will support capabilities required by the AI evaluation
-workflow.
-
-Potential responsibilities include:
-
-\- Searching or retrieving external information relevant to candidate
-
-  evaluation.
-
-\- Providing structured information required by the Agent during
-evaluation.
-
-The exact responsibilities of the two custom MCP Tools and the external
-
-services they access will be finalized during implementation.
+Internet search remains the separate Tavily tool. It is not one of the
+two MCP tools.
 
 Internet search is a required capability of the candidate evaluation
 workflow.
@@ -836,31 +831,28 @@ tools or
 
 services.
 
-The project will include at least two custom MCP Tools developed using
+The agent toolset includes two custom MCP tools:
 
-MCP Studio.
+\- `get_github_portfolio` lists public repositories for the snapshot-approved
+GitHub profile.
 
-These tools form part of the Agent's toolset and may be used during
-candidate
+\- `inspect_github_repository` inspects one public repository from that
+same profile and returns source URLs, with explicit uncertainty.
 
-evaluation.
+Both tools are exposed by a local FastMCP server and called through an
+MCP client. The model cannot choose a different username. The server has
+no database credentials. Missing consent, a missing or ambiguous GitHub
+URL, a private repository, or a GitHub API failure skips GitHub analysis
+and does not fail the evaluation or reduce the score by itself.
 
-Potential tool responsibilities include:
+GitHub evidence uses `source: github_mcp`. It is not CV or RAG evidence.
+Repository ownership is not treated as authorship or professional competence.
 
-\- Searching or retrieving external information relevant to candidate
+These tools were written with the official Python MCP SDK (`mcp` 1.30.0).
+That does not by itself satisfy a named "MCP Studio" product. That course
+wording remains pending lecturer confirmation.
 
-  evaluation.
-
-\- Retrieving additional structured information required by the Agent.
-
-Internet search is part of the AI evaluation workflow. A search provider
-such
-
-as Tavily or an equivalent service may be used.
-
-The exact responsibilities of the two MCP Studio Tools and the selected
-
-external services will be finalized during implementation.
+Internet search stays on Tavily through `InternetSearchPort`.
 
 All external tool results are supporting information for the AI
 evaluation.
@@ -1147,12 +1139,13 @@ appropriate for the scope of the project.
 External capabilities required by the Candidate Evaluation Agent are
 exposed through MCP where appropriate.
 
-The project includes at least two custom MCP Tools developed using MCP
-Studio.
+The project includes two custom MCP tools, `get_github_portfolio` and
+`inspect_github_repository`, integrated with the Candidate Evaluation
+Agent through the official Python MCP SDK.
 
-This provides a consistent interface between the Agent and supported
-external services and satisfies the project's tool-development
-requirement.
+"MCP Studio" remains an unresolved course label. No Studio product was
+used. A lecturer still needs to confirm whether the SDK plus MCP
+Inspector satisfies that wording.
 
 ### AD-008 -- AI as Decision Support
 
@@ -1180,7 +1173,8 @@ The implementation must:
 -   Support semantic retrieval and candidate-job matching using RAG.
 -   Include internet search as part of the AI evaluation workflow.
 -   Support external services through MCP where appropriate.
--   Include at least two custom MCP Tools developed using MCP Studio.
+-   Include at least two custom MCP tools. The current tools are the two
+    public GitHub tools. A named MCP Studio product is still unconfirmed.
 -   Support Candidate and Recruiter as login modes of one User account.
 -   Keep AI evaluation advisory and leave the final hiring decision to
     an authenticated Recruiter session.
@@ -1200,10 +1194,18 @@ Selected during implementation:
 -   Authentication: Flask server-side sessions.
 -   AI model/provider: Google Gemini free tier. Live chat and
     embedding model ids are read only from environment variables
-    (`GEMINI_CHAT_MODEL`, `GEMINI_EMBEDDING_MODEL`,
-    `GEMINI_EMBEDDING_DIMENSIONS`). Application code does not
-    hard-code model ids. Changing the chat model requires updating
-    `.env` and restarting the worker.
+    (`GEMINI_CHAT_MODEL`, `GEMINI_CHAT_FALLBACK_MODELS`,
+    `GEMINI_EMBEDDING_MODEL`, `GEMINI_EMBEDDING_DIMENSIONS`).
+    Application code does not hard-code model ids. Chat model ids
+    must appear in the version-controlled approved-model file
+    (`config/approved_ai_models.yaml`). That list is a manually
+    maintained safety control, not a guarantee of current pricing
+    or availability. Missing or empty
+    `GEMINI_CHAT_FALLBACK_MODELS` disables fallback. Transient HTTP
+    502/503/504 availability errors restart a fresh Deep Agent with
+    the next configured fallback model inside the same claimed
+    evaluation. Changing the primary chat model, fallback list, or
+    approved-model file requires restarting the worker.
 -   Embedding model: configured as `GEMINI_EMBEDDING_MODEL` with
     `GEMINI_EMBEDDING_DIMENSIONS` (documented example:
     `gemini-embedding-001` at 768 dimensions, L2-normalized).
@@ -1217,11 +1219,17 @@ Selected during implementation:
     for Job technologies only.
 -   Deep Agent library: `deepagents` (`create_deep_agent`), run by
     `python -m agent.worker`.
+-   MCP tools: `get_github_portfolio` and `inspect_github_repository`,
+    public `api.github.com` only, no token, no clone, and no code
+    execution. The approved profile URL and explicit consent are copied
+    onto the Application snapshot and the `AiEvaluation` row. The MCP
+    server does not receive database credentials.
 
-Still open for later phases:
+Still open:
 
--   MCP external services.
--   Responsibilities of the two custom MCP Studio Tools.
+-   Whether "developed using MCP Studio" means a specific product.
+    The implementation uses the official Python MCP SDK. It does not
+    claim compliance with a named Studio product.
 
 The frontend technology has been selected as React with TypeScript and
 Vite.

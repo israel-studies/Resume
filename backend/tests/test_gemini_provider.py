@@ -4,9 +4,17 @@ Verifies Gemini live adapters read env-only model config and normalize embedding
 
 import math
 
+import httpx
 import pytest
 
 from agent.evaluation_agent import resolve_gemini_chat_model
+from backend.app.config import load_config
+from backend.app.evaluations.gemini_chat import build_gemini_chat_model
+from backend.app.evaluations.run_budget import (
+    EvaluationRunBudget,
+    begin_evaluation_run,
+    reset_evaluation_run,
+)
 from backend.app.rag.embeddings import GeminiEmbeddingModel, l2_normalize
 from backend.app.rag.retrieve import index_application_snapshot, retrieve_cv_evidence
 from backend.app.rag.vector_store import InMemoryVectorStore
@@ -122,6 +130,106 @@ def test_gemini_embed_rejects_mismatched_vector_length(app):
     app.config["GEMINI_EMBEDDING_DIMENSIONS"] = "768"
     with pytest.raises(RuntimeError, match="GEMINI_EMBEDDING_DIMENSIONS"):
         GeminiEmbeddingModel(client=stub).embed(["Fictional CV"])
+
+
+class TimeoutGeminiClient:
+    """Raises an HTTP timeout. Makes no network calls."""
+
+    def __init__(self):
+        self.models = self
+
+    def embed_content(self, model, contents, config=None):
+        raise httpx.ReadTimeout("Gemini embedding request timed out")
+
+
+def test_load_config_defaults_embedding_timeout_to_30_seconds(monkeypatch):
+    monkeypatch.delenv("GEMINI_EMBEDDING_TIMEOUT_SECONDS", raising=False)
+    monkeypatch.delenv("GEMINI_CHAT_TIMEOUT_SECONDS", raising=False)
+    config = load_config()
+    assert config["GEMINI_EMBEDDING_TIMEOUT_SECONDS"] == "30"
+    assert config["GEMINI_CHAT_TIMEOUT_SECONDS"] == "30"
+
+
+def test_gemini_client_uses_30s_http_timeout_and_disables_retries(app, monkeypatch):
+    captured = {}
+
+    class FakeClient:
+        def __init__(self, *, api_key=None, http_options=None, **kwargs):
+            captured["api_key_present"] = bool(api_key)
+            captured["http_options"] = http_options
+            self.models = StubGeminiClient()
+
+    monkeypatch.setattr("google.genai.Client", FakeClient)
+    app.config["GOOGLE_API_KEY"] = "test-key"
+    app.config["GEMINI_EMBEDDING_MODEL"] = "gemini-embedding-001"
+    app.config["GEMINI_EMBEDDING_DIMENSIONS"] = "768"
+    app.config.pop("GEMINI_EMBEDDING_TIMEOUT_SECONDS", None)
+    GeminiEmbeddingModel().embed(["Fictional CV"])
+    options = captured["http_options"]
+    assert captured["api_key_present"] is True
+    assert options.timeout == 30000
+    assert options.retry_options is not None
+    assert options.retry_options.attempts == 1
+
+
+def test_gemini_client_honors_configured_timeout_seconds(app, monkeypatch):
+    captured = {}
+
+    class FakeClient:
+        def __init__(self, *, api_key=None, http_options=None, **kwargs):
+            captured["http_options"] = http_options
+            self.models = StubGeminiClient()
+
+    monkeypatch.setattr("google.genai.Client", FakeClient)
+    app.config["GOOGLE_API_KEY"] = "test-key"
+    app.config["GEMINI_EMBEDDING_MODEL"] = "gemini-embedding-001"
+    app.config["GEMINI_EMBEDDING_DIMENSIONS"] = "768"
+    app.config["GEMINI_EMBEDDING_TIMEOUT_SECONDS"] = "12"
+    GeminiEmbeddingModel().embed(["Fictional CV"])
+    assert captured["http_options"].timeout == 12000
+    assert captured["http_options"].retry_options.attempts == 1
+
+
+def test_gemini_embed_raises_runtime_error_on_http_timeout(app):
+    app.config["GEMINI_EMBEDDING_MODEL"] = "gemini-embedding-001"
+    app.config["GEMINI_EMBEDDING_DIMENSIONS"] = "768"
+    with pytest.raises(RuntimeError, match="timed out"):
+        GeminiEmbeddingModel(client=TimeoutGeminiClient()).embed(["Fictional CV"])
+
+
+def test_gemini_embed_timeout_counts_toward_run_budget(app):
+    app.config["GEMINI_EMBEDDING_MODEL"] = "gemini-embedding-001"
+    app.config["GEMINI_EMBEDDING_DIMENSIONS"] = "768"
+    before = GeminiEmbeddingModel.live_calls
+    token = begin_evaluation_run(
+        EvaluationRunBudget(gemini_chat=8, gemini_embeddings=1, tavily=2)
+    )
+    try:
+        with pytest.raises(RuntimeError, match="timed out"):
+            GeminiEmbeddingModel(client=TimeoutGeminiClient()).embed(["Fictional CV"])
+        with pytest.raises(RuntimeError, match="gemini_embeddings request limit exceeded"):
+            GeminiEmbeddingModel(client=TimeoutGeminiClient()).embed(["Second"])
+    finally:
+        reset_evaluation_run(token)
+        GeminiEmbeddingModel.live_calls = before
+
+
+def test_gemini_chat_builder_uses_timeout_and_disables_retries(app, monkeypatch):
+    captured = {}
+
+    class FakeChat:
+        def __init__(self, **kwargs):
+            captured.update(kwargs)
+            self._generate = lambda *args, **kwargs: None
+
+    monkeypatch.setattr("langchain_google_genai.ChatGoogleGenerativeAI", FakeChat)
+    app.config["GEMINI_CHAT_MODEL"] = "flash-available-in-project"
+    app.config["APPROVED_GEMINI_CHAT_MODELS"] = ("flash-available-in-project",)
+    app.config["GOOGLE_API_KEY"] = "test-key"
+    app.config.pop("GEMINI_CHAT_TIMEOUT_SECONDS", None)
+    build_gemini_chat_model()
+    assert captured["timeout"] == 30.0 or captured["timeout"] == 30
+    assert captured["max_retries"] == 1
 
 
 def test_index_and_retrieve_use_the_same_configured_dimension(app):

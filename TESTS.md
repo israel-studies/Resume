@@ -877,8 +877,12 @@ Event Sourcing has been implemented.
 **Verify that:**
 
 - Required MCP Tools expose their expected interfaces.
-- The AI Agent can invoke the Tools.
-- Tool failure can be handled without corrupting Application data.
+- `tools/list` exposes `get_github_portfolio` and `inspect_github_repository`.
+- The AI Agent invokes those tools through MCP `tools/call`.
+- GitHub calls occur only for a snapshot with consent and one approved profile URL.
+- Malformed URLs, other owners, SSRF, and private repositories are rejected.
+- Tool failure can be handled without corrupting Application data or lowering a score by itself.
+- MCP Studio remains a lecturer confirmation item. Tests do not claim a Studio product.
 
 ---
 

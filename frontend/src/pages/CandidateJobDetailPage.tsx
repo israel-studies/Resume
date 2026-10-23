@@ -189,6 +189,14 @@ export function CandidateJobDetailPage({ jobId }: CandidateJobDetailPageProps) {
                 : ''}
             </p>
             <p className="body-copy">{application.submitted_cv_text}</p>
+            <p>
+              ניתוח GitHub במועמדות זו:{' '}
+              {application.github_analysis_consent
+                ? application.github_profile_url
+                  ? `אושר עבור ${application.github_profile_url}`
+                  : 'אושר, אך לא נמצא פרופיל GitHub חד-משמעי'
+                : 'לא אושר'}
+            </p>
             {canUpdateSnapshot || canWithdraw || canResubmit ? (
               <div className="button-row">
                 {canUpdateSnapshot ? (

@@ -33,6 +33,8 @@ class RequestAiEvaluationCommand(Command):
             existing.status = STATUS_PENDING
             existing.snapshot_content_hash = content_hash
             existing.snapshot_text = application.submitted_cv_text
+            existing.github_analysis_consent = bool(application.github_analysis_consent)
+            existing.github_profile_url = application.github_profile_url
             existing.error_message = None
             existing.processing_started_at = None
             existing.updated_at = datetime.now(timezone.utc)
@@ -54,6 +56,8 @@ class RequestAiEvaluationCommand(Command):
             snapshot_version=application.snapshot_version,
             snapshot_content_hash=content_hash,
             snapshot_text=application.submitted_cv_text,
+            github_analysis_consent=bool(application.github_analysis_consent),
+            github_profile_url=application.github_profile_url,
             status=STATUS_PENDING,
             created_at=now,
             updated_at=now,

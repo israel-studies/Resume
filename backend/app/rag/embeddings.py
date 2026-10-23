@@ -1,11 +1,16 @@
 """
 Creates embeddings for CV chunks and retrieval queries.
+Live Gemini requests use a configurable HTTP timeout and do not retry.
 """
 
 import hashlib
 import math
 
 from flask import current_app
+
+from backend.app.evaluations.run_budget import KIND_GEMINI_EMBEDDINGS, record_request
+
+DEFAULT_EMBEDDING_TIMEOUT_SECONDS = 30
 
 
 def l2_normalize(vector):
@@ -34,6 +39,7 @@ class GeminiEmbeddingModel:
         self._client = client
 
     def embed(self, texts):
+        record_request(KIND_GEMINI_EMBEDDINGS)
         type(self).live_calls += 1
         model = current_app.config.get("GEMINI_EMBEDDING_MODEL")
         dimensions = current_app.config.get("GEMINI_EMBEDDING_DIMENSIONS")
@@ -43,11 +49,16 @@ class GeminiEmbeddingModel:
             raise RuntimeError("GEMINI_EMBEDDING_DIMENSIONS is not configured")
         dimensions = int(dimensions)
         client = self._client if self._client is not None else _create_gemini_client()
-        response = client.models.embed_content(
-            model=model,
-            contents=list(texts),
-            config={"output_dimensionality": dimensions},
-        )
+        try:
+            response = client.models.embed_content(
+                model=model,
+                contents=list(texts),
+                config={"output_dimensionality": dimensions},
+            )
+        except Exception as exc:
+            if _is_http_timeout(exc):
+                raise RuntimeError("Gemini embedding request timed out") from exc
+            raise
         vectors = [list(item.values) for item in response.embeddings]
         for vector in vectors:
             if len(vector) != dimensions:
@@ -60,13 +71,39 @@ class GeminiEmbeddingModel:
         return vectors
 
 
+def _embedding_timeout_ms():
+    raw = current_app.config.get("GEMINI_EMBEDDING_TIMEOUT_SECONDS")
+    if raw is None or raw == "":
+        seconds = DEFAULT_EMBEDDING_TIMEOUT_SECONDS
+    else:
+        seconds = float(raw)
+    if seconds <= 0:
+        raise RuntimeError("GEMINI_EMBEDDING_TIMEOUT_SECONDS must be positive")
+    return int(round(seconds * 1000))
+
+
+def _is_http_timeout(exc):
+    try:
+        import httpx
+    except ImportError:
+        return False
+    return isinstance(exc, httpx.TimeoutException)
+
+
 def _create_gemini_client():
     from google import genai
+    from google.genai.types import HttpOptions, HttpRetryOptions
 
     api_key = current_app.config.get("GOOGLE_API_KEY")
     if not api_key:
         raise RuntimeError("GOOGLE_API_KEY is not configured")
-    return genai.Client(api_key=api_key)
+    return genai.Client(
+        api_key=api_key,
+        http_options=HttpOptions(
+            timeout=_embedding_timeout_ms(),
+            retry_options=HttpRetryOptions(attempts=1),
+        ),
+    )
 
 
 def get_embedding_model():

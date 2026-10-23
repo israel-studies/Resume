@@ -51,6 +51,8 @@ class UpdateApplicationCvCommand(Command):
                     "candidate_user_id": candidate_user_id,
                     "job_id": job_id,
                     "source": cv.source,
+                    "github_analysis_consent": bool(application.github_analysis_consent),
+                    "github_profile_url": application.github_profile_url,
                 },
             )
             db.session.commit()

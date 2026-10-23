@@ -16,6 +16,11 @@ def _cosine(left, right):
     return dot / (left_norm * right_norm)
 
 
+def pgvector_text(embedding):
+    """Serialize a numeric sequence to pgvector text so SQL can CAST it as vector."""
+    return "[" + ",".join(repr(float(value)) for value in embedding) + "]"
+
+
 class InMemoryVectorStore:
     """Test double that keeps snapshot-versioned chunks in process memory."""
 
@@ -99,7 +104,8 @@ class PgVectorStore:
                         chunk_text, content_hash, embedding, created_at
                     ) VALUES (
                         :application_id, :job_id, :snapshot_version, :chunk_index,
-                        :chunk_text, :content_hash, :embedding, CURRENT_TIMESTAMP
+                        :chunk_text, :content_hash, CAST(:embedding AS vector),
+                        CURRENT_TIMESTAMP
                     )
                     """
                 ),
@@ -110,7 +116,7 @@ class PgVectorStore:
                     "chunk_index": index,
                     "chunk_text": record["chunk_text"],
                     "content_hash": content_hash,
-                    "embedding": record["embedding"],
+                    "embedding": pgvector_text(record["embedding"]),
                 },
             )
         db.session.commit()
@@ -147,18 +153,18 @@ class PgVectorStore:
             text(
                 """
                 SELECT chunk_text, chunk_index, snapshot_version,
-                       1 - (embedding <=> :query_embedding) AS score
+                       1 - (embedding <=> CAST(:query_embedding AS vector)) AS score
                 FROM cv_embedding_chunks
                 WHERE application_id = :application_id
                   AND snapshot_version = :snapshot_version
-                ORDER BY embedding <=> :query_embedding
+                ORDER BY embedding <=> CAST(:query_embedding AS vector)
                 LIMIT :top_k
                 """
             ),
             {
                 "application_id": application_id,
                 "snapshot_version": snapshot_version,
-                "query_embedding": query_embedding,
+                "query_embedding": pgvector_text(query_embedding),
                 "top_k": top_k,
             },
         ).mappings()

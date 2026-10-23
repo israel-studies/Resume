@@ -48,6 +48,10 @@ def create_app(config=None):
             from backend.app.search.internet_search import FakeInternetSearch
 
             app.config["INTERNET_SEARCH"] = FakeInternetSearch()
+        if app.config.get("GITHUB_HTTP") is None:
+            from agent.mcp.github_http import FakeGithubHttp
+
+            app.config["GITHUB_HTTP"] = FakeGithubHttp()
         if app.config.get("AI_EVALUATION_AGENT") is None:
             from backend.app.evaluations.fake_agent import FakeEvaluationAgent
 

@@ -1,0 +1,8 @@
+# Manually maintained safety control for Gemini Chat model ids allowed
+# in this project. Selected ids still come from environment variables.
+# Presence here is not a guarantee of current Google free-tier pricing
+# or availability.
+chat_models:
+  - gemini-3.8-flash
+  - gemini-3.6-flash
+  - gemini-3.5-flash-lite

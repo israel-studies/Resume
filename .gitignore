@@ -17,6 +17,20 @@ dist/
 # Logs
 *.log
 
+# Local databases and generated DB artifacts
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Local credentials
+credentials.json
+
 # OS files
 .DS_Store
 Thumbs.db

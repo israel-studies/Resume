@@ -1,10 +1,14 @@
 """
 Stores an advisory evaluation result for one claimed snapshot version.
+
+Winning chat model provenance is copied from evidence JSON into the
+AIEvaluationCompleted event payload. No dedicated column is added.
 """
 
 from datetime import datetime, timezone
 
 from backend.app.commands.base import Command
+from backend.app.evaluations.chat_fallback import extract_chat_model
 from backend.app.evaluations.status import STATUS_COMPLETED, STATUS_PROCESSING
 from backend.app.events.store import append_event
 from backend.app.extensions import db
@@ -26,14 +30,18 @@ class CompleteAiEvaluationCommand(Command):
         evaluation.evidence = evidence or []
         evaluation.error_message = None
         evaluation.updated_at = datetime.now(timezone.utc)
+        payload = {
+            "application_id": evaluation.application_id,
+            "snapshot_version": evaluation.snapshot_version,
+        }
+        chat_model = extract_chat_model(evaluation.evidence)
+        if chat_model:
+            payload["chat_model"] = chat_model
         append_event(
             event_type="AIEvaluationCompleted",
             aggregate_type="AiEvaluation",
             aggregate_id=evaluation.id,
-            payload={
-                "application_id": evaluation.application_id,
-                "snapshot_version": evaluation.snapshot_version,
-            },
+            payload=payload,
         )
         db.session.commit()
         return evaluation

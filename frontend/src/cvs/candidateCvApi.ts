@@ -12,6 +12,7 @@ export type CandidateCv = {
   original_filename: string | null
   content_type: string | null
   extracted_text: string
+  github_analysis_consent: boolean
   created_at: string
   updated_at: string
 }
@@ -34,9 +35,10 @@ export async function getCurrentCv() {
   return parse(response)
 }
 
-export async function saveCvFile(file: File) {
+export async function saveCvFile(file: File, githubAnalysisConsent = false) {
   const data = new FormData()
   data.append('file', file)
+  data.append('github_analysis_consent', githubAnalysisConsent ? 'true' : 'false')
   const response = await fetch('/api/candidate/cv', {
     method: 'PUT',
     credentials: 'same-origin',
@@ -45,12 +47,12 @@ export async function saveCvFile(file: File) {
   return parse(response)
 }
 
-export async function saveCvText(text: string) {
+export async function saveCvText(text: string, githubAnalysisConsent = false) {
   const response = await fetch('/api/candidate/cv', {
     method: 'PUT',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text }),
+    body: JSON.stringify({ text, github_analysis_consent: githubAnalysisConsent }),
   })
   return parse(response)
 }

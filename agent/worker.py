@@ -1,5 +1,8 @@
 """
 Polls pending AI evaluations in a process separate from the Flask HTTP server.
+
+Normal runs reclaim stale work and claim the oldest pending evaluation.
+Targeted --evaluation-id runs skip those global steps and fail closed.
 """
 
 import argparse
@@ -11,19 +14,27 @@ from backend.app.commands.claim_ai_evaluation import ClaimAiEvaluationCommand
 from backend.app.commands.complete_ai_evaluation import CompleteAiEvaluationCommand
 from backend.app.commands.fail_ai_evaluation import FailAiEvaluationCommand
 from backend.app.commands.reclaim_stale_ai_evaluations import ReclaimStaleAiEvaluationsCommand
+from backend.app.evaluations.hashing import snapshot_content_hash
+from backend.app.evaluations.status import STATUS_PENDING
+from backend.app.models.application import Application
+from backend.app.queries.get_ai_evaluation import GetAiEvaluationQuery
 from backend.app.queries.list_pending_ai_evaluations import ListPendingAiEvaluationsQuery
 from agent.evaluation_agent import get_evaluation_agent
 
 logger = logging.getLogger(__name__)
 
 
-def process_one():
-    ReclaimStaleAiEvaluationsCommand().execute()
-    pending = ListPendingAiEvaluationsQuery().execute()
-    if not pending:
+def process_one(evaluation_id=None):
+    target_id = _select_evaluation_id(evaluation_id)
+    if target_id is None:
         return None
-    claimed = ClaimAiEvaluationCommand().execute(pending[0].id)
+    claimed = ClaimAiEvaluationCommand().execute(target_id)
     if claimed is None:
+        if evaluation_id is not None:
+            logger.warning(
+                "Targeted evaluation_id=%s could not be claimed; not falling back",
+                evaluation_id,
+            )
         return None
     try:
         result = get_evaluation_agent().evaluate(claimed)
@@ -40,27 +51,118 @@ def process_one():
         return FailAiEvaluationCommand().execute(claimed.id, str(exc))
 
 
-def run(once=False):
+def run(once=False, evaluation_id=None):
+    if evaluation_id is not None and not once:
+        raise ValueError("--evaluation-id requires --once")
     app = create_app()
     poll_seconds = float(app.config.get("AI_WORKER_POLL_SECONDS") or 2)
     with app.app_context():
         if once:
-            return process_one()
+            return process_one(evaluation_id=evaluation_id)
         while True:
             process_one()
             time.sleep(poll_seconds)
 
 
-def main():
+def build_arg_parser():
     parser = argparse.ArgumentParser(description="Independent AI evaluation worker")
     parser.add_argument(
         "--once",
         action="store_true",
         help="Process at most one pending evaluation and exit",
     )
-    args = parser.parse_args()
+    parser.add_argument(
+        "--evaluation-id",
+        type=int,
+        default=None,
+        help="Process only this evaluation id. Requires --once. Never falls back.",
+    )
+    return parser
+
+
+def parse_worker_args(argv=None):
+    parser = build_arg_parser()
+    args = parser.parse_args(argv)
+    if args.evaluation_id is not None and not args.once:
+        parser.error("--evaluation-id requires --once")
+    return args
+
+
+def main():
+    args = parse_worker_args()
     logging.basicConfig(level=logging.INFO)
-    run(once=args.once)
+    run(once=args.once, evaluation_id=args.evaluation_id)
+
+
+def _select_evaluation_id(evaluation_id):
+    if evaluation_id is None:
+        ReclaimStaleAiEvaluationsCommand().execute()
+        pending = ListPendingAiEvaluationsQuery().execute()
+        if not pending:
+            return None
+        return pending[0].id
+    return _validate_targeted_evaluation(evaluation_id)
+
+
+def _validate_targeted_evaluation(evaluation_id):
+    try:
+        evaluation_id = int(evaluation_id)
+    except (TypeError, ValueError):
+        logger.warning("Targeted evaluation_id=%r is not a valid id", evaluation_id)
+        return None
+    evaluation = GetAiEvaluationQuery().execute(evaluation_id)
+    if evaluation is None:
+        logger.warning("Targeted evaluation_id=%s is missing", evaluation_id)
+        return None
+    if evaluation.status != STATUS_PENDING:
+        logger.warning(
+            "Targeted evaluation_id=%s is not pending (status=%s)",
+            evaluation_id,
+            evaluation.status,
+        )
+        return None
+    application = Application.query.filter_by(id=evaluation.application_id).first()
+    if application is None:
+        logger.warning(
+            "Targeted evaluation_id=%s has no application_id=%s",
+            evaluation_id,
+            evaluation.application_id,
+        )
+        return None
+    if evaluation.snapshot_version != application.snapshot_version:
+        logger.warning(
+            "Targeted evaluation_id=%s snapshot_version=%s does not match application %s",
+            evaluation_id,
+            evaluation.snapshot_version,
+            application.snapshot_version,
+        )
+        return None
+    if evaluation.snapshot_text != application.submitted_cv_text:
+        logger.warning(
+            "Targeted evaluation_id=%s snapshot text does not match the application",
+            evaluation_id,
+        )
+        return None
+    expected_hash = snapshot_content_hash(application.submitted_cv_text)
+    if evaluation.snapshot_content_hash != expected_hash:
+        logger.warning(
+            "Targeted evaluation_id=%s snapshot hash does not match the application",
+            evaluation_id,
+        )
+        return None
+    if bool(evaluation.github_analysis_consent) != bool(application.github_analysis_consent):
+        logger.warning(
+            "Targeted evaluation_id=%s GitHub consent does not match the application",
+            evaluation_id,
+        )
+        return None
+    if (evaluation.github_profile_url or None) != (application.github_profile_url or None):
+        logger.warning(
+            "Targeted evaluation_id=%s GitHub profile does not match the application",
+            evaluation_id,
+        )
+        return None
+    return evaluation.id
 
 
 if __name__ == "__main__":

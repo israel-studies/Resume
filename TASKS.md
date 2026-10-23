@@ -447,7 +447,7 @@ the
 
     evaluation workflow.
 
-\-   \[ \] T074 Configure the MCP integration foundation.
+\-   \[x\] T074 Configure the MCP integration foundation.
 
 \-   \[x\] T075 Verify semantic retrieval from stored CV embeddings.
 
@@ -462,12 +462,12 @@ internet-search, and MCP foundations are ready.
 
 ------------------------------------------------------------------------
 
-\# Phase 11 -- MCP Studio Tools
+\# Phase 11 -- MCP Tools
 
-\*\*Goal:\*\* Develop the required custom MCP capabilities using MCP
-Studio
-
-and connect them to the Candidate Evaluation Agent.
+\*\*Goal:\*\* Provide two public GitHub MCP tools and connect them to the
+Candidate Evaluation Agent. The tools use the official Python MCP SDK.
+A named MCP Studio product was not used. That course wording still needs
+lecturer confirmation.
 
 \*\*Relevant Documentation:\*\* - \`ARCHITECTURE.md\` → Sections 5.6,
 12, 18 -
@@ -476,24 +476,26 @@ and connect them to the Candidate Evaluation Agent.
 
 \### Tasks
 
-\-   \[ \] T077 Define the responsibilities of MCP Tool 1 and MCP Tool
-2.
+\-   \[x\] T077 Define MCP Tool 1 as `get_github_portfolio` and MCP Tool 2
+as `inspect_github_repository`.
 
-\-   \[ \] T078 Develop MCP Tool 1 using MCP Studio.
+\-   \[x\] T078 Develop MCP Tool 1 with the official Python MCP SDK.
+MCP Studio product confirmation is still open.
 
-\-   \[ \] T079 Develop MCP Tool 2 using MCP Studio.
+\-   \[x\] T079 Develop MCP Tool 2 with the official Python MCP SDK.
+MCP Studio product confirmation is still open.
 
-\-   \[ \] T080 Test both MCP Studio Tools independently.
+\-   \[x\] T080 Test both MCP tools independently through `tools/list`
+and `tools/call`.
 
-\-   \[ \] T081 Connect both MCP Tools to the Candidate Evaluation
-Agent.
+\-   \[x\] T081 Connect both MCP Tools to the Candidate Evaluation
+Agent when the snapshot has consent and one approved profile URL.
 
-\-   \[ \] T082 Verify safe handling of MCP Tool failures.
+\-   \[x\] T082 Verify safe handling of MCP Tool failures.
 
-\*\*Checkpoint:\*\* At least two custom MCP Tools have been developed
-using
-
-MCP Studio, tested, and made available to the Agent.
+\*\*Checkpoint:\*\* Two custom GitHub MCP tools are tested and available
+to the Agent under snapshot consent. This checkpoint does not claim that
+a specific MCP Studio product was used.
 
 ------------------------------------------------------------------------
 
@@ -965,9 +967,9 @@ The project is complete when:
 
 \-   Internet search is part of the AI evaluation workflow.
 
-\-   At least two custom MCP Tools have been developed using MCP Studio
-
-    and work with the Agent.
+\-   At least two custom MCP Tools work with the Agent. The implemented
+tools are the two public GitHub tools. A named MCP Studio product is
+still unconfirmed.
 
 \-   Candidate and Recruiter session authorization boundaries are enforced.
 

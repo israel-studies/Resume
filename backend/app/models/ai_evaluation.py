@@ -25,6 +25,8 @@ class AiEvaluation(db.Model):
     snapshot_version = db.Column(db.Integer, nullable=False)
     snapshot_content_hash = db.Column(db.String(64), nullable=False)
     snapshot_text = db.Column(db.Text, nullable=False)
+    github_analysis_consent = db.Column(db.Boolean, nullable=False, default=False)
+    github_profile_url = db.Column(db.String(255), nullable=True)
     status = db.Column(db.String(32), nullable=False, default=STATUS_PENDING)
     score = db.Column(db.Float, nullable=True)
     summary = db.Column(db.Text, nullable=True)

@@ -344,6 +344,12 @@ truth), then best-effort deletes the storage object.
 current CV must not change an already submitted application. Snapshots
 are implemented in F-005.
 
+\- The CV screen explains, in Hebrew, that a public GitHub profile link
+in the CV can be analyzed only with explicit consent. The consent
+checkbox is optional and unchecked. Saving or applying without consent
+still succeeds. Consent is stored on the current CV and copied onto
+the Application snapshot. It is not inferred from a later profile edit.
+
 \- Embeddings, vector storage, and RAG are later phases.
 
 \- A Candidate can only manage their own CV. Authorization uses the
@@ -658,7 +664,9 @@ is not withdrawn.
 
 Phase 10 built the independent worker, versioned evaluations, and RAG
 foundation. Recruiter viewing of the current evaluation remains Phase
-12. MCP Studio tools remain Phase 11.
+12. Phase 11 adds two public GitHub MCP tools. They run only when the
+evaluated snapshot has explicit consent and one unambiguous GitHub
+profile URL. MCP Studio, as a named product, is still unconfirmed.
 
 \## Purpose
 
@@ -696,7 +704,9 @@ evaluation.
 4\. Relevant information is retrieved from the Vector Database using
 RAG.
 
-5\. MCP Tools may be used when external information is required.
+5\. When the snapshot allows it, the Agent may call `get_github_portfolio`
+and `inspect_github_repository` through MCP. GitHub findings stay
+separate from CV evidence and do not decide hiring.
 
 6\. The Agent evaluates Candidate-Job compatibility.
 

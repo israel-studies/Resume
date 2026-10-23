@@ -9,13 +9,21 @@ from backend.app.cvs.extraction import CvValidationError, extract_file_text, nor
 from backend.app.cvs.object_storage import best_effort_delete, get_cv_storage, new_storage_path
 from backend.app.cvs.sources import SOURCE_FILE, SOURCE_TEXT
 from backend.app.events.store import append_event
+from backend.app.github.consent import parse_github_analysis_consent
 from backend.app.extensions import db
 from backend.app.models.cv import CV
 from backend.app.queries.get_current_cv import GetCurrentCvQuery
 
 
 class SaveCvCommand(Command):
-    def execute(self, owner_user_id, file_bytes=None, filename=None, text=None):
+    def execute(
+        self,
+        owner_user_id,
+        file_bytes=None,
+        filename=None,
+        text=None,
+        github_analysis_consent=False,
+    ):
         has_file = file_bytes is not None and filename
         has_text = text is not None
         if has_file and has_text and str(text).strip():
@@ -30,6 +38,7 @@ class SaveCvCommand(Command):
             filename = None
         else:
             raise CvValidationError("file or text is required")
+        consent = parse_github_analysis_consent(github_analysis_consent)
 
         existing = GetCurrentCvQuery().execute(owner_user_id)
         old_path = existing.storage_path if existing is not None else None
@@ -49,6 +58,7 @@ class SaveCvCommand(Command):
                 content_type=content_type,
                 storage_path=new_path,
                 extracted_text=extracted_text,
+                github_analysis_consent=consent,
                 created_at=now,
                 updated_at=now,
             )
@@ -60,6 +70,7 @@ class SaveCvCommand(Command):
             cv.content_type = content_type
             cv.storage_path = new_path
             cv.extracted_text = extracted_text
+            cv.github_analysis_consent = consent
             cv.updated_at = now
 
         db.session.flush()
@@ -71,6 +82,7 @@ class SaveCvCommand(Command):
                 "owner_user_id": owner_user_id,
                 "source": source,
                 "original_filename": filename,
+                "github_analysis_consent": consent,
                 **({"previous_source": previous_source} if replacing else {}),
             },
         )

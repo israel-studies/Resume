@@ -20,6 +20,7 @@ class CV(db.Model):
     content_type = db.Column(db.String(128), nullable=True)
     storage_path = db.Column(db.String(512), nullable=True)
     extracted_text = db.Column(db.Text, nullable=False)
+    github_analysis_consent = db.Column(db.Boolean, nullable=False, default=False)
     created_at = db.Column(
         db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)
     )

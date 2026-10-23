@@ -63,7 +63,8 @@
 - שימוש בגישת RAG.
 - חיפוש מידע באינטרנט כחלק מתהליך ההערכה.
 - שימוש בכלים חיצוניים באמצעות MCP.
-- שימוש בכלים מותאמים שיפותחו באמצעות MCP Studio.
+- שני כלי MCP ציבוריים ל-GitHub: `get_github_portfolio` ו-`inspect_github_repository`.
+- הביטוי MCP Studio עדיין ממתין לאישור המרצה. לא נעשה שימוש במוצר Studio מסוים.
 - יצירת הערכת התאמה מובנית עבור מגייס ה-HR.
 
 סוכן הערכת המועמדים יפותח באמצעות תשתית **Deep Agent**.
@@ -96,7 +97,7 @@
 - RAG
 - Internet Search
 - MCP
-- MCP Studio
+- MCP Studio (named product still unconfirmed by the lecturer)
 
 בחירת ספקי AI, מסד הנתונים הווקטורי ושירותי החיפוש החיצוניים תיעשה בשלבים המתאימים במהלך הפיתוח.
 
@@ -395,9 +396,9 @@ Phase 1 עד Phase 10 הושלמו: Flask רץ מקומית, pytest עובר מ�
 .\.venv\Scripts\python.exe -m agent.worker
 ```
 
-`AI_USE_FAKES=1` מריץ את ה-worker בלי קריאות Gemini/Tavily. להרצה חיה נדרשים `GOOGLE_API_KEY`, `GEMINI_CHAT_MODEL`, `GEMINI_EMBEDDING_MODEL`, `GEMINI_EMBEDDING_DIMENSIONS` ו-`TAVILY_API_KEY`. מזהי המודלים מוגדרים רק ב-`.env` ולא בקוד. דוגמה מתועדת ל-embeddings: `gemini-embedding-001` ב-768 ממדים (עם נרמול L2). שינוי מודל או ממד embeddings אחרי שכבר נשמרו וקטורים דורש re-embedding; אין לערבב מודלים או ממדים. שכבת Gemini החינמית עלולה להשתמש בנתונים לשיפור מוצרי Google — אין לשלוח קורות חיים אמיתיים. `.env` נשאר מקומי ולא נכנס ל-Git.
+`AI_USE_FAKES=1` מריץ את ה-worker בלי קריאות Gemini/Tavily. להרצה חיה נדרשים `GOOGLE_API_KEY`, `GEMINI_CHAT_MODEL`, `GEMINI_EMBEDDING_MODEL`, `GEMINI_EMBEDDING_DIMENSIONS` ו-`TAVILY_API_KEY`. מזהי מודל הצ'אט נבחרים מ-`.env` (`GEMINI_CHAT_MODEL`, ואופציונלית `GEMINI_CHAT_FALLBACK_MODELS`) וחייבים להופיע גם ב-`config/approved_ai_models.yaml`. הקובץ הזה הוא בקרת בטיחות ידנית, לא הבטחת תמחור. אם `GEMINI_CHAT_FALLBACK_MODELS` חסר או ריק, אין fallback. דוגמה מתועדת ל-embeddings: `gemini-embedding-001` ב-768 ממדים (עם נרמול L2). שינוי מודל או ממד embeddings אחרי שכבר נשמרו וקטורים דורש re-embedding; אין לערבב מודלים או ממדים. שכבת Gemini החינמית עלולה להשתמש בנתונים לשיפור מוצרי Google — אין לשלוח קורות חיים אמיתיים. `.env` נשאר מקומי ולא נכנס ל-Git.
 
-השלב הבא הוא Phase 11 ב-`TASKS.md` (MCP Studio Tools).
+Phase 11 מוסיף שני כלי GitHub MCP מקומיים. הם רצים רק כשלתמונת המועמדות יש אישור מפורש וכתובת פרופיל GitHub אחת חד-משמעית. מיגרציה `007` נוצרה ולא הוחלה על Supabase. הביטוי MCP Studio עדיין דורש אישור מהמרצה. השלב הבא במסמכי המשימות הוא Phase 12.
 
 ---
 

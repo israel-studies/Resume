@@ -30,6 +30,8 @@ class Application(db.Model):
     submitted_cv_content_type = db.Column(db.String(128), nullable=True)
     submitted_cv_storage_path = db.Column(db.String(512), nullable=True)
     submitted_cv_text = db.Column(db.Text, nullable=False)
+    github_analysis_consent = db.Column(db.Boolean, nullable=False, default=False)
+    github_profile_url = db.Column(db.String(255), nullable=True)
     submitted_cv_updated_at = db.Column(db.DateTime, nullable=False)
     created_at = db.Column(
         db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)

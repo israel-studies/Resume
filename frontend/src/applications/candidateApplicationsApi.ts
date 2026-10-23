@@ -14,6 +14,8 @@ export type CandidateApplication = {
   submitted_cv_original_filename: string | null
   submitted_cv_content_type: string | null
   submitted_cv_text: string
+  github_analysis_consent: boolean
+  github_profile_url: string | null
   submitted_cv_updated_at: string
   created_at: string
   updated_at?: string
