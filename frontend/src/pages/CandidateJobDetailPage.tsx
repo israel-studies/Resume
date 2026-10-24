@@ -15,7 +15,12 @@ import { getCurrentCv, type CandidateCv } from '../cvs/candidateCvApi'
 import { getOpenJob, type CandidateJob } from '../jobs/candidateJobsApi'
 import { navigate } from '../navigation'
 import { AppShell } from '../ui/AppShell'
-import { hebrewApplicationStatus, hebrewDate, hebrewError } from '../ui/displayLabels'
+import {
+  hebrewApplicationStatus,
+  hebrewDate,
+  hebrewError,
+  hebrewGithubAnalysisStatus,
+} from '../ui/displayLabels'
 import { StatusBadge } from '../ui/StatusBadge'
 
 type CandidateJobDetailPageProps = {
@@ -190,12 +195,10 @@ export function CandidateJobDetailPage({ jobId }: CandidateJobDetailPageProps) {
             </p>
             <p className="body-copy">{application.submitted_cv_text}</p>
             <p>
-              ניתוח GitHub במועמדות זו:{' '}
-              {application.github_analysis_consent
-                ? application.github_profile_url
-                  ? `אושר עבור ${application.github_profile_url}`
-                  : 'אושר, אך לא נמצא פרופיל GitHub חד-משמעי'
-                : 'לא אושר'}
+              {hebrewGithubAnalysisStatus(
+                application.github_analysis_consent,
+                application.github_profile_url,
+              )}
             </p>
             {canUpdateSnapshot || canWithdraw || canResubmit ? (
               <div className="button-row">

@@ -115,7 +115,12 @@ export function RecruiterJobFormPage({ jobId }: RecruiterJobFormPageProps) {
   }
 
   return (
-    <AppShell mode="recruiter" email={email} current="jobs" onLogout={onLogout}>
+    <AppShell
+      mode="recruiter"
+      email={email}
+      current={isEdit ? 'jobs' : 'job-create'}
+      onLogout={onLogout}
+    >
       <header className="page-header">
         <div>
           <h1>{isEdit ? 'עריכת משרה' : 'יצירת משרה'}</h1>

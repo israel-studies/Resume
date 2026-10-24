@@ -1,7 +1,12 @@
 # AI Recruitment System -- Test Specification
 
-**Status:** Draft
+**Status:** Scenarios plus a verified automated run on 2026-10-25
 **Related Documents:** `SPEC.md`, `ARCHITECTURE.md`, `FEATURES.md`
+
+Automated tests and a live end-to-end walkthrough are different evidence.
+The pytest result below does not mean E2E-001 was executed in a browser,
+and it does not mean live Gemini, Tavily, GitHub, Supabase, or the
+worker process were started.
 
 ---
 
@@ -24,6 +29,29 @@ The purpose of testing is to verify that:
 
 Tests should be developed incrementally together with the corresponding
 features.
+
+### Verified automated run
+
+On 2026-10-25, from the repository root:
+
+```text
+.\.venv\Scripts\python.exe -m pytest backend/tests -q
+```
+
+Result: **316 passed, 25 warnings** in about 195 seconds. The warnings
+are SQLAlchemy `LegacyAPIWarning` for `Query.get()`. There were no
+failures.
+
+The suite uses the SQLite memory fixture in `backend/tests/conftest.py`
+and AI fakes. It does not connect to Supabase, call live Gemini,
+Tavily, or GitHub, start `python -m agent.worker`, or run migrations.
+
+There is no frontend test script in `frontend/package.json`.
+`npm run build` was not re-run for this documentation update.
+
+`scripts/live_isolated_e2e_evaluation.py` was not run. Its guard tests
+in `backend/tests/test_live_isolated_e2e_guard.py` are part of the 316.
+The script refuses to use the configured Supabase URL.
 
 ---
 
@@ -466,10 +494,9 @@ that Job.
 
 **Then:** The application is rejected.
 
-Phase 5 covers closed-Job unavailability for discovery only: a closed
-Job is omitted from Candidate search results and returns 404 from
-Candidate job details. T-029 application rejection remains deferred to
-F-005 T-036 and is not implemented in Phase 5.
+Phase 5 discovery hides a closed Job from Candidate search and returns
+404 from Candidate job details. Rejecting an application to a closed
+Job is F-005 T-036, and that rejection is implemented.
 
 ---
 
@@ -599,7 +626,8 @@ after the Job is closed.
 **Then:** The updated status is displayed.
 
 Phase 8 covers the Candidate-visible part of T-040: the list returns
-the stored status. Recruiter accept/reject writes remain F-009. Phase 8
+the stored status. Recruiter accept and reject writes belong to F-009
+and are implemented there. Phase 8
 also covers withdraw, re-submit on the same row, ownership, closed-Job
 history, and missing-CV / closed-Job re-submit rejection (no new
 official IDs).
@@ -648,11 +676,17 @@ Recruiters receive 404 for Jobs or Applications they do not own.
 
 ## F-008 -- AI Candidate Evaluation
 
-Phase 10 adds automated foundation tests for versioned enqueue,
-snapshot isolation, RAG retrieval, worker `--once` with fakes, and
-failure handling. Official T-044 to T-048 remain the Recruiter-visible
-evaluation suite for Phase 12. Automated tests must use fakes and must
-not call live Gemini or Tavily.
+T-044 to T-048 are covered by the automated suite with fakes. The
+Recruiter-facing display is task T097 and is listed under F-009.
+Automated tests must not call live Gemini or Tavily.
+
+| Scenario | Automated evidence | Limit |
+| --- | --- | --- |
+| T-044 | `test_ai_worker.py` completes one pending evaluation with fakes and leaves the Application `submitted`. `test_chat_fallback.py` asserts an `AIEvaluationCompleted` event. | Not a live model call. |
+| T-045 | `test_rag_retrieval.py` chunks long CV text and retrieves by snapshot version. | In-memory vector store. |
+| T-046 | Failed, timeout, budget, and tool-rejection worker tests leave the Application and its data in place and record the evaluation as failed. | Fakes. |
+| T-047 | `test_ai_foundation.py` completes an evaluation without changing Application status. F-009 tests show a Recruiter can disagree with the score. | |
+| T-048 | Flask routes enqueue work. The worker entrypoint is `python -m agent.worker`. | Pytest calls `process_one` inside the test process. It does not start Flask and the worker as two OS processes. |
 
 ### T-044 -- Successful AI Evaluation
 
@@ -725,6 +759,33 @@ does not need to remain open until AI processing completes.
 
 ## F-009 -- Recruiter Recruitment Decision
 
+### Recruiter AI Evaluation Display (T097)
+
+T097 was delivered before the rest of Phase 13. It is verified by
+`backend/tests/test_recruiter_ai_evaluation.py` with fakes only.
+
+**Given:** A Recruiter session owns the Job of an Application.
+
+**When:** The Recruiter opens the Application details.
+
+**Then:**
+
+- The response includes the AI evaluation for the current snapshot
+  version only. Older evaluation rows stay stored and are not shown.
+- Status is one of `pending`, `processing`, `completed`, `failed`, or
+  `cancelled`. Score, summary, strengths, gaps, and evidence appear only
+  when status is `completed`.
+- Evidence is reduced to source, title, text, note, and an `https://`
+  URL. Model provenance, unknown keys, and failure messages are never
+  returned.
+- Missing evaluations return `null`. Withdrawn Applications expose no
+  evaluation.
+- Candidate mode receives 403. Other Recruiters receive 404.
+- Opening the page does not create or change evaluations, events, or
+  Application status.
+
+---
+
 ### T-049 -- Accept Application
 
 **Given:** A Recruiter session is reviewing a valid Application.
@@ -771,6 +832,27 @@ does not need to remain open until AI processing completes.
 
 The AI recommendation remains advisory.
 
+### F-009 Automated Coverage
+
+T-049 to T-052 are automated in `backend/tests/test_recruiter_decision.py`
+with fakes only. The endpoint is
+`POST /recruiter/applications/<id>/status` with `accepted` or `rejected`.
+The suite also checks:
+
+- Anonymous requests receive 401. Candidate mode receives 403. Other
+  Recruiters and unknown Applications receive 404.
+- Other status values receive 400.
+- Only `submitted` Applications are decidable. Repeated, conflicting,
+  and withdrawn cases receive 409 and add no event.
+- Each decision adds exactly one event. The CV snapshot, snapshot
+  version, and AI evaluation rows are unchanged.
+- A Recruiter may reject a high AI score or accept a low one. A late AI
+  completion does not change the decision.
+- The status write is conditional on `submitted`, so a concurrent writer
+  causes a 409. The PostgreSQL `FOR UPDATE OF applications` lock is
+  checked by SQL compilation only. SQLite tests do not prove PostgreSQL
+  concurrency.
+
 ---
 
 ## F-010 -- Recruitment Dashboard
@@ -802,6 +884,25 @@ The AI recommendation remains advisory.
 **When:** Dashboard information is requested.
 
 **Then:** The Query retrieves information without modifying system state.
+
+---
+
+### F-010 Automated Coverage
+
+T-053 to T-055 are automated in `backend/tests/test_recruiter_dashboard.py`.
+`GET /recruiter/dashboard` lists all of the Recruiter's own Jobs, including
+closed ones, each with `applicant_count`. The suite also checks:
+
+- The count includes `submitted`, `accepted`, and `rejected` Applications
+  and excludes `withdrawn`. A Job with no Applications shows 0.
+- A withdrawn and resubmitted Application counts once.
+- `summary` counts only open Jobs and their applicants.
+- Recruiters see only their own Jobs. No Candidate data is returned.
+- The request issues no INSERT, UPDATE, or DELETE and adds no event.
+- The number of SQL statements does not grow with the number of Jobs.
+
+Authorization (401 anonymous, 403 Candidate mode) is covered in
+`backend/tests/test_auth_flow.py`.
 
 ---
 
@@ -847,8 +948,9 @@ Examples:
 - `ApplicationAccepted`
 - `ApplicationRejected`
 
-This verifies event persistence. It does not by itself mean that full
-Event Sourcing has been implemented.
+This verifies the append-only event log. It does not mean events are
+replayed or that full Event Sourcing is implemented. See `SPEC.md`
+section 11.
 
 ---
 
@@ -882,7 +984,8 @@ Event Sourcing has been implemented.
 - GitHub calls occur only for a snapshot with consent and one approved profile URL.
 - Malformed URLs, other owners, SSRF, and private repositories are rejected.
 - Tool failure can be handled without corrupting Application data or lowering a score by itself.
-- MCP Studio remains a lecturer confirmation item. Tests do not claim a Studio product.
+- MCP Studio remains a lecturer clarification. Tests do not claim a
+  Studio product. The tools are FastMCP tools.
 
 ---
 
@@ -974,6 +1077,12 @@ the ongoing AI evaluation.
 - AI does not make the final hiring decision.
 - The Recruiter decision is stored.
 - The Candidate session sees the updated Application status.
+
+This scenario was not executed as one live browser workflow during the
+2026-10-25 documentation update. The pieces are covered by separate
+automated tests. The opt-in script
+`scripts/live_isolated_e2e_evaluation.py` exercises one isolated
+database evaluation and was not run. It is not this browser scenario.
 
 ---
 

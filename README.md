@@ -2,329 +2,253 @@
 
 ## אודות הפרויקט
 
-מערכת מידע לניהול תהליכי גיוס עובדים, המיועדת למועמדים ולמגייסי HR.
+מערכת מידע לניהול תהליכי גיוס, למועמדים ולמגייסי HR.
 
-המערכת מאפשרת לנהל את תהליך הגיוס החל מפרסום וחיפוש משרות, דרך העלאת קורות חיים והגשת מועמדות, ועד להערכת התאמת המועמד למשרה וקבלת החלטה על ידי מגייס HR.
+המערכת מכסה פרסום וחיפוש משרות, העלאת קורות חיים, הגשת מועמדות, הערכת התאמה מייעצת, והחלטת קבלה או דחייה של מגייס.
 
-כחלק מהמערכת יפעל סוכן AI עצמאי אשר יסייע בהערכת ההתאמה בין מועמד למשרה באמצעות ניתוח קורות החיים, דרישות המשרה, חיפוש סמנטי, RAG ומידע חיצוני.
+סוכן ה-AI רץ בתהליך נפרד מ-Flask. הוא מנתח צילום קורות חיים מול דרישות המשרה באמצעות RAG, חיפוש באינטרנט, ושני כלי GitHub ציבוריים. ההערכה היא המלצה בלבד. ההחלטה הסופית שייכת לסשן Recruiter מאומת.
 
-הערכת ה-AI היא בגדר המלצה בלבד. ההחלטה הסופית לגבי קבלה או דחייה של מועמד מתקבלת על ידי מגייס HR מורשה.
+הפרויקט מפותח בקורס **"הנדסת תוכנה בעידן AI"**, בגישת **Specification-Driven Application Development (SDAD)**.
 
-הפרויקט מפותח במסגרת הקורס **"הנדסת תוכנה בעידן AI"**, תוך שימוש בגישת **Specification-Driven Application Development (SDAD)** ופיתוח אינקרמנטלי מבוסס Features.
+דרישות הקורס נשמרות ב-`SPEC.md`. סעיף 11 שם מפריד בין נוסח המרצה לבין המימוש הנוכחי.
 
----
+## מצב המימוש
+
+נכון ל-25 באוקטובר 2026, בעץ העבודה:
+
+- Phase 1 עד Phase 14 ממומשים: חשבון אחד עם מצבי התחברות, משרות, גילוי משרות, קורות חיים, מועמדות, מעקב, ניהול מועמדים, הערכת AI, החלטת מגייס, ודשבורד.
+- שני כלי GitHub נכתבו עם FastMCP וחבילת `mcp` 1.30.0. לא נעשה שימוש במוצר MCP Studio נפרד.
+- אירועי דומיין נשמרים ביומן append-only. טבלאות רלציוניות מחזיקות את המצב הנוכחי. אין מנוע replay, וזה אינו Event Sourcing מלא.
+- Pytest מה-25 באוקטובר 2026: **316 passed**, 25 אזהרות. הפירוט בסעיף הבדיקות.
+
+Phase 16 (מסע משתמש חי אחד) ו-Phase 17 (התקנה נקייה, הדגמה, וביקורת אחרונה) עדיין פתוחים ב-`TASKS.md`.
+
+שתי שאלות ממתינות להבהרת המרצה, ואינן בקשה לפתח יכולת חדשה:
+
+- האם יומן אירועים append-only בלי replay עונה על "Event Sourcing".
+- האם FastMCP ו-SDK הרשמי עונים על "developed using MCP Studio".
 
 ## משתמשי המערכת
 
-יש חשבון User אחד עם אותם פרטי התחברות. Candidate ו-Recruiter הם מצבי
-התחברות (session modes), לא סוגי חשבון קבועים.
+יש חשבון User אחד. Candidate ו-Recruiter הם מצבי סשן, לא סוג חשבון קבוע. אין שדה role על המשתמש.
 
-במסך ההתחברות המשתמש בוחר מצב. בביקור ראשון ברירת המחדל היא Candidate.
-מעבר מצב דורש התנתקות והתחברות מחדש. המצב האחרון יכול להיזכר בדפדפן
-כהעדפת UX בלבד, ואינו מהווה הרשאה.
+במסך ההתחברות המשתמש בוחר מצב. בביקור ראשון ברירת המחדל היא Candidate. המצב האחרון נשמר ב-`localStorage` כהעדפת ממשק בלבד (`aiRecruitment.lastLoginMode`). Remember Me הוא הגדרה נפרדת. המעבר בין מצבים דורש התנתקות והתחברות מחדש. ההרשאה נקבעת בסשן השרת (`user_id` ו-`mode`).
 
 ### מצב מועמד — Candidate
 
-בסשן Candidate המשתמש יוכל:
-
-- לחפש משרות פתוחות.
-- לצפות בפרטי משרה.
-- להעלות קורות חיים.
-- להגיש מועמדות למשרה.
-- לצפות במועמדויות שהגיש.
-- לעקוב אחר סטטוס המועמדות.
+- חיפוש משרות פתוחות וצפייה בפרטים.
+- העלאה, החלפה ומחיקה של קורות חיים נוכחיים, אחד לכל מועמד (PDF, DOCX, או טקסט מודבק).
+- אישור אופציונלי לניתוח פרופיל GitHub ציבורי. תיבת הסימון אינה מסומנת כברירת מחדל.
+- הגשת מועמדות אחת למשרה, עדכון צילום קורות החיים, ביטול, והגשה מחדש לאותה שורה כשהמשרה פתוחה.
+- צפייה במועמדויות ובסטטוס השמור, כולל `accepted` ו-`rejected` אחרי החלטת מגייס.
 
 ### מצב מגייס — Recruiter
 
-בסשן Recruiter המשתמש יוכל:
+- יצירה, עריכה, סגירה ופתיחה מחדש של משרות בבעלותו.
+- רשימת מועמדים ופרטי מועמדות, כולל צילום קורות החיים כשהמועמדות אינה `withdrawn`.
+- תצוגה לקריאה בלבד של הערכת ה-AI לגרסת הצילום הנוכחית. מועמדות שבוטלה אינה חושפת הערכה.
+- קבלה או דחייה רק למועמדות `submitted`. ההחלטה סופית.
+- דשבורד של המשרות שלו, כולל סגורות, עם ספירת מועמדים.
 
-- ליצור ולנהל משרות.
-- לצפות ברשימת המועמדים למשרה.
-- לצפות בפרטי מועמד ובקורות החיים שלו.
-- לצפות בהערכת ההתאמה שנוצרה על ידי סוכן ה-AI.
-- לקבל או לדחות מועמדות.
-- לצפות בדשבורד המציג את המשרות הפתוחות ומספר המועמדים לכל משרה.
+## ניווט
 
----
+הלקוח הוא React + TypeScript + Vite. הנתיבים נבחרים ב-`frontend/src/App.tsx` לפי `window.location.pathname`. אין React Router. `frontend/src/navigation.ts` מעדכן את היסטוריית הדפדפן.
+
+`/` שולח משתמש מחובר אל `/recruiter` או `/candidate` לפי מצב הסשן, ומשתמש לא מחובר אל `/login`.
+
+| נתיב | מסך |
+| --- | --- |
+| `/login`, `/register` | התחברות והרשמה |
+| `/candidate` | משרות פתוחות |
+| `/candidate/jobs/<id>` | פרטי משרה והגשה |
+| `/candidate/applications` | המועמדויות שלי |
+| `/candidate/cv` | קורות חיים ואישור GitHub |
+| `/recruiter` | דשבורד ורשימת משרות |
+| `/recruiter/jobs/new`, `/recruiter/jobs/<id>/edit` | טופס משרה |
+| `/recruiter/jobs/<id>` | פרטי משרה |
+| `/recruiter/jobs/<id>/applicants` | מועמדים למשרה |
+| `/recruiter/applications/<id>` | פרטי מועמדות, הערכת AI, והחלטה |
+
+סרגל הצד של מועמד: משרות, המועמדויות שלי, קורות החיים. סרגל הצד של מגייס: רשימת משרות והוספת משרה. אין מתג מצב בתוך האפליקציה.
+
+בקשות הדפדפן אל `/api/*` מועברות בזמן פיתוח אל Flask ב-`http://127.0.0.1:5000`, והקידומת `/api` מוסרת.
 
 ## סוכן הערכת מועמדים
 
-המערכת תכלול **Candidate Evaluation Agent** שיפעל בתהליך עצמאי ונפרד משרת ה-Flask.
+הסוכן הוא `DeepEvaluationAgent` מעל `deepagents.create_deep_agent`. נקודת הכניסה היא `python -m agent.worker`. Flask רק יוצר שורת הערכה `pending`. מטפלי HTTP אינם קוראים למודל.
 
-הסוכן מיועד לסייע למגייס בהערכת ההתאמה בין מועמד לבין משרה.
+ה-worker טוען את המשרה ואת טקסט הצילום, בונה embeddings לצילום, שולף ראיות CV ב-RAG, ומחפש הקשר מקצועי לטכנולוגיות המשרה דרך Tavily. הוא אינו מחפש אנשים.
 
-תהליך ההערכה מתוכנן לכלול:
+כלי GitHub רצים רק אם לצילום יש הסכמה מפורשת וכתובת פרופיל `github.com` אחת חד-משמעית. הכלי `get_github_portfolio` מציג מאגרים ציבוריים. הכלי `inspect_github_repository` בודק מאגר ציבורי אחד מאותו פרופיל. השרת הוא FastMCP מקומי. שם המשתמש קבוע בצילום. אין אסימון GitHub, אין שכפול מאגר, ואין הרצת קוד. כישלון GitHub מדלג על הניתוח ואינו מפיל את ההערכה ואינו מוריד ציון מעצמו. ראיות GitHub מסומנות `github_mcp`.
 
-- קריאת נתוני המשרה והמועמד.
-- ניתוח תוכן קורות החיים.
-- יצירת Embeddings לקורות החיים.
-- שמירת המידע המתאים במסד נתונים וקטורי.
-- חיפוש סמנטי בין קורות החיים לדרישות המשרה.
-- שימוש בגישת RAG.
-- חיפוש מידע באינטרנט כחלק מתהליך ההערכה.
-- שימוש בכלים חיצוניים באמצעות MCP.
-- שני כלי MCP ציבוריים ל-GitHub: `get_github_portfolio` ו-`inspect_github_repository`.
-- הביטוי MCP Studio עדיין ממתין לאישור המרצה. לא נעשה שימוש במוצר Studio מסוים.
-- יצירת הערכת התאמה מובנית עבור מגייס ה-HR.
+`AI_USE_FAKES=1` מריץ את ה-worker בלי קריאות Gemini או Tavily. בדיקות pytest משתמשות בכפילויות ואינן קוראות לספקים חיים.
 
-סוכן הערכת המועמדים יפותח באמצעות תשתית **Deep Agent**.
+## טכנולוגיות
 
-הסוכן אינו מוסמך לקבל החלטת גיוס סופית.
-
----
-
-## טכנולוגיות מתוכננות
-
-### Backend
-
-- Python 3.12
-- Flask
-- pytest
-- מסד נתונים רלציוני בענן
-
-### Frontend
-
-- React
-- TypeScript
-- Vite
-
-### AI
-
-- Deep Agent
-- Vector Database
-- Embeddings
-- Semantic Search
-- RAG
-- Internet Search
-- MCP
-- MCP Studio (named product still unconfirmed by the lecturer)
-
-בחירת ספקי AI, מסד הנתונים הווקטורי ושירותי החיפוש החיצוניים תיעשה בשלבים המתאימים במהלך הפיתוח.
-
----
+- Backend: Python 3.12, Flask, Flask-SQLAlchemy, Flask-Migrate, pytest.
+- מסד רלציוני: Supabase PostgreSQL. טבלאות המצב: `users`, `jobs`, `cvs`, `applications`, `ai_evaluations`, `domain_events`.
+- וקטורים: אותו פרויקט Postgres עם pgvector, טבלה `cv_embedding_chunks`. הבדיקות משתמשות ב-`InMemoryVectorStore`.
+- קבצי קורות חיים: Supabase Storage, bucket פרטי. ברירת המחדל `resumes`.
+- Frontend: React, TypeScript, Vite.
+- AI: `deepagents`, Gemini לצ'אט ול-embeddings, Tavily לחיפוש. מזהי צ'אט נקראים ממשתני סביבה וחייבים להופיע ב-`config/approved_ai_models.yaml`. הקובץ הוא בקרת בטיחות ידנית, לא הבטחת תמחור.
+- MCP: FastMCP ושני כלי GitHub ציבוריים. חיפוש האינטרנט אינו כלי MCP.
 
 ## ארכיטקטורה
 
-המערכת מתוכננת בהתאם לעקרונות ולתבניות שנדרשו במסגרת הקורס.
+- MVC: Controllers דקים. הלוגיקה ב-Commands, Queries ומודולים סמוכים.
+- CQRS: Commands משנים מצב. Queries קוראים בלבד.
+- אירועים: `append_event` מוסיף רשומה ל-`domain_events` עם `aggregate_version` עולה. אין עדכון או מחיקה של אירועים בקוד האפליקציה, ואין שחזור מצב מתוך האירועים. המצב הנוכחי נשמר בטבלאות הרלציוניות.
+- תהליך AI נפרד משרת Flask.
+- ההערכה מייעצת. רק המגייס שבבעלותו המשרה כותב `accepted` או `rejected`.
 
-### MVC
+אירועים שנכתבים היום כוללים, בין השאר: `UserRegistered`, `JobCreated`, `JobUpdated`, `JobClosed`, `JobReopened`, `CvStored`, `CvReplaced`, `CvDeleted`, `GithubAnalysisConsentUpdated`, `ApplicationSubmitted`, `ApplicationCvUpdated`, `ApplicationWithdrawn`, `ApplicationResubmitted`, `EvaluationRequested`, `EvaluationStarted`, `EvaluationFailed`, `EvaluationCancelled`, `AIEvaluationCompleted`, `ApplicationAccepted`, `ApplicationRejected`.
 
-שירותי שרת ה-Flask יאורגנו תוך הפרדה בין:
+## אישור GitHub
 
-- Models
-- Views / API responses
-- Controllers
+`PUT /candidate/cv/github-consent` מעדכן את קורות החיים הנוכחיים בלבד. צילומי מועמדות קיימים אינם משתנים עד עדכון צילום או הגשה חדשה.
 
-### CQRS
+ההסכמה אינה מוסקת מנוכחות קישור. קישור חסר, מרובה, או לא חד-משמעי אינו מאושר לניתוח. ההסכמה וכתובת הפרופיל המאושרת מועתקות אל שורת המועמדות ואל שורת ההערכה.
 
-המערכת תפריד בין פעולות שמשנות את מצב המערכת לבין פעולות קריאה:
+במסך פרטי המשרה של המועמד מוצג אחד משלושה מצבים: אין אישור; יש אישור אך אין פרופיל ולכן הניתוח דולג; יש אישור עבור כתובת פרופיל. דף המגייס אינו מציג את שלושת הנוסחים האלה.
 
-- **Commands** — פעולות המשנות מידע.
-- **Queries** — פעולות לקריאת מידע בלבד.
+מיגרציה `007_github_analysis_consent.py` מוסיפה את עמודות ההסכמה. ההערה בקובץ אומרת שהמיגרציה לא הוחלה על מסד הענן כחלק ממשימת המימוש. מעבר התיעוד הזה לא הריץ מיגרציות ולא קרא את סכמת Supabase.
 
-Queries לא אמורים לשנות את מצב המערכת.
+## החלטת מגייס ודשבורד
 
-### Event Sourcing ו-Domain Events
+`POST /recruiter/applications/<id>/status` עם `accepted` או `rejected`. רק בעל המשרה, ורק כשהסטטוס `submitted`. ערך אחר מחזיר 400. אנונימי מקבל 401, מצב Candidate מקבל 403, ומגייס אחר או מועמדות לא ידועה מקבלים 404. החלטה חוזרת, סותרת, או מועמדות `withdrawn` מחזירות 409 בלי אירוע חדש. כל החלטה מוסיפה `ApplicationAccepted` או `ApplicationRejected`. ביטול מועמדות אינו דורס החלטה שכבר נשמרה.
 
-פעולות עסקיות משמעותיות ייצרו Domain Events מתאימים שיישמרו כחלק ממימוש Event Sourcing של המערכת.
+נעילת השורה ב-PostgreSQL (`FOR UPDATE`) נבדקת בקומפילציית SQL. היא לא הורצה מול Supabase חי.
 
-לדוגמה:
-
-- יצירת משרה.
-- הגשת מועמדות.
-- השלמת הערכת AI.
-- קבלת מועמד.
-- דחיית מועמד.
-
-### תהליך AI עצמאי
-
-Candidate Evaluation Agent ירוץ בתהליך עצמאי משרת Flask ולא כחלק ממחזור החיים של בקשת HTTP רגילה.
-
-### הפרדת מאגרי מידע
-
-המערכת תפריד בין:
-
-- מסד הנתונים הרלציוני עבור המידע העסקי והתפעולי.
-- מסד הנתונים הווקטורי עבור Embeddings, חיפוש סמנטי ו-RAG.
-
----
+`GET /recruiter/dashboard` מחזיר את כל המשרות של המגייס, כולל סגורות, עם `applicant_count`. נספרות מועמדויות `submitted`, `accepted` ו-`rejected`. `withdrawn` אינו נספר. `summary` סופר רק משרות פתוחות ואת המועמדים בהן. השאילתה לקריאה בלבד ואינה מחזירה פרטי מועמדים. המסך הוא `/recruiter`.
 
 ## מסמכי הפרויקט
 
-הפיתוח מתבצע בגישת SDAD ומבוסס על מספר מסמכי מקור מרכזיים:
+- `SPEC.md` — דרישות הקורס, וסעיף 11 להבחנה מול המימוש.
+- `ARCHITECTURE.md` — גבולות טכניים והחלטות.
+- `FEATURES.md` — התנהגות ה-Features.
+- `TESTS.md` — תרחישי בדיקה, ומה אומת אוטומטית מול מה שלא הורץ חי.
+- `TASKS.md` — סדר המימוש ומה סומן כמושלם לפי קוד ובדיקות.
 
-- `SPEC.md` — דרישות המערכת והיקף הפרויקט.
-- `ARCHITECTURE.md` — הארכיטקטורה והגבולות הטכנולוגיים.
-- `FEATURES.md` — הגדרת ה-Features והתנהגותם.
-- `TESTS.md` — אסטרטגיית הבדיקות ותרחישי הבדיקה.
-- `TASKS.md` — סדר משימות המימוש.
+Rule של הפרויקט: `.cursor/rules/project-development.mdc`.
 
-יש להתייחס למסמכים אלה כמקורות המרכזיים המנחים את תהליך הפיתוח.
+Skill למימוש Feature: `.cursor/skills/recruitment-feature-implementation/`.
 
----
-
-## Rules ו-Skills
-
-הפרויקט משתמש ב-Rules וב-Skills לצורך הנחיית סוכן הקוד.
-
-### Project Rule
-
-Rule ייעודי לפרויקט נמצא תחת:
-
-```text
-.cursor/rules/project-development.mdc
-```
-
-ה-Rule מגדיר עקרונות עבודה קבועים כגון שמירה על הארכיטקטורה, עבודה אינקרמנטלית, ביצוע בדיקות והימנעות משינוי דרישות ללא אישור.
-
-### Project Skill
-
-Skill ייעודי למימוש Features במערכת נמצא תחת:
-
-```text
-.cursor/skills/recruitment-feature-implementation/
-```
-
-ה-Skill מגדיר Workflow למימוש Feature החל מקריאת המשימה והדרישות ועד לבדיקות ודוח השלמה.
-
-### External Skill
-
-הפרויקט משתמש גם ב-Skill חיצוני מסוג TDD שהותקן באמצעות Skills.sh.
-
-```text
-.agents/skills/tdd/
-```
-
-ה-Skill משמש לתהליך Test-Driven Development במקרים המתאימים.
-
----
+Skill חיצוני ל-TDD: `.agents/skills/tdd/`.
 
 ## מבנה הפרויקט
 
-מבנה הפרויקט המתוכנן:
-
 ```text
 .
-├── .agents/
-│   └── skills/
-│       └── tdd/
-│
-├── .cursor/
-│   ├── rules/
-│   │   └── project-development.mdc
-│   └── skills/
-│       └── recruitment-feature-implementation/
-│           └── SKILL.md
-│
-├── backend/
-│   ├── app/
-│   └── tests/
-│
-├── frontend/
-│
 ├── agent/
-│
-├── SPEC.md
-├── ARCHITECTURE.md
-├── FEATURES.md
-├── TESTS.md
-├── TASKS.md
-├── README.md
+│   ├── evaluation_agent.py
+│   ├── worker.py
+│   ├── mcp/          FastMCP GitHub server and client
+│   └── tools/
+├── backend/
+│   ├── app/          Flask factory, MVC, commands, queries, events
+│   ├── tests/
+│   └── wsgi.py
+├── config/approved_ai_models.yaml
+├── frontend/         React + TypeScript + Vite
+├── migrations/versions/   001 through 007
+├── scripts/live_isolated_e2e_evaluation.py
 ├── requirements.txt
 ├── .env.example
-└── .gitignore
+└── SPEC.md, ARCHITECTURE.md, FEATURES.md, TESTS.md, TASKS.md, README.md
 ```
 
-חלק מהתיקיות והקבצים ייווצרו באופן אינקרמנטלי במהלך הפיתוח.
+אין תיקיית `backend/app/views/` או `backend/app/services/`. ה-RAG נמצא ב-`backend/app/rag/`, לא תחת `agent/rag/`.
 
----
+## שלושה תהליכים
 
-## משתני סביבה
+הדגמה מקומית צריכה שלושה תהליכים נפרדים. pytest אינו מפעיל אותם.
 
-המערכת תשתמש במשתני סביבה עבור הגדרות התלויות בסביבת ההרצה ועבור מידע רגיש.
-
-הקובץ:
-
-```text
-.env
-```
-
-מיועד לערכים המקומיים והאמיתיים של סביבת הפיתוח ואינו אמור להיכלל ב-Git.
-
-הקובץ:
-
-```text
-.env.example
-```
-
-משמש כתבנית המתעדת אילו משתני סביבה נדרשים להפעלת המערכת, ללא סיסמאות או מפתחות סודיים.
-
-Phase 2 דורש ב-`.env` המקומי (לא ב-Git):
-
-```text
-DATABASE_URL=
-SECRET_KEY=
-SUPABASE_URL=
-SUPABASE_SERVICE_ROLE_KEY=
-SUPABASE_RESUMES_BUCKET=resumes
-```
-
-`SUPABASE_SERVICE_ROLE_KEY` is backend-only. Create a private Storage
-bucket named `resumes` (or the configured bucket name) in the Supabase
-dashboard. Do not expose this key to the frontend.
-
-אין להעתיק ערכים אמיתיים ל-`.env.example`. Suite הבדיקות הרגיל אינו קורא את מסד הענן.
-
----
-
-## התקנה מקומית
-
-מהשורש, עם Python 3.12 ו-`.venv` קיים:
+מהשורש, אחרי Python 3.12 ו-`python -m venv .venv`:
 
 ```text
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Frontend:
-
-```text
-cd frontend
-npm install
-```
-
----
-
-## הפעלת Backend
-
-מהשורש:
+1. Flask, מהשורש:
 
 ```text
 .\.venv\Scripts\python.exe -m flask --app backend.wsgi run
 ```
 
-אימות שבוצע: `GET http://127.0.0.1:5000/health` החזיר `200` ו-`{"status":"ok"}`.
-
----
-
-## הפעלת Frontend
-
-מהתיקייה `frontend`:
+2. Frontend, מתיקיית `frontend`:
 
 ```text
 cd frontend
+npm install
 npm run dev
 ```
 
-אימות שבוצע: Vite על `http://localhost:5173/`. בקשות `/api/*` מועברות ל-Flask ב-`http://127.0.0.1:5000` אחרי הסרת הקידומת `/api`.
-
-בניית TypeScript/Vite שאומתה:
+3. AI worker, מהשורש, בטרמינל נוסף:
 
 ```text
-cd frontend
-npm run build
+.\.venv\Scripts\python.exe -m agent.worker
 ```
 
----
+`--once` מעבד לכל היותר הערכה ממתינה אחת ויוצא. `--evaluation-id` דורש `--once` ואינו עובר להערכה אחרת.
+
+להרצה בלי ספקי AI חיים:
+
+```text
+$env:AI_USE_FAKES = "1"
+.\.venv\Scripts\python.exe -m agent.worker
+```
+
+`python -m agent.mcp` הוא שרת stdio לבדיקת הכלים, למשל מול MCP Inspector. הוא אינו התהליך השלישי של ההדגמה. `GITHUB_MCP_PROFILE_URL` אופציונלי ורק עבור ההרצה הזו.
+
+מיגרציות, רק כשמכוונים במודע אל מסד הפיתוח:
+
+```text
+.\.venv\Scripts\python.exe -m flask --app backend.wsgi db upgrade
+```
+
+הפקודה הזו לא הורצה במעבר התיעוד.
+
+## משתני סביבה
+
+הערכים האמיתיים נמצאים ב-`.env` המקומי ואינם נכנסים ל-Git. `.env.example` מתעד שמות בלבד. אין להעתיק אליו סודות.
+
+נדרשים ל-Flask מול Supabase:
+
+- `DATABASE_URL`
+- `SECRET_KEY`
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY` — שרת בלבד. אין לחשוף אותו ל-frontend.
+- `SUPABASE_RESUMES_BUCKET` — ברירת מחדל `resumes`. ה-bucket פרטי.
+
+נדרשים ל-worker חי, בנוסף:
+
+- `GOOGLE_API_KEY`
+- `GEMINI_CHAT_MODEL` — חייב להופיע גם ב-`config/approved_ai_models.yaml`
+- `GEMINI_EMBEDDING_MODEL`
+- `GEMINI_EMBEDDING_DIMENSIONS`
+- `TAVILY_API_KEY`
+
+אופציונליים, עם ברירות מחדל בקוד או ב-`.env.example`:
+
+- `GEMINI_CHAT_FALLBACK_MODELS` — ריק משמעו שאין fallback
+- `APPROVED_AI_MODELS_PATH`
+- `GEMINI_CHAT_TIMEOUT_SECONDS`, `GEMINI_EMBEDDING_TIMEOUT_SECONDS`, `TAVILY_TIMEOUT_SECONDS`
+- `AI_WORKER_POLL_SECONDS`, `AI_WORKER_STALE_PROCESSING_SECONDS`
+- `AI_AGENT_RECURSION_LIMIT` — ברירת מחדל 11, גבול צעדי גרף ולא תקרת קריאות API
+- `AI_EVALUATION_MAX_GEMINI_CHAT`, `AI_EVALUATION_MAX_GEMINI_EMBEDDINGS`, `AI_EVALUATION_MAX_TAVILY`, `AI_EVALUATION_MAX_GITHUB`, `AI_EVALUATION_MAX_MCP`
+- `GITHUB_API_TIMEOUT_SECONDS`
+- `AI_USE_FAKES`
+
+דוגמה מתועדת ל-embeddings, לא סוד: `gemini-embedding-001` בממד 768, עם נרמול L2. אחרי שנשמרו וקטורים, החלפת מודל או ממד דורשת embedding מחדש. אין לערבב מודלים או ממדים.
+
+שכבת Gemini החינמית עלולה להשתמש בנתונים לשיפור מוצרי Google. אין לשלוח קורות חיים אמיתיים.
+
+רק לסקריפט המבודד `scripts/live_isolated_e2e_evaluation.py`, ולא להרצה רגילה:
+
+- `ALLOW_LIVE_ISOLATED_E2E`
+- `LIVE_ISOLATED_DATABASE_URL`
+
+הסקריפט מסרב לרוץ אם כתובת המסד היא Supabase המוגדר. הוא לא הורץ במעבר הזה.
 
 ## הרצת בדיקות
 
@@ -334,76 +258,20 @@ npm run build
 .\.venv\Scripts\python.exe -m pytest backend/tests -q
 ```
 
-תוצאה שאומתה: `40 passed`.
+תוצאה שאומתה ב-25 באוקטובר 2026: **316 passed, 25 warnings**. האזהרות הן `LegacyAPIWarning` של SQLAlchemy `Query.get()`.
 
-ה-suite משתמש ב-SQLite בזיכרון ואינו מתחבר ל-Supabase.
+ה-suite משתמש ב-SQLite בזיכרון ובכפילויות. הוא אינו מתחבר ל-Supabase, אינו קורא ל-Gemini, ל-Tavily או ל-GitHub חי, אינו מפעיל את תהליך ה-worker, ואינו מריץ מיגרציות.
 
-מיגרציה מול Supabase (אומתה בנפרד, לא כחלק מ-pytest):
+אין חבילת בדיקות אוטומטית ל-frontend. `npm run build` לא הורץ מחדש במעבר התיעוד.
 
-```text
-.\.venv\Scripts\python.exe -m flask --app backend.wsgi db upgrade
-```
-
----
+E2E-001 ב-`TESTS.md` הוא מסע דפדפן מלא. הוא לא בוצע כתרחיש חי אחד במעבר הזה. הבדיקות האוטומטיות מכסות את החלקים בנפרד.
 
 ## אבטחת מידע
 
-אין לשמור ב-Git מידע רגיש כגון:
+אין לשמור ב-Git סיסמאות, מפתחות API, `DATABASE_URL` אמיתי, או `.env`. `.gitignore` מתעלם מ-`.env` ומאפשר במפורש את `.env.example`.
 
-- סיסמאות.
-- API Keys.
-- Database credentials.
-- Tokens.
-- קובץ `.env` מקומי.
-
-מידע רגיש יועבר באמצעות משתני סביבה.
-
----
+מצב ההתחברות בדפדפן אינו הרשאה. בדיקות ה-backend בודקות 401, 403 ו-404 לפי סשן השרת.
 
 ## שיטת הפיתוח
 
-הפרויקט מפותח בצורה אינקרמנטלית.
-
-בכל שלב:
-
-1. נבחרת המשימה הנוכחית מתוך `TASKS.md`.
-2. נקראים החלקים הרלוונטיים במסמכי הפרויקט.
-3. נבדק הקוד הקיים.
-4. מוגדרת ההתנהגות הצפויה.
-5. נכתבות בדיקות מתאימות כאשר הדבר מעשי.
-6. מתבצע המימוש המינימלי הנדרש.
-7. מורצות הבדיקות הרלוונטיות.
-8. נבדקת התאמה לארכיטקטורה.
-9. רק לאחר השלמת השלב עוברים למשימה הבאה.
-
-המטרה היא לפתח Features שלמים ומאומתים ולא לבנות את כל המערכת בבת אחת.
-
----
-
-## סטטוס הפרויקט
-
-Phase 1 עד Phase 10 הושלמו: Flask רץ מקומית, pytest עובר מול SQLite עם כפילויות AI, ויש תהליך נפרד `python -m agent.worker` להערכת מועמדים מייעצת. הערכת ה-AI נשמרת לפי גרסת צילום קורות החיים של המועמדות. תצוגת ההערכה למגייס היא Phase 12, וכלי MCP הם Phase 11.
-
-לאחר מיגרציה 006 מול Supabase:
-
-```text
-.\.venv\Scripts\python.exe -m flask --app backend.wsgi db upgrade
-```
-
-הרצת ה-worker המקומית (תהליך נפרד מ-Flask):
-
-```text
-.\.venv\Scripts\python.exe -m agent.worker
-```
-
-`AI_USE_FAKES=1` מריץ את ה-worker בלי קריאות Gemini/Tavily. להרצה חיה נדרשים `GOOGLE_API_KEY`, `GEMINI_CHAT_MODEL`, `GEMINI_EMBEDDING_MODEL`, `GEMINI_EMBEDDING_DIMENSIONS` ו-`TAVILY_API_KEY`. מזהי מודל הצ'אט נבחרים מ-`.env` (`GEMINI_CHAT_MODEL`, ואופציונלית `GEMINI_CHAT_FALLBACK_MODELS`) וחייבים להופיע גם ב-`config/approved_ai_models.yaml`. הקובץ הזה הוא בקרת בטיחות ידנית, לא הבטחת תמחור. אם `GEMINI_CHAT_FALLBACK_MODELS` חסר או ריק, אין fallback. דוגמה מתועדת ל-embeddings: `gemini-embedding-001` ב-768 ממדים (עם נרמול L2). שינוי מודל או ממד embeddings אחרי שכבר נשמרו וקטורים דורש re-embedding; אין לערבב מודלים או ממדים. שכבת Gemini החינמית עלולה להשתמש בנתונים לשיפור מוצרי Google — אין לשלוח קורות חיים אמיתיים. `.env` נשאר מקומי ולא נכנס ל-Git.
-
-Phase 11 מוסיף שני כלי GitHub MCP מקומיים. הם רצים רק כשלתמונת המועמדות יש אישור מפורש וכתובת פרופיל GitHub אחת חד-משמעית. מיגרציה `007` נוצרה ולא הוחלה על Supabase. הביטוי MCP Studio עדיין דורש אישור מהמרצה. השלב הבא במסמכי המשימות הוא Phase 12.
-
----
-
-## GitHub
-
-קוד המקור ומסמכי הפרויקט ינוהלו באמצעות GitHub Repository.
-
-יש לוודא לפני כל Commit שלא נכללים ב-Repository סודות, Credentials או קבצים מקומיים שאינם מיועדים לניהול גרסאות.
+העבודה אינקרמנטלית לפי `TASKS.md`: קריאת הדרישה הרלוונטית, בדיקת הקוד, בדיקות, מימוש מצומצם, והרצת הבדיקות של אותה משימה. אין לסמן משימה כמושלמת בלי ראיה בקוד ובבדיקות, ואין לדווח על בדיקה שעברה אם לא הורצה.

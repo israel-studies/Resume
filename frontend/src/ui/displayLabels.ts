@@ -34,6 +34,8 @@ const API_ERRORS: Record<string, string> = {
   'application is not withdrawable': 'לא ניתן לבטל מועמדות זו.',
   'application is withdrawn': 'המועמד הסיר את מועמדותו.',
   'cv file not found': 'אין קובץ קורות חיים למועמדות זו.',
+  'application is not decidable': 'כבר התקבלה החלטה על מועמדות זו, או שהמועמד הסיר אותה.',
+  'invalid decision': 'ההחלטה אינה תקינה.',
   'invalid job information': 'פרטי המשרה אינם תקינים.',
   'invalid mode': 'מצב ההתחברות אינו תקין.',
   unauthenticated: 'יש להתחבר מחדש.',
@@ -67,6 +69,54 @@ export function hebrewRecruiterApplicationStatus(status: string): string {
     return 'המועמד הסיר את מועמדותו'
   }
   return hebrewApplicationStatus(status)
+}
+
+export function hebrewAiEvaluationStatus(status: string): string {
+  if (status === 'pending') {
+    return 'ממתינה להערכה'
+  }
+  if (status === 'processing') {
+    return 'ההערכה בתהליך'
+  }
+  if (status === 'completed') {
+    return 'הושלמה'
+  }
+  if (status === 'failed') {
+    return 'ההערכה נכשלה'
+  }
+  if (status === 'cancelled') {
+    return 'ההערכה בוטלה'
+  }
+  return 'לא ידוע'
+}
+
+export function hebrewEvidenceSource(source: string): string {
+  if (source === 'cv') {
+    return 'קורות החיים'
+  }
+  if (source === 'internet_search') {
+    return 'חיפוש באינטרנט'
+  }
+  if (source === 'github_mcp') {
+    return 'GitHub'
+  }
+  if (source === 'model') {
+    return 'מודל ה-AI'
+  }
+  return 'מקור אחר'
+}
+
+export function hebrewGithubAnalysisStatus(
+  consent: boolean,
+  profileUrl: string | null,
+): string {
+  if (!consent) {
+    return 'ניתוח GitHub לא אושר'
+  }
+  if (!profileUrl) {
+    return 'האישור ניתן, אך לא נמצא קישור לפרופיל GitHub בקורות החיים, ולכן ניתוח GitHub דולג'
+  }
+  return `האישור ניתן עבור ${profileUrl}`
 }
 
 export function hebrewDate(value: string): string {

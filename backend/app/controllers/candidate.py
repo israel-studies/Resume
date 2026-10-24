@@ -24,6 +24,9 @@ from backend.app.commands.delete_cv import CvNotFoundError, DeleteCvCommand
 from backend.app.commands.resubmit_application import ResubmitApplicationCommand
 from backend.app.commands.save_cv import SaveCvCommand
 from backend.app.commands.submit_application import SubmitApplicationCommand
+from backend.app.commands.update_github_analysis_consent import (
+    UpdateGithubAnalysisConsentCommand,
+)
 from backend.app.commands.update_application_cv import UpdateApplicationCvCommand
 from backend.app.commands.withdraw_application import WithdrawApplicationCommand
 from backend.app.cvs.extraction import CvValidationError
@@ -197,6 +200,20 @@ def save_cv():
     except ObjectStorageError:
         return jsonify(error="cv storage failed"), 503
     return jsonify(_cv_payload(cv)), 200 if replacing else 201
+
+
+@bp.put("/cv/github-consent")
+@mode_required(MODE_CANDIDATE)
+def update_github_consent():
+    payload = request.get_json(silent=True) or {}
+    try:
+        cv = UpdateGithubAnalysisConsentCommand().execute(
+            session.get("user_id"),
+            payload.get("github_analysis_consent"),
+        )
+    except CvNotFoundError as exc:
+        return jsonify(error=str(exc)), 404
+    return jsonify(_cv_payload(cv))
 
 
 @bp.delete("/cv")

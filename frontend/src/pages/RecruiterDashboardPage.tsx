@@ -1,5 +1,5 @@
 /**
- * Recruiter dashboard with the owned Job list and create action.
+ * Recruiter dashboard listing owned Jobs and their active-applicant counts.
  */
 
 import { useEffect, useState } from 'react'
@@ -7,26 +7,23 @@ import {
   ApiError,
   getRecruiterDashboard,
   logoutAccount,
-  type DashboardView,
+  type RecruiterDashboardView,
 } from '../auth/authApi'
-import { listOwnedJobs, type Job } from '../jobs/jobsApi'
 import { navigate } from '../navigation'
 import { AppShell } from '../ui/AppShell'
 import { hebrewDate, hebrewError } from '../ui/displayLabels'
 import { StatusBadge } from '../ui/StatusBadge'
 
 export function RecruiterDashboardPage() {
-  const [view, setView] = useState<DashboardView | null>(null)
-  const [jobs, setJobs] = useState<Job[] | null>(null)
+  const [view, setView] = useState<RecruiterDashboardView | null>(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([getRecruiterDashboard(), listOwnedJobs()])
-      .then(([dashboard, ownedJobs]) => {
+    getRecruiterDashboard()
+      .then((dashboard) => {
         if (!cancelled) {
           setView(dashboard)
-          setJobs(ownedJobs)
         }
       })
       .catch((err) => {
@@ -57,7 +54,7 @@ export function RecruiterDashboardPage() {
     )
   }
 
-  if (view === null || jobs === null) {
+  if (view === null) {
     return (
       <main className="page-message">
         <p>טוען…</p>
@@ -65,16 +62,18 @@ export function RecruiterDashboardPage() {
     )
   }
 
+  const { jobs, summary } = view
+
   return (
     <AppShell mode="recruiter" email={view.email} current="dashboard" onLogout={onLogout}>
       <header className="page-header">
         <div>
           <h1>ניהול משרות</h1>
           <p>צור ונהל את המשרות שלך במקום אחד</p>
+          <p className="muted">
+            משרות פתוחות: {summary.open_jobs} · מועמדים פעילים במשרות פתוחות: {summary.open_job_applicants}
+          </p>
         </div>
-        <button type="button" onClick={() => navigate('/recruiter/jobs/new')}>
-          + משרה חדשה
-        </button>
       </header>
 
       {jobs.length === 0 ? (
@@ -94,6 +93,7 @@ export function RecruiterDashboardPage() {
                   <th>כותרת</th>
                   <th>מיקום</th>
                   <th>סטטוס</th>
+                  <th>מועמדים פעילים</th>
                   <th>עודכן</th>
                   <th>פעולות</th>
                 </tr>
@@ -106,6 +106,7 @@ export function RecruiterDashboardPage() {
                     <td>
                       <StatusBadge status={job.status} />
                     </td>
+                    <td>{job.applicant_count}</td>
                     <td>{hebrewDate(job.updated_at)}</td>
                     <td>
                       <div className="table-actions job-table-actions">
@@ -145,6 +146,7 @@ export function RecruiterDashboardPage() {
                   <StatusBadge status={job.status} />
                 </div>
                 <p>{job.location}</p>
+                <p>מועמדים פעילים: {job.applicant_count}</p>
                 <p className="muted">עודכן לאחרונה: {hebrewDate(job.updated_at)}</p>
                 <div className="button-row">
                   <button type="button" className="secondary-button" onClick={() => navigate(`/recruiter/jobs/${job.id}`)}>

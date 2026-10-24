@@ -1,5 +1,5 @@
 """
-Application command errors mapped to HTTP responses by the Candidate controller.
+Application command errors mapped to HTTP responses by the Candidate and Recruiter controllers.
 """
 
 
@@ -36,3 +36,13 @@ class ApplicationNotEditableError(ValueError):
 class ApplicationNotWithdrawableError(ValueError):
     def __init__(self):
         super().__init__("application is not withdrawable")
+
+
+class ApplicationNotDecidableError(ValueError):
+    def __init__(self):
+        super().__init__("application is not decidable")
+
+
+class InvalidApplicationDecisionError(ValueError):
+    def __init__(self):
+        super().__init__("invalid decision")

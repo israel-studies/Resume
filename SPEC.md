@@ -26,6 +26,11 @@ through RAG, internet search, and external capabilities exposed through
 MCP. The project includes at least two custom MCP Tools developed using
 MCP Studio.
 
+That MCP Studio sentence, and the Event Sourcing requirement below,
+preserve the course wording. Section 11 records the current
+implementation and the two interpretations that still need a lecturer
+answer. They are not requests for additional features.
+
 The AI evaluation is intended to assist the recruiter in the
 decision-making process. The final decision remains with the HR
 recruiter.
@@ -292,9 +297,9 @@ For the initial version of the system:
 -   The system must reject unsupported file formats.
 -   The system must be able to extract readable text from an uploaded
     file CV before AI processing.
--   Extracted or pasted CV text is stored in PostgreSQL and is the
-    source later phases will chunk, embed, and retrieve through RAG.
-    Embeddings and the Vector Database are not part of CV management.
+-   Extracted or pasted CV text is stored in PostgreSQL. CV management
+    does not write embeddings. The independent AI worker chunks and
+    embeds the Application snapshot, then retrieves it through RAG.
 -   If text cannot be extracted from a file CV, the system should inform
     the candidate that the document cannot be processed.
 -   Original PDF/DOCX files are stored in private cloud object storage.
@@ -370,7 +375,9 @@ outside the scope of the initial version.
 
 ## 9. Success Criteria
 
-The system will be considered successful when:
+The system will be considered successful when the following course
+outcomes hold. Section 11 states which outcomes are implemented as
+written and which two phrases are waiting for a lecturer interpretation:
 
 -   A registered User can authenticate in Candidate mode and access the
     Candidate area.
@@ -415,18 +422,78 @@ The system will be considered successful when:
 -   Primary transactional data is stored in a cloud-hosted relational
     database.
 -   The system uses MVC and CQRS for backend organization.
--   Important Domain Events are persisted as part of a pragmatic Event
-    Sourcing implementation.
+-   Important Domain Events are persisted. The course text calls this
+    Event Sourcing. The implementation is the append-only log described
+    in section 11.
 -   CV embeddings are stored in a Vector Database and used through RAG
     for semantic retrieval.
 -   Candidate evaluation is performed by an independent Candidate
     Evaluation Agent using a Deep Agent infrastructure.
 -   Internet search is part of the candidate evaluation workflow.
 -   External capabilities are accessed through MCP where appropriate.
--   At least two custom MCP Tools are developed using MCP Studio.
+-   At least two custom MCP Tools are required by the course under the
+    label MCP Studio. The implementation uses the two FastMCP GitHub
+    tools in section 11.
 -   AI evaluation assists the recruiter and does not automatically make
     the final hiring decision.
 -   The initial version focuses on the core recruitment workflow rather
     than advanced HR functionality.
 -   Advanced CV security scanning and complex document validation are
     outside the initial project scope.
+
+------------------------------------------------------------------------
+
+## 11. Course wording and current implementation
+
+Sections 1 through 10 keep the lecturer requirements. This section
+says what the working tree actually does. It does not add product
+scope.
+
+### Event Sourcing
+
+FR-022 requires important state changes to persist Domain Events as
+part of the project's Event Sourcing implementation.
+
+The code appends immutable rows to `domain_events` through
+`append_event`. Each row has an event type, aggregate, payload, and an
+incrementing `aggregate_version`. Application code does not update or
+delete those rows and does not replay them. Current state is stored in
+relational tables: `users`, `jobs`, `cvs`, `applications`, and
+`ai_evaluations`. CV files live in private object storage. Snapshot
+embeddings live in `cv_embedding_chunks`.
+
+Whether an append-only log without replay satisfies the course phrase
+"Event Sourcing" is pending lecturer clarification. It is not an open
+implementation task.
+
+### MCP Studio
+
+FR-019 requires at least two custom MCP Tools developed using MCP
+Studio and integrated with the Candidate Evaluation Agent.
+
+The working tree has two tools, `get_github_portfolio` and
+`inspect_github_repository`. They are registered with FastMCP
+(`mcp.server.fastmcp.FastMCP`) from the official Python package
+`mcp` 1.30.0, and the worker calls them through an MCP client. No
+separate MCP Studio product was installed or used.
+
+Whether FastMCP plus the official SDK satisfies "developed using MCP
+Studio" is pending lecturer clarification. It is not an open
+implementation task.
+
+### Behavior that is more specific than the short requirements
+
+FR-012 asks the dashboard to show open jobs and applicant counts. The
+screen lists every Job owned by the Recruiter, including closed Jobs.
+Each row has an applicant count for `submitted`, `accepted`, and
+`rejected` Applications. `withdrawn` is excluded. The summary counts
+only open Jobs and their applicants.
+
+GitHub analysis is optional. It runs only for an Application snapshot
+with explicit consent and one unambiguous public profile URL.
+
+### What this section does not change
+
+The AI evaluation stays advisory. Only an authenticated Recruiter
+session that owns the Job may accept or reject an Application. The
+agent process remains separate from Flask.

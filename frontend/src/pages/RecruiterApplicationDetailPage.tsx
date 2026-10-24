@@ -1,17 +1,27 @@
 /**
- * Recruiter details for one owned-Job Application and its submitted CV snapshot.
+ * Recruiter details for one owned-Job Application, its submitted CV snapshot,
+ * the read-only advisory AI evaluation, and the final accept/reject decision.
  */
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
+  decideApplication,
   getApplicationCvFileUrl,
   getRecruiterApplication,
+  type RecruiterAiEvaluation,
   type RecruiterApplicationDetail,
+  type RecruiterDecision,
 } from '../applications/recruiterApplicationsApi'
 import { ApiError, getRecruiterDashboard, logoutAccount } from '../auth/authApi'
 import { navigate } from '../navigation'
 import { AppShell } from '../ui/AppShell'
-import { hebrewDate, hebrewError, hebrewRecruiterApplicationStatus } from '../ui/displayLabels'
+import {
+  hebrewAiEvaluationStatus,
+  hebrewDate,
+  hebrewError,
+  hebrewEvidenceSource,
+  hebrewRecruiterApplicationStatus,
+} from '../ui/displayLabels'
 import { StatusBadge } from '../ui/StatusBadge'
 
 type RecruiterApplicationDetailPageProps = {
@@ -25,6 +35,8 @@ export function RecruiterApplicationDetailPage({
   const [application, setApplication] = useState<RecruiterApplicationDetail | null>(null)
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
+  const [deciding, setDeciding] = useState(false)
+  const decidingRef = useRef(false)
 
   useEffect(() => {
     let cancelled = false
@@ -66,6 +78,34 @@ export function RecruiterApplicationDetailPage({
       setError(hebrewError(err, 'לא ניתן לפתוח את קובץ קורות החיים.'))
     } finally {
       setPending(false)
+    }
+  }
+
+  async function onDecide(status: RecruiterDecision) {
+    if (decidingRef.current) {
+      return
+    }
+    const question =
+      status === 'accepted' ? 'לאשר את קבלת המועמדות? ההחלטה סופית.' : 'לאשר את דחיית המועמדות? ההחלטה סופית.'
+    if (!window.confirm(question)) {
+      return
+    }
+    decidingRef.current = true
+    setDeciding(true)
+    setError('')
+    try {
+      setApplication(await decideApplication(applicationId, status))
+    } catch (err) {
+      setError(hebrewError(err, 'לא ניתן לשמור את ההחלטה. נסו שוב.'))
+      if (err instanceof ApiError && err.status === 409) {
+        const current = await getRecruiterApplication(applicationId).catch(() => null)
+        if (current) {
+          setApplication(current)
+        }
+      }
+    } finally {
+      decidingRef.current = false
+      setDeciding(false)
     }
   }
 
@@ -143,6 +183,151 @@ export function RecruiterApplicationDetailPage({
           ) : null}
         </section>
       )}
+      <AiEvaluationSection evaluation={application.ai_evaluation} withdrawn={withdrawn} />
+      {withdrawn ? null : (
+        <section className="content-card">
+          <h2>החלטת גיוס</h2>
+          {application.status === 'submitted' ? (
+            <>
+              <p className="muted">ההחלטה סופית ואינה ניתנת לשינוי לאחר השמירה.</p>
+              <div className="button-row">
+                <button type="button" onClick={() => onDecide('accepted')} disabled={deciding}>
+                  {deciding ? 'שומר…' : 'קבלת המועמדות'}
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => onDecide('rejected')}
+                  disabled={deciding}
+                >
+                  {deciding ? 'שומר…' : 'דחיית המועמדות'}
+                </button>
+              </div>
+            </>
+          ) : (
+            <p>ההחלטה: {hebrewRecruiterApplicationStatus(application.status)}</p>
+          )}
+        </section>
+      )}
     </AppShell>
+  )
+}
+
+const EVALUATION_STATE_MESSAGES: Record<string, string> = {
+  pending: 'המועמדות ממתינה להערכת AI.',
+  processing: 'הערכת ה-AI מתבצעת כעת. רעננו את הדף מאוחר יותר.',
+  failed: 'לא ניתן היה להשלים את הערכת ה-AI.',
+  cancelled: 'הערכת ה-AI בוטלה.',
+}
+
+function AiEvaluationSection({
+  evaluation,
+  withdrawn,
+}: {
+  evaluation: RecruiterAiEvaluation | null
+  withdrawn: boolean
+}) {
+  return (
+    <section className={withdrawn ? 'content-card is-inactive' : 'content-card'}>
+      <h2>הערכת AI</h2>
+      <p className="muted">
+        הערכת ה-AI היא המלצה בלבד. ההחלטה הסופית על המועמדות מתקבלת על ידי המגייס.
+      </p>
+      {withdrawn ? (
+        <p>המועמד הסיר את מועמדותו. הערכת ה-AI אינה זמינה.</p>
+      ) : evaluation === null ? (
+        <p>אין עדיין הערכת AI למועמדות זו.</p>
+      ) : (
+        <>
+          <p>סטטוס: {hebrewAiEvaluationStatus(evaluation.status)}</p>
+          {evaluation.status === 'completed' ? (
+            <CompletedEvaluation evaluation={evaluation} />
+          ) : (
+            <p>{EVALUATION_STATE_MESSAGES[evaluation.status] ?? 'מצב ההערכה אינו ידוע.'}</p>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
+
+function CompletedEvaluation({ evaluation }: { evaluation: RecruiterAiEvaluation }) {
+  return (
+    <>
+      <p>
+        ציון התאמה:{' '}
+        {evaluation.score === null ? (
+          'לא סופק ציון'
+        ) : (
+          <bdi dir="ltr">{`${Math.round(evaluation.score)} / 100`}</bdi>
+        )}
+      </p>
+      {evaluation.summary ? (
+        <p className="body-copy">
+          <bdi>{evaluation.summary}</bdi>
+        </p>
+      ) : null}
+      <h3>חוזקות</h3>
+      {evaluation.strengths.length ? (
+        <ul>
+          {evaluation.strengths.map((item, index) => (
+            <li key={index}>
+              <bdi>{item}</bdi>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted">לא צוינו.</p>
+      )}
+      <h3>פערים</h3>
+      {evaluation.gaps.length ? (
+        <ul>
+          {evaluation.gaps.map((item, index) => (
+            <li key={index}>
+              <bdi>{item}</bdi>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted">לא צוינו.</p>
+      )}
+      {evaluation.evidence.length ? (
+        <>
+          <h3>ראיות תומכות</h3>
+          <ul>
+            {evaluation.evidence.map((item, index) => (
+              <li key={index}>
+                <strong>{hebrewEvidenceSource(item.source)}</strong>
+                {item.title ? (
+                  <>
+                    {' · '}
+                    <bdi>{item.title}</bdi>
+                  </>
+                ) : null}
+                {item.text ? (
+                  <>
+                    {': '}
+                    <bdi>{item.text}</bdi>
+                  </>
+                ) : null}
+                {item.note ? (
+                  <span className="muted">
+                    {' ('}
+                    <bdi>{item.note}</bdi>
+                    {')'}
+                  </span>
+                ) : null}
+                {item.url ? (
+                  <>
+                    {' '}
+                    <bdi dir="ltr" className="muted">{item.url}</bdi>
+                  </>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+    </>
   )
 }

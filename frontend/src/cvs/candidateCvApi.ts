@@ -57,6 +57,16 @@ export async function saveCvText(text: string, githubAnalysisConsent = false) {
   return parse(response)
 }
 
+export async function updateGithubAnalysisConsent(githubAnalysisConsent: boolean) {
+  const response = await fetch('/api/candidate/cv/github-consent', {
+    method: 'PUT',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ github_analysis_consent: githubAnalysisConsent }),
+  })
+  return parse(response)
+}
+
 export async function deleteCurrentCv() {
   const response = await fetch('/api/candidate/cv', {
     method: 'DELETE',

@@ -1,8 +1,13 @@
 """
 Withdraws an owned submitted Application without deleting its snapshot or row.
+
+The status write is conditional on the persisted status still being withdrawable,
+so a concurrent Recruiter decision cannot be overwritten.
 """
 
 from datetime import datetime, timezone
+
+from sqlalchemy import update
 
 from backend.app.applications.errors import (
     ApplicationNotFoundError,
@@ -13,6 +18,7 @@ from backend.app.commands.base import Command
 from backend.app.commands.cancel_ai_evaluation import CancelAiEvaluationCommand
 from backend.app.events.store import append_event
 from backend.app.extensions import db
+from backend.app.models.application import Application
 from backend.app.queries.get_owned_application import GetOwnedApplicationQuery
 
 
@@ -25,8 +31,20 @@ class WithdrawApplicationCommand(Command):
             raise ApplicationNotWithdrawableError()
 
         previous_status = application.status
-        application.status = STATUS_WITHDRAWN
-        application.updated_at = datetime.now(timezone.utc)
+        result = db.session.execute(
+            update(Application)
+            .where(
+                Application.id == application.id,
+                Application.candidate_user_id == candidate_user_id,
+                Application.status.in_(WITHDRAWABLE_STATUSES),
+            )
+            .values(status=STATUS_WITHDRAWN, updated_at=datetime.now(timezone.utc))
+            .execution_options(synchronize_session=False)
+        )
+        if result.rowcount != 1:
+            db.session.rollback()
+            raise ApplicationNotWithdrawableError()
+
         append_event(
             event_type="ApplicationWithdrawn",
             aggregate_type="Application",

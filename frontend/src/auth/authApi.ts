@@ -2,6 +2,8 @@
  * Calls Flask auth and dashboard endpoints through the Vite /api proxy.
  */
 
+import type { Job } from '../jobs/jobsApi'
+
 export type LoginMode = 'candidate' | 'recruiter'
 
 export type SessionUser = {
@@ -14,6 +16,11 @@ export type DashboardView = {
   title: string
   email: string
   mode: LoginMode
+}
+
+export type RecruiterDashboardView = DashboardView & {
+  summary: { open_jobs: number; open_job_applicants: number }
+  jobs: (Job & { applicant_count: number })[]
 }
 
 export class ApiError extends Error {
@@ -83,5 +90,5 @@ export function getCandidateDashboard() {
 }
 
 export function getRecruiterDashboard() {
-  return request<DashboardView>('/api/recruiter/dashboard')
+  return request<RecruiterDashboardView>('/api/recruiter/dashboard')
 }

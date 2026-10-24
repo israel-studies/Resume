@@ -1,5 +1,6 @@
 """
-Defines Application statuses. Phase 8 writes submitted and withdrawn.
+Defines Application statuses. Candidates write submitted and withdrawn.
+Owning Recruiters write the final accepted or rejected decision.
 """
 
 STATUS_SUBMITTED = "submitted"
@@ -9,4 +10,6 @@ STATUS_REJECTED = "rejected"
 
 EDITABLE_STATUSES = {STATUS_SUBMITTED}
 WITHDRAWABLE_STATUSES = {STATUS_SUBMITTED}
+DECIDABLE_STATUSES = {STATUS_SUBMITTED}
 FINAL_STATUSES = {STATUS_ACCEPTED, STATUS_REJECTED}
+ACTIVE_APPLICANT_STATUSES = {STATUS_SUBMITTED, STATUS_ACCEPTED, STATUS_REJECTED}

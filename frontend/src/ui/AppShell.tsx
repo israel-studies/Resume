@@ -9,12 +9,19 @@ import { navigate } from '../navigation'
 type AppShellProps = {
   mode: 'candidate' | 'recruiter'
   email: string
-  current: 'dashboard' | 'jobs' | 'cv' | 'applications'
+  current: 'dashboard' | 'jobs' | 'job-create' | 'cv' | 'applications'
   onLogout: () => void
   children: ReactNode
 }
 
+function navLinkClass(active: boolean): string {
+  return active ? 'nav-link is-active' : 'nav-link'
+}
+
 export function AppShell({ mode, email, current, onLogout, children }: AppShellProps) {
+  const jobListActive = current === 'dashboard' || current === 'jobs'
+  const jobCreateActive = current === 'job-create'
+
   return (
     <div className={`app-shell is-${mode}`}>
       <aside className="app-sidebar">
@@ -26,19 +33,35 @@ export function AppShell({ mode, email, current, onLogout, children }: AppShellP
           </div>
         </div>
         <nav className="app-nav" aria-label="ניווט ראשי">
-          <button
-            type="button"
-            className={current === 'dashboard' ? 'nav-link is-active' : 'nav-link'}
-            aria-current={current === 'dashboard' ? 'page' : undefined}
-            onClick={() => navigate(mode === 'recruiter' ? '/recruiter' : '/candidate')}
-          >
-            לוח בקרה
-          </button>
-          {mode === 'candidate' ? (
+          {mode === 'recruiter' ? (
+            <div className="nav-group">
+              <p className="nav-group-label" id="recruiter-jobs-heading">
+                ניהול משרות
+              </p>
+              <div className="nav-group-links" role="group" aria-labelledby="recruiter-jobs-heading">
+                <button
+                  type="button"
+                  className={navLinkClass(jobListActive)}
+                  aria-current={jobListActive ? 'page' : undefined}
+                  onClick={() => navigate('/recruiter')}
+                >
+                  רשימת משרות
+                </button>
+                <button
+                  type="button"
+                  className={navLinkClass(jobCreateActive)}
+                  aria-current={jobCreateActive ? 'page' : undefined}
+                  onClick={() => navigate('/recruiter/jobs/new')}
+                >
+                  הוספת משרה
+                </button>
+              </div>
+            </div>
+          ) : (
             <>
               <button
                 type="button"
-                className={current === 'jobs' ? 'nav-link is-active' : 'nav-link'}
+                className={navLinkClass(current === 'jobs')}
                 aria-current={current === 'jobs' ? 'page' : undefined}
                 onClick={() => navigate('/candidate')}
               >
@@ -46,7 +69,7 @@ export function AppShell({ mode, email, current, onLogout, children }: AppShellP
               </button>
               <button
                 type="button"
-                className={current === 'applications' ? 'nav-link is-active' : 'nav-link'}
+                className={navLinkClass(current === 'applications')}
                 aria-current={current === 'applications' ? 'page' : undefined}
                 onClick={() => navigate('/candidate/applications')}
               >
@@ -54,14 +77,14 @@ export function AppShell({ mode, email, current, onLogout, children }: AppShellP
               </button>
               <button
                 type="button"
-                className={current === 'cv' ? 'nav-link is-active' : 'nav-link'}
+                className={navLinkClass(current === 'cv')}
                 aria-current={current === 'cv' ? 'page' : undefined}
                 onClick={() => navigate('/candidate/cv')}
               >
                 קורות החיים
               </button>
             </>
-          ) : null}
+          )}
         </nav>
         <div className="sidebar-account">
           <p className="account-email">

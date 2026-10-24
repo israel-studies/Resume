@@ -1,5 +1,5 @@
 /**
- * Candidate current-CV screen: upload, paste, view, replace, and delete.
+ * Candidate current-CV screen: upload, paste, view, replace, delete, and GitHub consent.
  */
 
 import { useEffect, useState, type FormEvent } from 'react'
@@ -14,6 +14,7 @@ import {
   getCurrentCv,
   saveCvFile,
   saveCvText,
+  updateGithubAnalysisConsent,
   type CandidateCv,
 } from '../cvs/candidateCvApi'
 import { navigate } from '../navigation'
@@ -40,6 +41,7 @@ export function CandidateCvPage() {
         }
         setView(dashboard)
         setCv(current)
+        setGithubConsent(current?.github_analysis_consent ?? false)
         setLoaded(true)
       })
       .catch((err) => {
@@ -76,7 +78,7 @@ export function CandidateCvPage() {
       const saved = await saveCvFile(file, githubConsent)
       setCv(saved)
       setFile(null)
-      setGithubConsent(false)
+      setGithubConsent(saved.github_analysis_consent)
       setNotice(cv ? 'קורות החיים עודכנו.' : 'קורות החיים נשמרו.')
     } catch (err) {
       setError(hebrewError(err, 'לא ניתן לשמור את הקובץ.'))
@@ -94,10 +96,30 @@ export function CandidateCvPage() {
       const saved = await saveCvText(text, githubConsent)
       setCv(saved)
       setText('')
-      setGithubConsent(false)
+      setGithubConsent(saved.github_analysis_consent)
       setNotice(cv ? 'קורות החיים עודכנו.' : 'קורות החיים נשמרו.')
     } catch (err) {
       setError(hebrewError(err, 'לא ניתן לשמור את הטקסט.'))
+    } finally {
+      setPending(false)
+    }
+  }
+
+  async function onGithubConsentChange(checked: boolean) {
+    setGithubConsent(checked)
+    if (cv === null) {
+      return
+    }
+    setError('')
+    setNotice('')
+    setPending(true)
+    try {
+      const saved = await updateGithubAnalysisConsent(checked)
+      setCv(saved)
+      setGithubConsent(saved.github_analysis_consent)
+    } catch (err) {
+      setGithubConsent(cv.github_analysis_consent)
+      setError(hebrewError(err, 'לא ניתן לעדכן את אישור ניתוח GitHub.'))
     } finally {
       setPending(false)
     }
@@ -113,6 +135,7 @@ export function CandidateCvPage() {
     try {
       await deleteCurrentCv()
       setCv(null)
+      setGithubConsent(false)
       setNotice('קורות החיים נמחקו.')
     } catch (err) {
       setError(hebrewError(err, 'לא ניתן למחוק את קורות החיים.'))
@@ -161,8 +184,7 @@ export function CandidateCvPage() {
           </p>
           <p className="body-copy">{cv.extracted_text}</p>
           <p>
-            אישור ניתוח GitHub:{' '}
-            {cv.github_analysis_consent ? 'ניתן בעת השמירה האחרונה' : 'לא ניתן'}
+            אישור ניתוח GitHub: {cv.github_analysis_consent ? 'ניתן' : 'לא ניתן'}
           </p>
           <div className="button-row">
             <button type="button" className="danger-button" onClick={onDelete} disabled={pending}>
@@ -189,7 +211,8 @@ export function CandidateCvPage() {
             type="checkbox"
             checked={githubConsent}
             aria-describedby="github-analysis-disclosure"
-            onChange={(event) => setGithubConsent(event.target.checked)}
+            disabled={pending}
+            onChange={(event) => onGithubConsentChange(event.target.checked)}
           />
           אני מאשר/ת ניתוח של מידע ציבורי מפרופיל GitHub שמופיע בקורות החיים שלי.
         </label>
