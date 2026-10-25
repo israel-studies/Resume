@@ -6,6 +6,7 @@ import { ApiError } from '../auth/authApi'
 
 const API_ERRORS: Record<string, string> = {
   'invalid credentials': 'פרטי ההתחברות שגויים.',
+  'evaluation has not failed': 'ההערכה כבר אינה במצב "נכשלה". רעננו את הדף.',
   'email already exists': 'כתובת האימייל כבר רשומה במערכת.',
   'invalid email': 'כתובת האימייל אינה תקינה.',
   'password must be at least 8 characters': 'הסיסמה חייבת להכיל לפחות 8 תווים.',

@@ -7,6 +7,7 @@ import { ApiError, getRecruiterDashboard, logoutAccount } from '../auth/authApi'
 import { closeJob, getOwnedJob, reopenJob, type Job } from '../jobs/jobsApi'
 import { navigate } from '../navigation'
 import { AppShell } from '../ui/AppShell'
+import { ExpandableText } from '../ui/ExpandableText'
 import { hebrewDate, hebrewError } from '../ui/displayLabels'
 import { StatusBadge } from '../ui/StatusBadge'
 
@@ -89,9 +90,9 @@ export function RecruiterJobDetailPage({ jobId }: RecruiterJobDetailPageProps) {
 
   if (job === null) {
     return (
-      <main className="page-message">
-        <p>טוען…</p>
-      </main>
+      <AppShell mode="recruiter" email={email} current={'jobs'} onLogout={onLogout}>
+        <p className="muted">טוען…</p>
+      </AppShell>
     )
   }
 
@@ -126,9 +127,9 @@ export function RecruiterJobDetailPage({ jobId }: RecruiterJobDetailPageProps) {
       {error ? <p className="form-error" role="alert">{error}</p> : null}
       <section className="content-card">
         <h2>תיאור המשרה</h2>
-        <p className="body-copy">{job.description}</p>
+        <ExpandableText text={job.description} />
         <h2>דרישות התפקיד</h2>
-        <p className="body-copy">{job.requirements}</p>
+        <ExpandableText text={job.requirements} />
       </section>
     </AppShell>
   )

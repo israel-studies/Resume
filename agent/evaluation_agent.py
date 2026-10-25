@@ -86,6 +86,12 @@ class DeepEvaluationAgent:
                 "Call retrieve_cv_evidence with the job requirements. "
                 "Do not invent CV text that retrieval did not return."
             )
+            if github_tools_for_evaluation(evaluation):
+                prompt += (
+                    " The Candidate approved public GitHub analysis. "
+                    "Call get_github_portfolio once, then call inspect_github_repository "
+                    "for the one repository most relevant to the job requirements."
+                )
             models = resolve_chat_model_sequence()
             last_error = None
             for index, model_id in enumerate(models):
@@ -148,7 +154,10 @@ class DeepEvaluationAgent:
                 "GitHub evidence is not CV evidence and does not prove authorship or skill. "
                 "If GitHub data is missing or unavailable, do not reduce the score for that reason. "
                 "Never accept or reject the Candidate. "
-                "Return a JSON object with score, summary, strengths, gaps, and evidence."
+                "Return a JSON object with score, summary, strengths, gaps, and evidence. "
+                "Each evidence item is an object with source and text. source is "
+                "\"cv\" for retrieve_cv_evidence, \"internet_search\" for "
+                "search_professional_context, or \"github_mcp\" for GitHub tools."
             ),
         )
         return agent.invoke(

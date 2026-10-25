@@ -102,6 +102,7 @@ def test_pending_evaluation_shape(client):
         "strengths": [],
         "gaps": [],
         "evidence": [],
+        "github_analysis": None,
         "updated_at": evaluation["updated_at"],
         "advisory": True,
     }
@@ -338,3 +339,64 @@ def test_viewing_evaluation_is_read_only(client, app):
         assert DomainEvent.query.count() == before["events"]
         application = Application.query.one()
         assert (application.status, application.snapshot_version, application.updated_at) == before["application"]
+
+
+def test_completed_evaluation_explains_github_analysis(client, app):
+    _job_id, application_id = _setup_application(client)
+    cases = [
+        ({"github_analysis_consent": False, "github_profile_url": None}, [], "not_consented"),
+        ({"github_analysis_consent": True, "github_profile_url": None}, [], "no_profile"),
+        (
+            {"github_analysis_consent": True, "github_profile_url": "https://github.com/octo"},
+            [{"source": "cv", "text": "Python"}],
+            "no_findings",
+        ),
+        (
+            {"github_analysis_consent": True, "github_profile_url": "https://github.com/octo"},
+            [{"source": "github_mcp", "text": "Flask repository"}],
+            "used",
+        ),
+    ]
+    for fields, evidence, expected in cases:
+        _set_evaluation(app, status="completed", score=60, evidence=evidence, **fields)
+        evaluation = _view_as_owner(client, application_id)["ai_evaluation"]
+        assert evaluation["github_analysis"] == expected
+        _logout(client)
+
+
+def test_owner_retries_failed_evaluation(client, app):
+    _job_id, application_id = _setup_application(client)
+    _set_evaluation(app, status="failed", error_message="429 RESOURCE_EXHAUSTED")
+    _login(client, "recruiter@example.com", MODE_RECRUITER)
+
+    response = client.post(f"/recruiter/applications/{application_id}/evaluation/retry")
+
+    assert response.status_code == 200
+    assert response.get_json()["ai_evaluation"]["status"] == "pending"
+    with app.app_context():
+        evaluation = AiEvaluation.query.one()
+        assert evaluation.status == "pending"
+        assert evaluation.error_message is None
+        assert DomainEvent.query.filter_by(event_type="EvaluationRequested").count() == 2
+
+
+def test_retry_rejected_unless_failed(client, app):
+    _job_id, application_id = _setup_application(client)
+    _login(client, "recruiter@example.com", MODE_RECRUITER)
+    for status in ("pending", "processing", "completed"):
+        _set_evaluation(app, status=status)
+        response = client.post(f"/recruiter/applications/{application_id}/evaluation/retry")
+        assert response.status_code == 409
+
+
+def test_only_owner_can_retry(client, app):
+    _job_id, application_id = _setup_application(client)
+    _set_evaluation(app, status="failed")
+    _register(client, "other@example.com")
+    _login(client, "other@example.com", MODE_RECRUITER)
+    assert client.post(f"/recruiter/applications/{application_id}/evaluation/retry").status_code == 404
+    _logout(client)
+    _login(client, "candidate@example.com", MODE_CANDIDATE)
+    assert client.post(f"/recruiter/applications/{application_id}/evaluation/retry").status_code == 403
+    with app.app_context():
+        assert AiEvaluation.query.one().status == "failed"

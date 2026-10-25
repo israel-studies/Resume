@@ -2,7 +2,7 @@
  * Candidate current-CV screen: upload, paste, view, replace, delete, and GitHub consent.
  */
 
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   ApiError,
   getCandidateDashboard,
@@ -12,6 +12,7 @@ import {
 import {
   deleteCurrentCv,
   getCurrentCv,
+  getCurrentCvFileUrl,
   saveCvFile,
   saveCvText,
   updateGithubAnalysisConsent,
@@ -19,6 +20,7 @@ import {
 } from '../cvs/candidateCvApi'
 import { navigate } from '../navigation'
 import { AppShell } from '../ui/AppShell'
+import { ExpandableText } from '../ui/ExpandableText'
 import { hebrewDate, hebrewError } from '../ui/displayLabels'
 
 export function CandidateCvPage() {
@@ -31,6 +33,7 @@ export function CandidateCvPage() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [pending, setPending] = useState(false)
+  const replaceInput = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -71,11 +74,42 @@ export function CandidateCvPage() {
       setError('יש לבחור קובץ PDF או DOCX.')
       return
     }
+    await uploadFile(file)
+  }
+
+  async function onReplaceFileChosen(chosen: File | null) {
+    if (replaceInput.current) {
+      replaceInput.current.value = ''
+    }
+    if (chosen !== null) {
+      await uploadFile(chosen)
+    }
+  }
+
+  async function onViewFile() {
+    setError('')
+    // Open the tab during the click, so popup blockers allow it, then point it at the signed URL.
+    const tab = window.open('', '_blank')
+    try {
+      const url = await getCurrentCvFileUrl()
+      if (tab) {
+        tab.opener = null
+        tab.location.href = url
+      } else {
+        window.location.href = url
+      }
+    } catch (err) {
+      tab?.close()
+      setError(hebrewError(err, 'לא ניתן לפתוח את קובץ קורות החיים.'))
+    }
+  }
+
+  async function uploadFile(chosen: File) {
     setError('')
     setNotice('')
     setPending(true)
     try {
-      const saved = await saveCvFile(file, githubConsent)
+      const saved = await saveCvFile(chosen, githubConsent)
       setCv(saved)
       setFile(null)
       setGithubConsent(saved.github_analysis_consent)
@@ -154,9 +188,9 @@ export function CandidateCvPage() {
 
   if (view === null || !loaded) {
     return (
-      <main className="page-message">
-        <p>טוען…</p>
-      </main>
+      <AppShell mode="candidate" email={''} current={'cv'} onLogout={onLogout}>
+        <p className="muted">טוען…</p>
+      </AppShell>
     )
   }
 
@@ -182,14 +216,35 @@ export function CandidateCvPage() {
           <p className="muted">
             עודכן לאחרונה: {hebrewDate(cv.updated_at) || hebrewDate(cv.created_at)}
           </p>
-          <p className="body-copy">{cv.extracted_text}</p>
+          <ExpandableText text={cv.extracted_text} />
           <p>
             אישור ניתוח GitHub: {cv.github_analysis_consent ? 'ניתן' : 'לא ניתן'}
           </p>
           <div className="button-row">
+            {cv.source === 'file' ? (
+              <button type="button" onClick={onViewFile} disabled={pending}>
+                צפייה בקובץ
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => replaceInput.current?.click()}
+              disabled={pending}
+            >
+              {pending ? 'שומר…' : 'החלפת קובץ'}
+            </button>
             <button type="button" className="danger-button" onClick={onDelete} disabled={pending}>
               מחיקה
             </button>
+            <input
+              ref={replaceInput}
+              type="file"
+              hidden
+              aria-label="בחירת קובץ חדש להחלפת קורות החיים"
+              accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              onChange={(event) => onReplaceFileChosen(event.target.files?.[0] ?? null)}
+            />
           </div>
         </section>
       ) : (
@@ -216,10 +271,16 @@ export function CandidateCvPage() {
           />
           אני מאשר/ת ניתוח של מידע ציבורי מפרופיל GitHub שמופיע בקורות החיים שלי.
         </label>
+        <p className="muted">
+          יש לכלול בקורות החיים קישור אחד לפרופיל, למשל{' '}
+          <bdi dir="ltr">github.com/username</bdi>. האישור חל על הגשות חדשות. למועמדות
+          שכבר הוגשה, יש ללחוץ על &quot;עדכון קורות החיים במועמדות&quot; בדף המשרה.
+        </p>
       </section>
 
+      {cv ? null : (
       <section className="content-card">
-        <h2>{cv ? 'החלפה מקובץ' : 'העלאת קובץ'}</h2>
+        <h2>העלאת קובץ</h2>
         <form onSubmit={onSaveFile}>
           <label htmlFor="cv-file">קובץ PDF או DOCX</label>
           <input
@@ -231,11 +292,12 @@ export function CandidateCvPage() {
           />
           <div className="button-row">
             <button type="submit" disabled={pending}>
-              {cv ? 'החלפת הקובץ' : 'שמירת הקובץ'}
+              שמירת הקובץ
             </button>
           </div>
         </form>
       </section>
+      )}
 
       <section className="content-card">
         <h2>{cv ? 'החלפה מטקסט' : 'הדבקת טקסט'}</h2>

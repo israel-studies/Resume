@@ -36,6 +36,7 @@ def recruiter_evaluation_payload(evaluation):
     if evaluation is None:
         return None
     completed = evaluation.status == STATUS_COMPLETED
+    evidence = _evidence(evaluation.evidence) if completed else []
     return {
         "status": evaluation.status,
         "snapshot_version": evaluation.snapshot_version,
@@ -43,10 +44,22 @@ def recruiter_evaluation_payload(evaluation):
         "summary": (_short(evaluation.summary, MAX_SUMMARY_CHARS) or None) if completed else None,
         "strengths": _string_list(evaluation.strengths) if completed else [],
         "gaps": _string_list(evaluation.gaps) if completed else [],
-        "evidence": _evidence(evaluation.evidence) if completed else [],
+        "evidence": evidence,
+        "github_analysis": _github_analysis(evaluation, evidence) if completed else None,
         "updated_at": evaluation.updated_at.isoformat() if evaluation.updated_at else None,
         "advisory": True,
     }
+
+
+def _github_analysis(evaluation, evidence):
+    """Explain why GitHub evidence is present or absent for this snapshot."""
+    if not evaluation.github_analysis_consent:
+        return "not_consented"
+    if not evaluation.github_profile_url:
+        return "no_profile"
+    if any(item["source"] == "github_mcp" for item in evidence):
+        return "used"
+    return "no_findings"
 
 
 def _score(value):

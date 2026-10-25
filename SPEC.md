@@ -105,7 +105,7 @@ I can use the matching side of the platform.
 Given a registered User, when valid credentials and a selected mode are
 submitted, then a server-side session is created with that mode and the
 user enters the matching interface. Candidate is the default mode on a
-first visit. Switching mode requires logout and a new login.
+first visit. An authenticated User can switch mode in-app without a new login.
 
 ------------------------------------------------------------------------
 

@@ -37,6 +37,7 @@ export type RecruiterAiEvaluation = {
   strengths: string[]
   gaps: string[]
   evidence: AiEvaluationEvidence[]
+  github_analysis: 'not_consented' | 'no_profile' | 'used' | 'no_findings' | null
   updated_at: string | null
   advisory: true
 }
@@ -81,6 +82,14 @@ export async function decideApplication(applicationId: number, status: Recruiter
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ status }),
+  })
+  return parse<RecruiterApplicationDetail>(response)
+}
+
+export async function retryAiEvaluation(applicationId: number) {
+  const response = await fetch(`/api/recruiter/applications/${applicationId}/evaluation/retry`, {
+    method: 'POST',
+    credentials: 'same-origin',
   })
   return parse<RecruiterApplicationDetail>(response)
 }

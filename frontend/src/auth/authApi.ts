@@ -77,6 +77,13 @@ export function loginAccount(
   })
 }
 
+export function switchMode(mode: LoginMode) {
+  return request<SessionUser>('/api/auth/mode', {
+    method: 'POST',
+    body: JSON.stringify({ mode }),
+  })
+}
+
 export function logoutAccount() {
   return request<{ status: string }>('/api/auth/logout', { method: 'POST' })
 }

@@ -31,7 +31,11 @@ from backend.app.commands.update_application_cv import UpdateApplicationCvComman
 from backend.app.commands.withdraw_application import WithdrawApplicationCommand
 from backend.app.cvs.extraction import CvValidationError
 from backend.app.github.consent import parse_github_analysis_consent
-from backend.app.cvs.object_storage import ObjectStorageError
+from backend.app.cvs.object_storage import (
+    SIGNED_URL_EXPIRES_IN,
+    ObjectStorageError,
+    get_cv_storage,
+)
 from backend.app.queries.get_available_jobs import GetAvailableJobsQuery
 from backend.app.queries.get_candidate_job_application import GetCandidateJobApplicationQuery
 from backend.app.queries.get_current_cv import GetCurrentCvQuery
@@ -166,6 +170,19 @@ def get_cv():
     if cv is None:
         return jsonify(error="cv not found"), 404
     return jsonify(_cv_payload(cv))
+
+
+@bp.get("/cv/file")
+@mode_required(MODE_CANDIDATE)
+def get_cv_file():
+    cv = GetCurrentCvQuery().execute(session.get("user_id"))
+    if cv is None or not cv.storage_path:
+        return jsonify(error="cv file not found"), 404
+    try:
+        url = get_cv_storage().create_signed_url(cv.storage_path)
+    except ObjectStorageError:
+        return jsonify(error="cv storage failed"), 503
+    return jsonify(url=url, expires_in=SIGNED_URL_EXPIRES_IN)
 
 
 @bp.put("/cv")

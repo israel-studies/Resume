@@ -61,7 +61,7 @@ preference only.
 9. The backend creates a session with user_id and mode.
 10. The user is taken to the matching Candidate or Recruiter
 interface.
-11. Switching mode requires logout and a new login.
+11. An authenticated User can switch mode from the sidebar (`POST /auth/mode`) without a new login.
 
 ## Output
 
@@ -77,7 +77,7 @@ functionality.
 - A Recruiter session cannot access another user's Candidate-only
 private Application data.
 - Frontend mode values must never be trusted as authorization.
-- There is no in-app mode switch.
+- The sidebar offers an in-app mode switch next to logout.
 - Every registered user may choose Recruiter mode in the current MVP.
 
 ## Main Data

@@ -64,13 +64,57 @@ def _extract_pdf(file_bytes):
 
     reader = PdfReader(BytesIO(file_bytes))
     pages = []
+    urls = []
     for page in reader.pages:
         pages.append(page.extract_text() or "")
-    return "\n".join(pages)
+        urls.extend(_pdf_link_urls(page))
+    return _with_link_urls("\n".join(pages), urls)
 
 
 def _extract_docx(file_bytes):
     from docx import Document
+    from docx.opc.constants import RELATIONSHIP_TYPE
 
     document = Document(BytesIO(file_bytes))
-    return "\n".join(paragraph.text for paragraph in document.paragraphs)
+    text = "\n".join(paragraph.text for paragraph in document.paragraphs)
+    urls = [
+        rel.target_ref
+        for rel in document.part.rels.values()
+        if rel.reltype == RELATIONSHIP_TYPE.HYPERLINK and rel.is_external
+    ]
+    return _with_link_urls(text, urls)
+
+
+def _pdf_link_urls(page):
+    """Return URI targets of link annotations. Display text often hides the URL."""
+    urls = []
+    for ref in page.get("/Annots") or []:
+        try:
+            annotation = ref.get_object()
+            if annotation.get("/Subtype") != "/Link":
+                continue
+            action = annotation.get("/A")
+            action = action.get_object() if action is not None else None
+            uri = action.get("/URI") if action is not None else None
+        except Exception:
+            continue
+        if isinstance(uri, bytes):
+            uri = uri.decode("utf-8", errors="ignore")
+        if uri:
+            urls.append(str(uri))
+    return urls
+
+
+def _with_link_urls(text, urls):
+    """Append http(s) link targets that the visible text does not already contain."""
+    extra = []
+    for url in urls:
+        cleaned = (url or "").strip()
+        if not cleaned.lower().startswith(("http://", "https://")):
+            continue
+        if cleaned in text or cleaned in extra:
+            continue
+        extra.append(cleaned)
+    if not extra:
+        return text
+    return text + "\n\nLinks:\n" + "\n".join(extra)

@@ -215,10 +215,16 @@ button:disabled {
   min-height: 100svh;
   display: grid;
   grid-template-columns: 260px 1fr;
-  overflow-x: hidden;
+  /* clip, not hidden: hidden makes this a scroll container and breaks the sticky sidebar. */
+  overflow-x: clip;
 }
 
 .app-sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100svh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -448,8 +454,92 @@ button:disabled {
   margin: 0 0 20px;
 }
 
+.expandable-text {
+  margin: 0 0 20px;
+}
+
+.expandable-text .body-copy {
+  margin: 0;
+}
+
+.expandable-text .body-copy.is-collapsed {
+  max-height: 10.5em;
+  overflow: hidden;
+}
+
+.expandable-text .body-copy[data-faded] {
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+
+.expandable-toggle {
+  margin-top: 8px;
+  font-weight: 600;
+}
+
 .search-form {
   margin-bottom: 24px;
+}
+
+.filters {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.filter-label {
+  min-width: 88px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text-h);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.filter-chip:hover {
+  border-color: var(--accent);
+}
+
+.filter-chip.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.filter-count {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.filters-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
 }
 
 .search-row {
@@ -480,6 +570,9 @@ button:disabled {
   }
 
   .app-sidebar {
+    z-index: 10;
+    height: auto;
+    max-height: 50svh;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
@@ -531,5 +624,118 @@ button:disabled {
 
   .job-cards {
     display: grid;
+  }
+}
+
+/* ---------- Headings: one clear hierarchy across all pages ---------- */
+
+.page-header {
+  padding-bottom: 20px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-header h1 {
+  position: relative;
+  margin: 4px 0 10px;
+  padding-inline-start: 16px;
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.page-header h1::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.15em;
+  bottom: 0.15em;
+  width: 5px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+
+.page-header p {
+  margin: 0;
+  padding-inline-start: 16px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.page-header p + p {
+  margin-top: 6px;
+}
+
+.content-card h2,
+.empty-state h2 {
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.content-card h2 {
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--accent-soft);
+}
+
+.content-card h2:not(:first-child) {
+  margin-top: 28px;
+}
+
+.content-card h3 {
+  margin: 24px 0 10px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.job-card h2 {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.filter-label {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.page-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  padding-inline-start: 16px;
+}
+
+.stat-tile {
+  min-width: 160px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+
+.stat-value {
+  display: block;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--accent);
+}
+
+.stat-label {
+  font-size: 14px;
+  color: var(--text);
+}
+
+@media (max-width: 860px) {
+  .page-header h1 {
+    font-size: 28px;
+  }
+
+  .content-card h2,
+  .empty-state h2 {
+    font-size: 20px;
   }
 }

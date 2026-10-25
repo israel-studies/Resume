@@ -559,7 +559,7 @@ Examples:
 - A Recruiter session can review applications.
 - A Recruiter session can view AI evaluations.
 - A Recruiter session can accept or reject applications.
-- Switching mode requires logout and a new login.
+- An authenticated User switches mode in-app with `POST /auth/mode`. No new login is needed.
 The login screen remembers the last selected mode as a client-side UX
 preference only. Remember Me is a separate concept.
 

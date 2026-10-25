@@ -172,20 +172,30 @@ def test_logout_invalidates_session(client):
         assert session.get("mode") is None
 
 
-def test_changing_mode_requires_logout_and_new_login(client):
+def test_authenticated_user_switches_mode_without_new_login(client):
     _register(client)
     _login(client, mode=MODE_CANDIDATE)
-
-    switch = client.post("/auth/mode", json={"mode": MODE_RECRUITER})
-    assert switch.status_code == 404
-    assert client.get("/auth/me").get_json()["mode"] == MODE_CANDIDATE
     assert client.get("/recruiter/dashboard").status_code == 403
 
-    client.post("/auth/logout")
-    login = _login(client, mode=MODE_RECRUITER)
-    assert login.status_code == 200
+    switch = client.post("/auth/mode", json={"mode": MODE_RECRUITER})
+    assert switch.status_code == 200
+    assert switch.get_json()["mode"] == MODE_RECRUITER
     assert client.get("/auth/me").get_json()["mode"] == MODE_RECRUITER
     assert client.get("/recruiter/dashboard").status_code == 200
+    assert client.get("/candidate/dashboard").status_code == 403
+
+    back = client.post("/auth/mode", json={"mode": MODE_CANDIDATE})
+    assert back.status_code == 200
+    assert client.get("/candidate/dashboard").status_code == 200
+
+
+def test_mode_switch_requires_login_and_valid_mode(client):
+    assert client.post("/auth/mode", json={"mode": MODE_RECRUITER}).status_code == 401
+
+    _register(client)
+    _login(client, mode=MODE_CANDIDATE)
+    assert client.post("/auth/mode", json={"mode": "admin"}).status_code == 400
+    assert client.get("/auth/me").get_json()["mode"] == MODE_CANDIDATE
 
 
 def test_candidate_and_recruiter_dashboards_differ(client):

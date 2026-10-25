@@ -19,6 +19,7 @@ from backend.app.commands.create_job import CreateJobCommand
 from backend.app.commands.reopen_job import ReopenJobCommand
 from backend.app.commands.reopen_job import InvalidJobStatusError as ReopenInvalidStatusError
 from backend.app.commands.reopen_job import JobNotFoundError as ReopenJobNotFoundError
+from backend.app.commands.request_ai_evaluation import RequestAiEvaluationCommand
 from backend.app.commands.update_application_status import UpdateApplicationStatusCommand
 from backend.app.commands.update_job import UpdateJobCommand
 from backend.app.commands.update_job import JobNotFoundError as UpdateJobNotFoundError
@@ -28,6 +29,7 @@ from backend.app.cvs.object_storage import (
     get_cv_storage,
 )
 from backend.app.evaluations.recruiter_view import recruiter_evaluation_payload
+from backend.app.evaluations.status import STATUS_FAILED as EVALUATION_STATUS_FAILED
 from backend.app.jobs.status import STATUS_OPEN as JOB_STATUS_OPEN
 from backend.app.queries.get_current_ai_evaluation import GetCurrentAiEvaluationQuery
 from backend.app.queries.get_current_user import GetCurrentUserQuery
@@ -216,6 +218,23 @@ def update_application_status(application_id):
     except ApplicationNotDecidableError as exc:
         return jsonify(error=str(exc)), 409
     application, job, candidate = GetOwnedJobApplicationQuery().execute(_owner_id(), application_id)
+    return jsonify(_applicant_detail_payload(application, job, candidate))
+
+
+@bp.post("/applications/<int:application_id>/evaluation/retry")
+@mode_required(MODE_RECRUITER)
+def retry_ai_evaluation(application_id):
+    """Re-queue a failed AI evaluation for the current snapshot. The worker picks it up."""
+    row = GetOwnedJobApplicationQuery().execute(_owner_id(), application_id)
+    if row is None:
+        return jsonify(error="application not found"), 404
+    application, job, candidate = row
+    if application.status == STATUS_WITHDRAWN:
+        return jsonify(error="application is withdrawn"), 409
+    evaluation = GetCurrentAiEvaluationQuery().execute(application.id)
+    if evaluation is None or evaluation.status != EVALUATION_STATUS_FAILED:
+        return jsonify(error="evaluation has not failed"), 409
+    RequestAiEvaluationCommand().execute(application.id)
     return jsonify(_applicant_detail_payload(application, job, candidate))
 
 

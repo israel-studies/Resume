@@ -10,10 +10,19 @@ import {
   type DashboardView,
 } from '../auth/authApi'
 import { searchOpenJobs, type CandidateJob } from '../jobs/candidateJobsApi'
+import {
+  REGION_OPTIONS,
+  TOPIC_OPTIONS,
+  WORK_MODEL_OPTIONS,
+  jobRegions,
+  jobTopics,
+  jobWorkModels,
+} from '../jobs/jobFacets'
 import { navigate } from '../navigation'
 import { AppShell } from '../ui/AppShell'
+import { FilterChips } from '../ui/FilterChips'
+import { ALL, countOptions } from '../ui/filters'
 import { hebrewDate, hebrewError } from '../ui/displayLabels'
-import { StatusBadge } from '../ui/StatusBadge'
 
 function preview(text: string) {
   const compact = text.replace(/\s+/g, ' ').trim()
@@ -30,6 +39,9 @@ export function CandidateJobsPage() {
   const [jobs, setJobs] = useState<CandidateJob[] | null>(null)
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
+  const [region, setRegion] = useState(ALL)
+  const [topic, setTopic] = useState(ALL)
+  const [workModel, setWorkModel] = useState(ALL)
 
   useEffect(() => {
     let cancelled = false
@@ -107,13 +119,30 @@ export function CandidateJobsPage() {
 
   if (view === null) {
     return (
-      <main className="page-message">
-        <p>טוען…</p>
-      </main>
+      <AppShell mode="candidate" email={''} current={'jobs'} onLogout={onLogout}>
+        <p className="muted">טוען…</p>
+      </AppShell>
     )
   }
 
   const searching = submittedQuery.trim().length > 0
+  const allJobs = jobs ?? []
+  const matches = (job: CandidateJob, skip?: 'region' | 'topic' | 'work') =>
+    (skip === 'region' || region === ALL || jobRegions(job).includes(region)) &&
+    (skip === 'topic' || topic === ALL || jobTopics(job).includes(topic)) &&
+    (skip === 'work' || workModel === ALL || jobWorkModels(job).includes(workModel))
+  const visibleJobs = allJobs.filter((job) => matches(job))
+  const filtering = region !== ALL || topic !== ALL || workModel !== ALL
+  // Each group counts against the other active filters, so the numbers match what a click will show.
+  const regionPool = allJobs.filter((job) => matches(job, 'region'))
+  const topicPool = allJobs.filter((job) => matches(job, 'topic'))
+  const workPool = allJobs.filter((job) => matches(job, 'work'))
+
+  function clearFilters() {
+    setRegion(ALL)
+    setTopic(ALL)
+    setWorkModel(ALL)
+  }
 
   return (
     <AppShell mode="candidate" email={view.email} current="jobs" onLogout={onLogout}>
@@ -141,6 +170,42 @@ export function CandidateJobsPage() {
         </div>
       </form>
 
+      {allJobs.length > 0 ? (
+        <section className="filters" aria-label="סינון משרות">
+          <FilterChips
+            label="אזור"
+            options={countOptions(regionPool, REGION_OPTIONS, jobRegions)}
+            value={region}
+            total={regionPool.length}
+            onChange={setRegion}
+          />
+          <FilterChips
+            label="תחום"
+            options={countOptions(topicPool, TOPIC_OPTIONS, jobTopics)}
+            value={topic}
+            total={topicPool.length}
+            onChange={setTopic}
+          />
+          <FilterChips
+            label="מודל עבודה"
+            options={countOptions(workPool, WORK_MODEL_OPTIONS, jobWorkModels)}
+            value={workModel}
+            total={workPool.length}
+            onChange={setWorkModel}
+          />
+          {filtering ? (
+            <div className="filters-summary">
+              <span className="muted">
+                מוצגות {visibleJobs.length} מתוך {allJobs.length} משרות
+              </span>
+              <button type="button" className="text-button" onClick={clearFilters}>
+                ניקוי סינון
+              </button>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
       {error ? <p className="form-error" role="alert">{error}</p> : null}
 
       {jobs === null && pending ? (
@@ -154,14 +219,19 @@ export function CandidateJobsPage() {
               : 'כשמגייסים יפרסמו משרות פתוחות, הן יופיעו כאן.'}
           </p>
         </section>
+      ) : filtering && visibleJobs.length === 0 ? (
+        <section className="empty-state">
+          <h2>אין משרות שמתאימות לסינון</h2>
+          <p>נסו להסיר חלק מהמסננים.</p>
+          <button type="button" onClick={clearFilters}>
+            ניקוי סינון
+          </button>
+        </section>
       ) : (
         <ul className="discovery-list">
-          {(jobs ?? []).map((job) => (
+          {visibleJobs.map((job) => (
             <li key={job.id} className="job-card">
-              <div className="job-card-top">
-                <h2>{job.title}</h2>
-                <StatusBadge status={job.status} />
-              </div>
+              <h2>{job.title}</h2>
               <p>{job.location}</p>
               <p className="muted">{preview(job.description || job.requirements)}</p>
               {hebrewDate(job.updated_at) ? (

@@ -2,9 +2,11 @@
  * Shared Hebrew RTL chrome for authenticated Candidate and Recruiter pages.
  */
 
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { hebrewMode } from './displayLabels'
 import { navigate } from '../navigation'
+import { switchMode } from '../auth/authApi'
+import { writeLastLoginMode } from '../auth/loginModePreference'
 
 type AppShellProps = {
   mode: 'candidate' | 'recruiter'
@@ -14,13 +16,38 @@ type AppShellProps = {
   children: ReactNode
 }
 
+// Last known account email, so the sidebar stays filled while the next page loads.
+let lastEmail = ''
+
 function navLinkClass(active: boolean): string {
   return active ? 'nav-link is-active' : 'nav-link'
 }
 
 export function AppShell({ mode, email, current, onLogout, children }: AppShellProps) {
+  useEffect(() => {
+    if (email) {
+      lastEmail = email
+    }
+  }, [email])
+  const shownEmail = email || lastEmail
   const jobListActive = current === 'dashboard' || current === 'jobs'
   const jobCreateActive = current === 'job-create'
+  const otherMode = mode === 'recruiter' ? 'candidate' : 'recruiter'
+  const [switching, setSwitching] = useState(false)
+  const [switchError, setSwitchError] = useState('')
+
+  async function onSwitchMode() {
+    setSwitching(true)
+    setSwitchError('')
+    try {
+      await switchMode(otherMode)
+      writeLastLoginMode(otherMode)
+      navigate(otherMode === 'recruiter' ? '/recruiter' : '/candidate')
+    } catch {
+      setSwitchError('לא ניתן לעבור מצב. נסו להתחבר מחדש.')
+      setSwitching(false)
+    }
+  }
 
   return (
     <div className={`app-shell is-${mode}`}>
@@ -88,8 +115,17 @@ export function AppShell({ mode, email, current, onLogout, children }: AppShellP
         </nav>
         <div className="sidebar-account">
           <p className="account-email">
-            <span dir="ltr">{email}</span>
+            <span dir="ltr">{shownEmail}</span>
           </p>
+          <button
+            type="button"
+            className="link-button"
+            onClick={onSwitchMode}
+            disabled={switching}
+          >
+            {switching ? 'עובר…' : `מעבר למצב ${hebrewMode(otherMode)}`}
+          </button>
+          {switchError ? <p className="account-email">{switchError}</p> : null}
           <button type="button" className="link-button" onClick={onLogout}>
             התנתקות
           </button>

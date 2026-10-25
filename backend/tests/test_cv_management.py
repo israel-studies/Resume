@@ -290,3 +290,31 @@ def test_candidate_cannot_use_recruiter_job_writes(client):
     )
 
     assert created.status_code == 403
+
+
+def test_candidate_gets_signed_url_for_own_cv_file(client):
+    _candidate_session(client)
+    assert client.get("/candidate/cv/file").status_code == 404
+
+    _put_file(client, _pdf_bytes("My resume"), "resume.pdf", "application/pdf")
+    response = client.get("/candidate/cv/file")
+
+    assert response.status_code == 200
+    body = response.get_json()
+    assert body["url"].startswith("https://")
+    assert body["expires_in"] == 300
+    assert "storage_path" not in str(body)
+
+
+def test_pasted_cv_has_no_file(client):
+    _candidate_session(client)
+    client.put("/candidate/cv", json={"text": "Pasted resume"})
+
+    assert client.get("/candidate/cv/file").status_code == 404
+
+
+def test_cv_file_requires_candidate_mode(client):
+    assert client.get("/candidate/cv/file").status_code == 401
+    _register(client, "recruiter@example.com")
+    _login(client, "recruiter@example.com", MODE_RECRUITER)
+    assert client.get("/candidate/cv/file").status_code == 403

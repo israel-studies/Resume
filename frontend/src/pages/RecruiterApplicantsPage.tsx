@@ -65,9 +65,9 @@ export function RecruiterApplicantsPage({ jobId }: RecruiterApplicantsPageProps)
 
   if (job === null || applications === null) {
     return (
-      <main className="page-message">
-        <p>טוען…</p>
-      </main>
+      <AppShell mode="recruiter" email={email} current={'jobs'} onLogout={onLogout}>
+        <p className="muted">טוען…</p>
+      </AppShell>
     )
   }
 

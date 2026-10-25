@@ -9,14 +9,39 @@ import {
   logoutAccount,
   type RecruiterDashboardView,
 } from '../auth/authApi'
+import { REGION_OPTIONS, TOPIC_OPTIONS, jobRegions, jobTopics } from '../jobs/jobFacets'
 import { navigate } from '../navigation'
 import { AppShell } from '../ui/AppShell'
+import { FilterChips } from '../ui/FilterChips'
+import { ALL, countOptions } from '../ui/filters'
 import { hebrewDate, hebrewError } from '../ui/displayLabels'
 import { StatusBadge } from '../ui/StatusBadge'
+
+type DashboardJob = RecruiterDashboardView['jobs'][number]
+type FilterKey = 'status' | 'region' | 'topic' | 'applicants'
+
+const STATUS_OPTIONS = [
+  { value: 'open', label: 'פתוחה' },
+  { value: 'closed', label: 'סגורה' },
+]
+const APPLICANT_OPTIONS = [
+  { value: 'with', label: 'יש מועמדים' },
+  { value: 'without', label: 'ללא מועמדים' },
+]
+
+const jobStatus = (job: DashboardJob) => [job.status]
+const jobApplicants = (job: DashboardJob) => [job.applicant_count > 0 ? 'with' : 'without']
 
 export function RecruiterDashboardPage() {
   const [view, setView] = useState<RecruiterDashboardView | null>(null)
   const [error, setError] = useState('')
+  const [search, setSearch] = useState('')
+  const [filters, setFilters] = useState<Record<FilterKey, string>>({
+    status: ALL,
+    region: ALL,
+    topic: ALL,
+    applicants: ALL,
+  })
 
   useEffect(() => {
     let cancelled = false
@@ -56,13 +81,49 @@ export function RecruiterDashboardPage() {
 
   if (view === null) {
     return (
-      <main className="page-message">
-        <p>טוען…</p>
-      </main>
+      <AppShell mode="recruiter" email={''} current={'dashboard'} onLogout={onLogout}>
+        <p className="muted">טוען…</p>
+      </AppShell>
     )
   }
 
   const { jobs, summary } = view
+  const term = search.trim().toLowerCase()
+  const facets: Record<FilterKey, (job: DashboardJob) => string[]> = {
+    status: jobStatus,
+    region: jobRegions,
+    topic: jobTopics,
+    applicants: jobApplicants,
+  }
+  // skip lets each chip group count against the other active filters only.
+  const matches = (job: DashboardJob, skip?: FilterKey) =>
+    (!term || `${job.title} ${job.location}`.toLowerCase().includes(term)) &&
+    (Object.keys(facets) as FilterKey[]).every(
+      (key) => key === skip || filters[key] === ALL || facets[key](job).includes(filters[key]),
+    )
+  const visibleJobs = jobs.filter((job) => matches(job))
+  const filtering = term !== '' || Object.values(filters).some((value) => value !== ALL)
+  const pool = (key: FilterKey) => jobs.filter((job) => matches(job, key))
+  const setFilter = (key: FilterKey) => (value: string) =>
+    setFilters((current) => ({ ...current, [key]: value }))
+
+  function clearFilters() {
+    setSearch('')
+    setFilters({ status: ALL, region: ALL, topic: ALL, applicants: ALL })
+  }
+
+  function chips(key: FilterKey, label: string, options: { value: string; label: string }[]) {
+    const items = pool(key)
+    return (
+      <FilterChips
+        label={label}
+        options={countOptions(items, options, facets[key])}
+        value={filters[key]}
+        total={items.length}
+        onChange={setFilter(key)}
+      />
+    )
+  }
 
   return (
     <AppShell mode="recruiter" email={view.email} current="dashboard" onLogout={onLogout}>
@@ -70,9 +131,16 @@ export function RecruiterDashboardPage() {
         <div>
           <h1>ניהול משרות</h1>
           <p>צור ונהל את המשרות שלך במקום אחד</p>
-          <p className="muted">
-            משרות פתוחות: {summary.open_jobs} · מועמדים פעילים במשרות פתוחות: {summary.open_job_applicants}
-          </p>
+          <div className="page-stats">
+            <div className="stat-tile">
+              <span className="stat-value">{summary.open_jobs}</span>
+              <span className="stat-label">משרות פתוחות</span>
+            </div>
+            <div className="stat-tile">
+              <span className="stat-value">{summary.open_job_applicants}</span>
+              <span className="stat-label">מועמדים פעילים במשרות פתוחות</span>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -86,6 +154,39 @@ export function RecruiterDashboardPage() {
         </section>
       ) : (
         <>
+          <section className="filters" aria-label="סינון משרות">
+            <div className="search-row">
+              <input
+                type="search"
+                aria-label="חיפוש משרה לפי כותרת או מיקום"
+                placeholder="חיפוש לפי כותרת או מיקום..."
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+            </div>
+            {chips('status', 'סטטוס', STATUS_OPTIONS)}
+            {chips('region', 'אזור', REGION_OPTIONS)}
+            {chips('topic', 'תחום', TOPIC_OPTIONS)}
+            {chips('applicants', 'מועמדים', APPLICANT_OPTIONS)}
+            {filtering ? (
+              <div className="filters-summary">
+                <span className="muted">
+                  מוצגות {visibleJobs.length} מתוך {jobs.length} משרות
+                </span>
+                <button type="button" className="text-button" onClick={clearFilters}>
+                  ניקוי סינון
+                </button>
+              </div>
+            ) : null}
+          </section>
+          {visibleJobs.length === 0 ? (
+            <section className="empty-state">
+              <h2>אין משרות שמתאימות לסינון</h2>
+              <button type="button" onClick={clearFilters}>
+                ניקוי סינון
+              </button>
+            </section>
+          ) : null}
           <div className="jobs-table-wrap">
             <table className="jobs-table">
               <thead>
@@ -99,7 +200,7 @@ export function RecruiterDashboardPage() {
                 </tr>
               </thead>
               <tbody>
-                {jobs.map((job) => (
+                {visibleJobs.map((job) => (
                   <tr key={job.id}>
                     <td>{job.title}</td>
                     <td>{job.location}</td>
@@ -139,7 +240,7 @@ export function RecruiterDashboardPage() {
           </div>
 
           <ul className="job-cards">
-            {jobs.map((job) => (
+            {visibleJobs.map((job) => (
               <li key={job.id} className="job-card">
                 <div className="job-card-top">
                   <h2>{job.title}</h2>

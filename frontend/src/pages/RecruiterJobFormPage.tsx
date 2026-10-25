@@ -108,9 +108,9 @@ export function RecruiterJobFormPage({ jobId }: RecruiterJobFormPageProps) {
 
   if (loading) {
     return (
-      <main className="page-message">
-        <p>טוען…</p>
-      </main>
+      <AppShell mode="recruiter" email={email} current={isEdit ? 'jobs' : 'job-create'} onLogout={onLogout}>
+        <p className="muted">טוען…</p>
+      </AppShell>
     )
   }
 

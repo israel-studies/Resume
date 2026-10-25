@@ -8,6 +8,7 @@ import {
   decideApplication,
   getApplicationCvFileUrl,
   getRecruiterApplication,
+  retryAiEvaluation,
   type RecruiterAiEvaluation,
   type RecruiterApplicationDetail,
   type RecruiterDecision,
@@ -15,6 +16,7 @@ import {
 import { ApiError, getRecruiterDashboard, logoutAccount } from '../auth/authApi'
 import { navigate } from '../navigation'
 import { AppShell } from '../ui/AppShell'
+import { ExpandableText } from '../ui/ExpandableText'
 import {
   hebrewAiEvaluationStatus,
   hebrewDate,
@@ -36,6 +38,7 @@ export function RecruiterApplicationDetailPage({
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
   const [deciding, setDeciding] = useState(false)
+  const [retryError, setRetryError] = useState('')
   const decidingRef = useRef(false)
 
   useEffect(() => {
@@ -81,6 +84,18 @@ export function RecruiterApplicationDetailPage({
     }
   }
 
+  async function onRetryEvaluation() {
+    setRetryError('')
+    setPending(true)
+    try {
+      setApplication(await retryAiEvaluation(applicationId))
+    } catch (err) {
+      setRetryError(hebrewError(err, 'לא ניתן לשלוח את ההערכה מחדש. נסו שוב מאוחר יותר.'))
+    } finally {
+      setPending(false)
+    }
+  }
+
   async function onDecide(status: RecruiterDecision) {
     if (decidingRef.current) {
       return
@@ -119,9 +134,9 @@ export function RecruiterApplicationDetailPage({
 
   if (application === null) {
     return (
-      <main className="page-message">
-        <p>טוען…</p>
-      </main>
+      <AppShell mode="recruiter" email={email} current={'jobs'} onLogout={onLogout}>
+        <p className="muted">טוען…</p>
+      </AppShell>
     )
   }
 
@@ -173,7 +188,7 @@ export function RecruiterApplicationDetailPage({
               ? ` · ${application.submitted_cv_original_filename}`
               : ''}
           </p>
-          <p className="body-copy">{application.submitted_cv_text}</p>
+          <ExpandableText text={application.submitted_cv_text ?? ''} />
           {application.has_file ? (
             <div className="button-row">
               <button type="button" onClick={onOpenFile} disabled={pending}>
@@ -183,7 +198,13 @@ export function RecruiterApplicationDetailPage({
           ) : null}
         </section>
       )}
-      <AiEvaluationSection evaluation={application.ai_evaluation} withdrawn={withdrawn} />
+      <AiEvaluationSection
+        evaluation={application.ai_evaluation}
+        withdrawn={withdrawn}
+        retrying={pending}
+        retryError={retryError}
+        onRetry={onRetryEvaluation}
+      />
       {withdrawn ? null : (
         <section className="content-card">
           <h2>החלטת גיוס</h2>
@@ -223,9 +244,15 @@ const EVALUATION_STATE_MESSAGES: Record<string, string> = {
 function AiEvaluationSection({
   evaluation,
   withdrawn,
+  retrying,
+  retryError,
+  onRetry,
 }: {
   evaluation: RecruiterAiEvaluation | null
   withdrawn: boolean
+  retrying: boolean
+  retryError: string
+  onRetry: () => void
 }) {
   return (
     <section className={withdrawn ? 'content-card is-inactive' : 'content-card'}>
@@ -245,6 +272,20 @@ function AiEvaluationSection({
           ) : (
             <p>{EVALUATION_STATE_MESSAGES[evaluation.status] ?? 'מצב ההערכה אינו ידוע.'}</p>
           )}
+          {evaluation.status === 'failed' ? (
+            <>
+            {retryError ? (
+              <p className="form-error" role="alert">
+                {retryError}
+              </p>
+            ) : null}
+            <div className="button-row">
+              <button type="button" onClick={onRetry} disabled={retrying}>
+                {retrying ? 'שולח…' : 'הערכה מחדש'}
+              </button>
+            </div>
+            </>
+          ) : null}
         </>
       )}
     </section>
@@ -328,6 +369,16 @@ function CompletedEvaluation({ evaluation }: { evaluation: RecruiterAiEvaluation
           </ul>
         </>
       ) : null}
+      {evaluation.github_analysis ? (
+        <p className="muted">{GITHUB_ANALYSIS_MESSAGES[evaluation.github_analysis]}</p>
+      ) : null}
     </>
   )
+}
+
+const GITHUB_ANALYSIS_MESSAGES: Record<string, string> = {
+  not_consented: 'ניתוח GitHub לא בוצע: המועמד לא אישר ניתוח GitHub בעת ההגשה.',
+  no_profile: 'ניתוח GitHub לא בוצע: לא נמצא בקורות החיים קישור אחד וחד-משמעי לפרופיל GitHub.',
+  used: 'ההערכה כוללת ראיות מפרופיל GitHub הציבורי של המועמד.',
+  no_findings: 'ניתוח GitHub אושר, אך לא התקבלו ממנו ראיות (ייתכן ש-GitHub לא היה זמין).',
 }

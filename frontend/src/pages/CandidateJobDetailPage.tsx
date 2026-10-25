@@ -15,6 +15,7 @@ import { getCurrentCv, type CandidateCv } from '../cvs/candidateCvApi'
 import { getOpenJob, type CandidateJob } from '../jobs/candidateJobsApi'
 import { navigate } from '../navigation'
 import { AppShell } from '../ui/AppShell'
+import { ExpandableText } from '../ui/ExpandableText'
 import {
   hebrewApplicationStatus,
   hebrewDate,
@@ -140,9 +141,9 @@ export function CandidateJobDetailPage({ jobId }: CandidateJobDetailPageProps) {
 
   if (job === null) {
     return (
-      <main className="page-message">
-        <p>טוען…</p>
-      </main>
+      <AppShell mode="candidate" email={email} current={'jobs'} onLogout={onLogout}>
+        <p className="muted">טוען…</p>
+      </AppShell>
     )
   }
 
@@ -171,9 +172,9 @@ export function CandidateJobDetailPage({ jobId }: CandidateJobDetailPageProps) {
       {notice ? <p className="form-success" role="status">{notice}</p> : null}
       <section className="content-card">
         <h2>תיאור המשרה</h2>
-        <p className="body-copy">{job.description}</p>
+        <ExpandableText text={job.description} />
         <h2>דרישות התפקיד</h2>
-        <p className="body-copy">{job.requirements}</p>
+        <ExpandableText text={job.requirements} />
       </section>
       <section className="content-card">
         <h2>מועמדות</h2>
@@ -193,7 +194,7 @@ export function CandidateJobDetailPage({ jobId }: CandidateJobDetailPageProps) {
                 ? ` · ${application.submitted_cv_original_filename}`
                 : ''}
             </p>
-            <p className="body-copy">{application.submitted_cv_text}</p>
+            <ExpandableText text={application.submitted_cv_text} />
             <p>
               {hebrewGithubAnalysisStatus(
                 application.github_analysis_consent,

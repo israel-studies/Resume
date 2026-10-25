@@ -1,11 +1,12 @@
 """
-Handles shared registration, login, logout, and current-session reads.
+Handles shared registration, login, mode switching, logout, and current-session reads.
 """
 
 from flask import Blueprint, jsonify, request, session
 
 from backend.app.auth.account_validation import normalize_email, validate_registration
 from backend.app.auth.decorators import login_required
+from backend.app.auth.modes import VALID_MODES
 from backend.app.commands.create_user import CreateUserCommand
 from backend.app.commands.login_user import (
     InvalidCredentialsError,
@@ -50,6 +51,22 @@ def login():
     session.permanent = bool(data.get("remember_me"))
     session.modified = True
     return jsonify(id=user.id, email=user.email, mode=session["mode"])
+
+
+@bp.post("/mode")
+@login_required
+def switch_mode():
+    """Switch the authenticated session between Candidate and Recruiter for the same User."""
+    mode = (request.get_json(silent=True) or {}).get("mode")
+    if mode not in VALID_MODES:
+        return jsonify(error="invalid mode"), 400
+    user = GetCurrentUserQuery().execute(session.get("user_id"))
+    if user is None:
+        session.clear()
+        return jsonify(error="unauthenticated"), 401
+    session["mode"] = mode
+    session.modified = True
+    return jsonify(id=user.id, email=user.email, mode=mode)
 
 
 @bp.post("/logout")

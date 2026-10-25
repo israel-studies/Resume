@@ -67,6 +67,15 @@ export async function updateGithubAnalysisConsent(githubAnalysisConsent: boolean
   return parse(response)
 }
 
+export async function getCurrentCvFileUrl() {
+  const response = await fetch('/api/candidate/cv/file', { credentials: 'same-origin' })
+  const body = (await response.json().catch(() => ({}))) as { error?: string; url?: string }
+  if (!response.ok || !body.url) {
+    throw new ApiError(response.status, body.error ?? 'Request failed')
+  }
+  return body.url
+}
+
 export async function deleteCurrentCv() {
   const response = await fetch('/api/candidate/cv', {
     method: 'DELETE',

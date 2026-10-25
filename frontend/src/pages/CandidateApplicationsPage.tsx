@@ -12,8 +12,21 @@ import {
 import { ApiError, getCandidateDashboard, logoutAccount, type DashboardView } from '../auth/authApi'
 import { navigate } from '../navigation'
 import { AppShell } from '../ui/AppShell'
+import { FilterChips } from '../ui/FilterChips'
+import { ALL, countOptions } from '../ui/filters'
 import { hebrewApplicationStatus, hebrewDate, hebrewError } from '../ui/displayLabels'
 import { StatusBadge } from '../ui/StatusBadge'
+
+const STATUS_OPTIONS = [
+  { value: 'submitted', label: 'הוגשה' },
+  { value: 'accepted', label: 'התקבלה' },
+  { value: 'rejected', label: 'נדחתה' },
+  { value: 'withdrawn', label: 'בוטלה' },
+]
+const JOB_STATUS_OPTIONS = [
+  { value: 'open', label: 'פתוחה' },
+  { value: 'closed', label: 'סגורה' },
+]
 
 export function CandidateApplicationsPage() {
   const [view, setView] = useState<DashboardView | null>(null)
@@ -21,6 +34,8 @@ export function CandidateApplicationsPage() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [pendingId, setPendingId] = useState<number | null>(null)
+  const [statusFilter, setStatusFilter] = useState(ALL)
+  const [jobStatusFilter, setJobStatusFilter] = useState(ALL)
 
   useEffect(() => {
     let cancelled = false
@@ -130,10 +145,23 @@ export function CandidateApplicationsPage() {
 
   if (view === null || applications === null) {
     return (
-      <main className="page-message">
-        <p>טוען…</p>
-      </main>
+      <AppShell mode="candidate" email={''} current={'applications'} onLogout={onLogout}>
+        <p className="muted">טוען…</p>
+      </AppShell>
     )
+  }
+
+  const byStatus = (row: CandidateApplicationSummary) => statusFilter === ALL || row.status === statusFilter
+  const byJobStatus = (row: CandidateApplicationSummary) =>
+    jobStatusFilter === ALL || row.job_status === jobStatusFilter
+  const statusPool = applications.filter(byJobStatus)
+  const jobStatusPool = applications.filter(byStatus)
+  const visible = applications.filter((row) => byStatus(row) && byJobStatus(row))
+  const filtering = statusFilter !== ALL || jobStatusFilter !== ALL
+
+  function clearFilters() {
+    setStatusFilter(ALL)
+    setJobStatusFilter(ALL)
   }
 
   return (
@@ -156,6 +184,40 @@ export function CandidateApplicationsPage() {
         </section>
       ) : (
         <>
+          <section className="filters" aria-label="סינון מועמדויות">
+            <FilterChips
+              label="סטטוס מועמדות"
+              options={countOptions(statusPool, STATUS_OPTIONS, (row) => [row.status])}
+              value={statusFilter}
+              total={statusPool.length}
+              onChange={setStatusFilter}
+            />
+            <FilterChips
+              label="סטטוס משרה"
+              options={countOptions(jobStatusPool, JOB_STATUS_OPTIONS, (row) => [row.job_status])}
+              value={jobStatusFilter}
+              total={jobStatusPool.length}
+              onChange={setJobStatusFilter}
+            />
+            {filtering ? (
+              <div className="filters-summary">
+                <span className="muted">
+                  מוצגות {visible.length} מתוך {applications.length} מועמדויות
+                </span>
+                <button type="button" className="text-button" onClick={clearFilters}>
+                  ניקוי סינון
+                </button>
+              </div>
+            ) : null}
+          </section>
+          {visible.length === 0 ? (
+            <section className="empty-state">
+              <h2>אין מועמדויות שמתאימות לסינון</h2>
+              <button type="button" onClick={clearFilters}>
+                ניקוי סינון
+              </button>
+            </section>
+          ) : null}
           <div className="jobs-table-wrap">
             <table className="jobs-table">
               <thead>
@@ -169,7 +231,7 @@ export function CandidateApplicationsPage() {
                 </tr>
               </thead>
               <tbody>
-                {applications.map((row) => (
+                {visible.map((row) => (
                   <tr key={row.id}>
                     <td>{row.job_title}</td>
                     <td>{row.job_location}</td>
@@ -187,7 +249,7 @@ export function CandidateApplicationsPage() {
             </table>
           </div>
           <ul className="job-cards">
-            {applications.map((row) => (
+            {visible.map((row) => (
               <li key={row.id} className="job-card">
                 <div className="job-card-top">
                   <h2>{row.job_title}</h2>
