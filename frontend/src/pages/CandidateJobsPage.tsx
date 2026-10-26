@@ -2,7 +2,9 @@
  * Candidate home: search and browse open Jobs.
  */
 
-import { useEffect, useState, type FormEvent } from 'react'
+// ORIGINAL CODE BEFORE PARALLEL REQUEST OPTIMIZATION — Preserved for easy rollback if issues are discovered.
+// import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   ApiError,
   getCandidateDashboard,
@@ -42,12 +44,14 @@ export function CandidateJobsPage() {
   const [region, setRegion] = useState(ALL)
   const [topic, setTopic] = useState(ALL)
   const [workModel, setWorkModel] = useState(ALL)
+  const viewRef = useRef<DashboardView | null>(null)
 
   useEffect(() => {
     let cancelled = false
     getCandidateDashboard()
       .then((data) => {
         if (!cancelled) {
+          viewRef.current = data
           setView(data)
         }
       })
@@ -67,15 +71,24 @@ export function CandidateJobsPage() {
   }, [])
 
   useEffect(() => {
-    if (view === null) {
-      return
-    }
+    // ORIGINAL CODE BEFORE PARALLEL REQUEST OPTIMIZATION — Preserved for easy rollback if issues are discovered.
+    // if (view === null) {
+    //   return
+    // }
     let cancelled = false
     setPending(true)
     searchOpenJobs(submittedQuery)
       .then((results) => {
-        if (!cancelled) {
-          setJobs(results)
+        // ORIGINAL CODE BEFORE PARALLEL REQUEST OPTIMIZATION — Preserved for easy rollback if issues are discovered.
+        // if (!cancelled) {
+        //   setJobs(results)
+        //   setError('')
+        // }
+        if (cancelled) {
+          return
+        }
+        setJobs(results)
+        if (viewRef.current !== null) {
           setError('')
         }
       })
@@ -87,7 +100,13 @@ export function CandidateJobsPage() {
           navigate('/login')
           return
         }
-        setError(hebrewError(err, 'לא ניתן לטעון את המשרות.'))
+        // ORIGINAL CODE BEFORE PARALLEL REQUEST OPTIMIZATION — Preserved for easy rollback if issues are discovered.
+        // setError(hebrewError(err, 'לא ניתן לטעון את המשרות.'))
+        setError((current) =>
+          viewRef.current === null && current
+            ? current
+            : hebrewError(err, 'לא ניתן לטעון את המשרות.'),
+        )
       })
       .finally(() => {
         if (!cancelled) {
@@ -97,7 +116,9 @@ export function CandidateJobsPage() {
     return () => {
       cancelled = true
     }
-  }, [view, submittedQuery])
+  // ORIGINAL CODE BEFORE PARALLEL REQUEST OPTIMIZATION — Preserved for easy rollback if issues are discovered.
+  // }, [view, submittedQuery])
+  }, [submittedQuery])
 
   async function onLogout() {
     await logoutAccount().catch(() => undefined)

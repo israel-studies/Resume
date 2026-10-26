@@ -1,6 +1,8 @@
 # Environment variables / secrets
 .env
 .env.*
+.env.frankfurt
+.env.tokyo.backup
 !.env.example
 
 # Python
