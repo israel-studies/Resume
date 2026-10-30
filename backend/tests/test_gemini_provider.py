@@ -9,15 +9,15 @@ import pytest
 
 from agent.evaluation_agent import resolve_gemini_chat_model
 from backend.app.config import load_config
-from backend.app.evaluations.gemini_chat import build_gemini_chat_model
-from backend.app.evaluations.run_budget import (
+from backend.app.model.evaluations.gemini_chat_model import build_gemini_chat_model
+from backend.app.model.evaluations.evaluation_run_budget_model import (
     EvaluationRunBudget,
     begin_evaluation_run,
     reset_evaluation_run,
 )
-from backend.app.rag.embeddings import GeminiEmbeddingModel, l2_normalize
-from backend.app.rag.retrieve import index_application_snapshot, retrieve_cv_evidence
-from backend.app.rag.vector_store import InMemoryVectorStore
+from backend.app.model.rag.cv_embeddings_model import GeminiEmbeddingModel, l2_normalize
+from backend.app.model.rag.cv_evidence_retrieval_model import index_application_snapshot, retrieve_cv_evidence
+from backend.app.model.rag.cv_vector_store_model import InMemoryVectorStore
 
 
 class _StubEmbedding:

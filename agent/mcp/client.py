@@ -13,8 +13,8 @@ from mcp.shared.memory import create_connected_server_and_client_session
 from agent.mcp.github_http import FakeGithubHttp, GithubApiClient
 from agent.mcp.github_tools import rejected, unavailable
 from agent.mcp.server import build_github_mcp_server
-from backend.app.evaluations.run_budget import KIND_MCP, record_request
-from backend.app.github.profile_urls import username_from_profile_url
+from backend.app.model.evaluations.evaluation_run_budget_model import KIND_MCP, record_request
+from backend.app.model.github.github_profile_url_extraction_model import username_from_profile_url
 
 GITHUB_TOOL_NAMES = ("get_github_portfolio", "inspect_github_repository")
 

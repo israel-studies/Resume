@@ -23,20 +23,20 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from backend.app import create_app
-from backend.app.commands.create_job import CreateJobCommand
-from backend.app.commands.create_user import CreateUserCommand
-from backend.app.commands.save_cv import SaveCvCommand
-from backend.app.commands.submit_application import SubmitApplicationCommand
-from backend.app.evaluations.hashing import snapshot_content_hash
-from backend.app.evaluations.status import STATUS_COMPLETED, STATUS_PENDING
+from backend.app.model.commands.create_job_model import CreateJobCommand
+from backend.app.model.commands.create_user_model import CreateUserCommand
+from backend.app.model.commands.save_cv_model import SaveCvCommand
+from backend.app.model.commands.submit_application_model import SubmitApplicationCommand
+from backend.app.model.evaluations.cv_snapshot_hashing_model import snapshot_content_hash
+from backend.app.model.evaluations.ai_evaluation_status_model import STATUS_COMPLETED, STATUS_PENDING
 from backend.app.extensions import db
-from backend.app.models.ai_evaluation import AiEvaluation
-from backend.app.models.application import Application
-from backend.app.queries.get_ai_evaluation import GetAiEvaluationQuery
-from backend.app.rag.chunking import chunk_cv_text
-from backend.app.rag.embeddings import GeminiEmbeddingModel
-from backend.app.rag.vector_store import PgVectorStore, get_vector_store
-from backend.app.search.internet_search import TavilyInternetSearch
+from backend.app.model.entities.ai_evaluation_model import AiEvaluation
+from backend.app.model.entities.application_model import Application
+from backend.app.model.queries.get_ai_evaluation_model import GetAiEvaluationQuery
+from backend.app.model.rag.cv_chunking_model import chunk_cv_text
+from backend.app.model.rag.cv_embeddings_model import GeminiEmbeddingModel
+from backend.app.model.rag.cv_vector_store_model import PgVectorStore, get_vector_store
+from backend.app.model.search.internet_search_model import TavilyInternetSearch
 from agent.evaluation_agent import DeepEvaluationAgent, get_evaluation_agent
 from agent.worker import process_one
 
@@ -233,12 +233,12 @@ def preflight(app, counters):
     if not isinstance(agent, DeepEvaluationAgent):
         issues.append(f"agent is {type(agent).__name__}")
 
-    from backend.app.evaluations.gemini_chat import (
+    from backend.app.model.evaluations.gemini_chat_model import (
         build_gemini_chat_model,
         chat_timeout_seconds,
     )
-    from backend.app.rag.embeddings import _create_gemini_client, _embedding_timeout_ms
-    from backend.app.search.internet_search import _tavily_timeout_seconds
+    from backend.app.model.rag.cv_embeddings_model import _create_gemini_client, _embedding_timeout_ms
+    from backend.app.model.search.internet_search_model import _tavily_timeout_seconds
 
     chat = build_gemini_chat_model()
     log(
@@ -318,11 +318,11 @@ def install_isolation_hooks(expected_evaluation_id, counters):
     from tavily import TavilyClient
 
     from agent.tools.search_professional_context import search_professional_context
-    from backend.app.commands.reclaim_stale_ai_evaluations import (
+    from backend.app.model.commands.reclaim_stale_ai_evaluations_model import (
         ReclaimStaleAiEvaluationsCommand,
     )
-    from backend.app.evaluations.run_budget import EvaluationRunBudget
-    from backend.app.queries.list_pending_ai_evaluations import (
+    from backend.app.model.evaluations.evaluation_run_budget_model import EvaluationRunBudget
+    from backend.app.model.queries.list_pending_ai_evaluations_model import (
         ListPendingAiEvaluationsQuery,
     )
     import agent.evaluation_agent as evaluation_agent

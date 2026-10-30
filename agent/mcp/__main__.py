@@ -10,7 +10,7 @@ import os
 
 from agent.mcp.github_http import GithubApiClient
 from agent.mcp.server import build_github_mcp_server
-from backend.app.github.profile_urls import username_from_profile_url
+from backend.app.model.github.github_profile_url_extraction_model import username_from_profile_url
 
 
 def main():

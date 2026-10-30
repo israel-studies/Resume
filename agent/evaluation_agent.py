@@ -13,26 +13,26 @@ from flask import current_app
 from agent.tools.github_mcp import github_tools_for_evaluation
 from agent.tools.retrieve_cv_evidence import make_retrieve_tool
 from agent.tools.search_professional_context import search_professional_context
-from backend.app.evaluations.chat_fallback import (
+from backend.app.model.evaluations.gemini_chat_fallback_model import (
     is_transient_availability_error,
     resolve_chat_model_sequence,
 )
-from backend.app.evaluations.result_normalization import normalize_evaluation_result
-from backend.app.evaluations.fake_agent import FakeEvaluationAgent
-from backend.app.evaluations.gemini_chat import (
+from backend.app.model.evaluations.evaluation_result_normalization_model import normalize_evaluation_result
+from backend.app.model.evaluations.fake_evaluation_agent_model import FakeEvaluationAgent
+from backend.app.model.evaluations.gemini_chat_model import (
     build_gemini_chat_model,
     resolve_gemini_chat_model,
 )
-from backend.app.evaluations.hashing import snapshot_content_hash
-from backend.app.evaluations.run_budget import (
+from backend.app.model.evaluations.cv_snapshot_hashing_model import snapshot_content_hash
+from backend.app.model.evaluations.evaluation_run_budget_model import (
     KIND_GEMINI_CHAT,
     begin_evaluation_run,
     current_evaluation_run_budget,
     reset_evaluation_run,
 )
-from backend.app.models.application import Application
-from backend.app.models.job import Job
-from backend.app.rag.retrieve import index_application_snapshot
+from backend.app.model.entities.application_model import Application
+from backend.app.model.entities.job_model import Job
+from backend.app.model.rag.cv_evidence_retrieval_model import index_application_snapshot
 
 # LangGraph counts every superstep. This graph needs the before-agent step,
 # four model/tool pairs (RAG, Tavily, portfolio, inspect), the final model

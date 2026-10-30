@@ -2,11 +2,11 @@
 Verifies version-aware RAG retrieval does not mix Application snapshot chunks.
 """
 
-from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
-from backend.app.evaluations.hashing import snapshot_content_hash
-from backend.app.models.application import Application
-from backend.app.rag.chunking import chunk_cv_text
-from backend.app.rag.retrieve import index_application_snapshot, retrieve_cv_evidence
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE, MODE_RECRUITER
+from backend.app.model.evaluations.cv_snapshot_hashing_model import snapshot_content_hash
+from backend.app.model.entities.application_model import Application
+from backend.app.model.rag.cv_chunking_model import chunk_cv_text
+from backend.app.model.rag.cv_evidence_retrieval_model import index_application_snapshot, retrieve_cv_evidence
 
 
 JOB = {

@@ -2,7 +2,7 @@
 Deep Agent tool for professional/technical context. Never searches personal data.
 """
 
-from backend.app.search.internet_search import get_internet_search
+from backend.app.model.search.internet_search_model import get_internet_search
 
 
 def search_professional_context(query: str) -> list:

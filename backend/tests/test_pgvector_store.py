@@ -4,7 +4,7 @@ This is unit coverage of the bind/cast, not live PostgreSQL <=> verification.
 """
 
 from backend.app.extensions import db
-from backend.app.rag.vector_store import PgVectorStore
+from backend.app.model.rag.cv_vector_store_model import PgVectorStore
 
 
 class _EmptyMappings:

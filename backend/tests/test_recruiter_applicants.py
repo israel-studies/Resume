@@ -4,10 +4,10 @@ Verifies F-007 Recruiter applicant list, Application details, and CV-file access
 
 from io import BytesIO
 
-from backend.app.applications.status import STATUS_ACCEPTED, STATUS_REJECTED
-from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
+from backend.app.model.applications.application_status_model import STATUS_ACCEPTED, STATUS_REJECTED
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE, MODE_RECRUITER
 from backend.app.extensions import db
-from backend.app.models.application import Application
+from backend.app.model.entities.application_model import Application
 
 
 JOB = {

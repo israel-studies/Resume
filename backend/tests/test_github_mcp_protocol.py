@@ -19,8 +19,8 @@ from agent.mcp.github_http import (
     GithubUnavailable,
 )
 from agent.mcp.github_tools import inspect_payload, portfolio_payload
-from backend.app.evaluations.run_budget import begin_evaluation_run, reset_evaluation_run
-from backend.app.evaluations.run_budget import EvaluationRunBudget
+from backend.app.model.evaluations.evaluation_run_budget_model import begin_evaluation_run, reset_evaluation_run
+from backend.app.model.evaluations.evaluation_run_budget_model import EvaluationRunBudget
 
 
 def _readme(text):

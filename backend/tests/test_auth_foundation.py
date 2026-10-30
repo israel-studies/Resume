@@ -4,9 +4,9 @@ Verifies password hashing and session-mode authorization helpers in isolation.
 
 from flask import Flask, jsonify
 
-from backend.app.auth.decorators import login_required, mode_required
-from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
-from backend.app.auth.passwords import hash_password, verify_password
+from backend.app.controller.auth_decorators_controller import login_required, mode_required
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE, MODE_RECRUITER
+from backend.app.model.auth.password_hashing_model import hash_password, verify_password
 
 
 def test_password_hash_is_not_plaintext_and_can_be_verified():

@@ -18,9 +18,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from backend.app import create_app
-from backend.app.auth.modes import MODE_CANDIDATE
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE
 from backend.app.extensions import db
-from backend.app.models.user import User
+from backend.app.model.entities.user_model import User
 
 ENDPOINT = "/candidate/jobs"
 REQUEST_COUNT = 10

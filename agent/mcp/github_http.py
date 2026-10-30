@@ -6,8 +6,8 @@ from urllib.parse import urlparse
 
 import httpx
 
-from backend.app.evaluations.run_budget import KIND_GITHUB, record_request
-from backend.app.github.profile_urls import (
+from backend.app.model.evaluations.evaluation_run_budget_model import KIND_GITHUB, record_request
+from backend.app.model.github.github_profile_url_extraction_model import (
     REPO_NAME_RE,
     normalize_github_username,
 )

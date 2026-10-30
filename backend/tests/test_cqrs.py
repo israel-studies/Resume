@@ -2,11 +2,11 @@
 Verifies Command/Query separation and UserRegistered event persistence.
 """
 
-from backend.app.commands.create_user import CreateUserCommand
+from backend.app.model.commands.create_user_model import CreateUserCommand
 from backend.app.extensions import db
-from backend.app.models.domain_event import DomainEvent
-from backend.app.models.user import User
-from backend.app.queries.get_user import GetUserQuery
+from backend.app.model.entities.domain_event_model import DomainEvent
+from backend.app.model.entities.user_model import User
+from backend.app.model.queries.get_user_model import GetUserQuery
 
 
 def test_create_user_command_persists_user_and_registered_event(app):

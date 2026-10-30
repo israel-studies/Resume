@@ -2,14 +2,14 @@
 Verifies T097: the owning Recruiter sees the current-snapshot advisory AI evaluation, read-only.
 """
 
-from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
-from backend.app.commands.claim_ai_evaluation import ClaimAiEvaluationCommand
-from backend.app.commands.complete_ai_evaluation import CompleteAiEvaluationCommand
-from backend.app.evaluations.fake_agent import FakeEvaluationAgent
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE, MODE_RECRUITER
+from backend.app.model.commands.claim_ai_evaluation_model import ClaimAiEvaluationCommand
+from backend.app.model.commands.complete_ai_evaluation_model import CompleteAiEvaluationCommand
+from backend.app.model.evaluations.fake_evaluation_agent_model import FakeEvaluationAgent
 from backend.app.extensions import db
-from backend.app.models.ai_evaluation import AiEvaluation
-from backend.app.models.application import Application
-from backend.app.models.domain_event import DomainEvent
+from backend.app.model.entities.ai_evaluation_model import AiEvaluation
+from backend.app.model.entities.application_model import Application
+from backend.app.model.entities.domain_event_model import DomainEvent
 
 JOB = {
     "title": "Backend Engineer",

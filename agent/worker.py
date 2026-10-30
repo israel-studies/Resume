@@ -10,15 +10,15 @@ import logging
 import time
 
 from backend.app import create_app
-from backend.app.commands.claim_ai_evaluation import ClaimAiEvaluationCommand
-from backend.app.commands.complete_ai_evaluation import CompleteAiEvaluationCommand
-from backend.app.commands.fail_ai_evaluation import FailAiEvaluationCommand
-from backend.app.commands.reclaim_stale_ai_evaluations import ReclaimStaleAiEvaluationsCommand
-from backend.app.evaluations.hashing import snapshot_content_hash
-from backend.app.evaluations.status import STATUS_PENDING
-from backend.app.models.application import Application
-from backend.app.queries.get_ai_evaluation import GetAiEvaluationQuery
-from backend.app.queries.list_pending_ai_evaluations import ListPendingAiEvaluationsQuery
+from backend.app.model.commands.claim_ai_evaluation_model import ClaimAiEvaluationCommand
+from backend.app.model.commands.complete_ai_evaluation_model import CompleteAiEvaluationCommand
+from backend.app.model.commands.fail_ai_evaluation_model import FailAiEvaluationCommand
+from backend.app.model.commands.reclaim_stale_ai_evaluations_model import ReclaimStaleAiEvaluationsCommand
+from backend.app.model.evaluations.cv_snapshot_hashing_model import snapshot_content_hash
+from backend.app.model.evaluations.ai_evaluation_status_model import STATUS_PENDING
+from backend.app.model.entities.application_model import Application
+from backend.app.model.queries.get_ai_evaluation_model import GetAiEvaluationQuery
+from backend.app.model.queries.list_pending_ai_evaluations_model import ListPendingAiEvaluationsQuery
 from agent.evaluation_agent import get_evaluation_agent
 
 logger = logging.getLogger(__name__)

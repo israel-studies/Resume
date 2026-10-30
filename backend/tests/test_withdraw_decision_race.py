@@ -5,15 +5,16 @@ Verifies Candidate withdrawal cannot overwrite a Recruiter decision, and both wr
 import pytest
 from sqlalchemy import event
 
-from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
-from backend.app.commands import update_application_status, withdraw_application
-from backend.app.commands.update_application_status import UpdateApplicationStatusCommand
-from backend.app.commands.withdraw_application import WithdrawApplicationCommand
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE, MODE_RECRUITER
+from backend.app.model.commands import update_application_status_model as update_application_status
+from backend.app.model.commands import withdraw_application_model as withdraw_application
+from backend.app.model.commands.update_application_status_model import UpdateApplicationStatusCommand
+from backend.app.model.commands.withdraw_application_model import WithdrawApplicationCommand
 from backend.app.extensions import db
-from backend.app.models.ai_evaluation import AiEvaluation
-from backend.app.models.application import Application
-from backend.app.models.domain_event import DomainEvent
-from backend.app.models.user import User
+from backend.app.model.entities.ai_evaluation_model import AiEvaluation
+from backend.app.model.entities.application_model import Application
+from backend.app.model.entities.domain_event_model import DomainEvent
+from backend.app.model.entities.user_model import User
 
 JOB = {
     "title": "Backend Engineer",

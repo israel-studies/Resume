@@ -6,13 +6,13 @@ Uses local fakes and mocks only. Makes no live API or Supabase calls.
 from langchain_core.messages import AIMessage
 
 from agent.evaluation_agent import DeepEvaluationAgent
-from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
-from backend.app.evaluations.chat_fallback import extract_chat_model
-from backend.app.evaluations.result_normalization import (
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE, MODE_RECRUITER
+from backend.app.model.evaluations.gemini_chat_fallback_model import extract_chat_model
+from backend.app.model.evaluations.evaluation_result_normalization_model import (
     extract_message_text,
     normalize_evaluation_result,
 )
-from backend.app.queries.get_current_ai_evaluation import GetCurrentAiEvaluationQuery
+from backend.app.model.queries.get_current_ai_evaluation_model import GetCurrentAiEvaluationQuery
 
 
 JOB = {

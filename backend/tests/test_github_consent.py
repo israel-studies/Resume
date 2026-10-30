@@ -2,10 +2,10 @@
 Verifies optional GitHub consent is explicit and frozen on the application snapshot.
 """
 
-from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
-from backend.app.models.ai_evaluation import AiEvaluation
-from backend.app.models.application import Application
-from backend.app.models.cv import CV
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE, MODE_RECRUITER
+from backend.app.model.entities.ai_evaluation_model import AiEvaluation
+from backend.app.model.entities.application_model import Application
+from backend.app.model.entities.cv_model import CV
 
 JOB = {
     "title": "Backend Engineer",

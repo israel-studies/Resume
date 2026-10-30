@@ -2,7 +2,7 @@
 Verifies GitHub profile extraction never guesses an identity.
 """
 
-from backend.app.github.profile_urls import (
+from backend.app.model.github.github_profile_url_extraction_model import (
     extract_approved_github_profile,
     parse_github_profile_url,
     parse_github_repository_ref,

@@ -4,13 +4,13 @@ Verifies F-010 T-053 to T-055: owned Jobs with active-applicant counts on the Re
 
 from sqlalchemy import event
 
-from backend.app.applications.status import STATUS_ACCEPTED, STATUS_REJECTED
-from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
+from backend.app.model.applications.application_status_model import STATUS_ACCEPTED, STATUS_REJECTED
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE, MODE_RECRUITER
 from backend.app.extensions import db
-from backend.app.models.ai_evaluation import AiEvaluation
-from backend.app.models.application import Application
-from backend.app.models.domain_event import DomainEvent
-from backend.app.models.job import Job
+from backend.app.model.entities.ai_evaluation_model import AiEvaluation
+from backend.app.model.entities.application_model import Application
+from backend.app.model.entities.domain_event_model import DomainEvent
+from backend.app.model.entities.job_model import Job
 
 JOB = {
     "description": "Build the recruitment API.",

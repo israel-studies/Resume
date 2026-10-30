@@ -2,9 +2,9 @@
 Verifies Event Store versioning for a single aggregate.
 """
 
-from backend.app.events.store import append_event
+from backend.app.model.events.domain_event_store_model import append_event
 from backend.app.extensions import db
-from backend.app.models.domain_event import DomainEvent
+from backend.app.model.entities.domain_event_model import DomainEvent
 
 
 def test_event_store_assigns_incrementing_version_for_same_aggregate(app):

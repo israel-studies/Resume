@@ -19,19 +19,19 @@ from pydantic import Field
 from agent.evaluation_agent import DeepEvaluationAgent, agent_recursion_limit
 from agent.mcp.github_http import FakeGithubHttp
 from agent.worker import process_one
-from backend.app.applications.status import STATUS_SUBMITTED
-from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
-from backend.app.evaluations.gemini_chat import attach_gemini_chat_budget
-from backend.app.evaluations.run_budget import (
+from backend.app.model.applications.application_status_model import STATUS_SUBMITTED
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE, MODE_RECRUITER
+from backend.app.model.evaluations.gemini_chat_model import attach_gemini_chat_budget
+from backend.app.model.evaluations.evaluation_run_budget_model import (
     KIND_GEMINI_CHAT,
     current_evaluation_run_budget,
 )
-from backend.app.evaluations.status import STATUS_COMPLETED, STATUS_FAILED
+from backend.app.model.evaluations.ai_evaluation_status_model import STATUS_COMPLETED, STATUS_FAILED
 from backend.app.extensions import db
-from backend.app.models.ai_evaluation import AiEvaluation
-from backend.app.models.application import Application
-from backend.app.rag.embeddings import GeminiEmbeddingModel
-from backend.app.search.internet_search import TavilyInternetSearch
+from backend.app.model.entities.ai_evaluation_model import AiEvaluation
+from backend.app.model.entities.application_model import Application
+from backend.app.model.rag.cv_embeddings_model import GeminiEmbeddingModel
+from backend.app.model.search.internet_search_model import TavilyInternetSearch
 from mcp.client.session import ClientSession
 
 JOB = {

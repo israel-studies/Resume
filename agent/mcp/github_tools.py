@@ -8,7 +8,7 @@ import base64
 import json
 import re
 
-from backend.app.github.profile_urls import (
+from backend.app.model.github.github_profile_url_extraction_model import (
     canonical_github_profile_url,
     parse_github_repository_ref,
 )

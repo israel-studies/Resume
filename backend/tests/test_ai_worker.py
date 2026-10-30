@@ -4,16 +4,16 @@ Verifies the independent worker processes one evaluation with fakes only.
 
 import pytest
 
-from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
-from backend.app.commands.reclaim_stale_ai_evaluations import ReclaimStaleAiEvaluationsCommand
-from backend.app.evaluations.hashing import snapshot_content_hash
-from backend.app.evaluations.status import STATUS_COMPLETED, STATUS_PENDING, STATUS_PROCESSING
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE, MODE_RECRUITER
+from backend.app.model.commands.reclaim_stale_ai_evaluations_model import ReclaimStaleAiEvaluationsCommand
+from backend.app.model.evaluations.cv_snapshot_hashing_model import snapshot_content_hash
+from backend.app.model.evaluations.ai_evaluation_status_model import STATUS_COMPLETED, STATUS_PENDING, STATUS_PROCESSING
 from backend.app.extensions import db
-from backend.app.models.ai_evaluation import AiEvaluation
-from backend.app.models.application import Application
-from backend.app.queries.get_current_ai_evaluation import GetCurrentAiEvaluationQuery
-from backend.app.rag.embeddings import GeminiEmbeddingModel
-from backend.app.search.internet_search import TavilyInternetSearch
+from backend.app.model.entities.ai_evaluation_model import AiEvaluation
+from backend.app.model.entities.application_model import Application
+from backend.app.model.queries.get_current_ai_evaluation_model import GetCurrentAiEvaluationQuery
+from backend.app.model.rag.cv_embeddings_model import GeminiEmbeddingModel
+from backend.app.model.search.internet_search_model import TavilyInternetSearch
 from agent.worker import parse_worker_args, process_one, run
 
 
@@ -229,7 +229,7 @@ def test_targeted_skips_pending_list_query(client, app, monkeypatch):
     called = {"list": False, "reclaim": False}
 
     original_list = __import__(
-        "backend.app.queries.list_pending_ai_evaluations",
+        "backend.app.model.queries.list_pending_ai_evaluations_model",
         fromlist=["ListPendingAiEvaluationsQuery"],
     ).ListPendingAiEvaluationsQuery.execute
     original_reclaim = ReclaimStaleAiEvaluationsCommand.execute

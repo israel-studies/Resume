@@ -2,7 +2,7 @@
 Verifies that the health controller stays thin and returns the expected payload.
 """
 
-from backend.app.controllers.health import health
+from backend.app.controller.health_controller import health
 
 
 def test_health_controller_is_thin_and_returns_ok(client):

@@ -4,23 +4,23 @@ Verifies Phase 10 versioned AI evaluation enqueue, isolation, and state transiti
 
 from io import BytesIO
 
-from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
-from backend.app.commands.claim_ai_evaluation import ClaimAiEvaluationCommand
-from backend.app.commands.complete_ai_evaluation import CompleteAiEvaluationCommand
-from backend.app.evaluations.hashing import snapshot_content_hash
-from backend.app.evaluations.status import (
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE, MODE_RECRUITER
+from backend.app.model.commands.claim_ai_evaluation_model import ClaimAiEvaluationCommand
+from backend.app.model.commands.complete_ai_evaluation_model import CompleteAiEvaluationCommand
+from backend.app.model.evaluations.cv_snapshot_hashing_model import snapshot_content_hash
+from backend.app.model.evaluations.ai_evaluation_status_model import (
     STATUS_CANCELLED,
     STATUS_COMPLETED,
     STATUS_PENDING,
     STATUS_PROCESSING,
 )
 from backend.app.extensions import db
-from backend.app.models.ai_evaluation import AiEvaluation
-from backend.app.models.application import Application
-from backend.app.models.domain_event import DomainEvent
-from backend.app.queries.get_current_ai_evaluation import GetCurrentAiEvaluationQuery
-from backend.app.rag.embeddings import GeminiEmbeddingModel
-from backend.app.search.internet_search import TavilyInternetSearch
+from backend.app.model.entities.ai_evaluation_model import AiEvaluation
+from backend.app.model.entities.application_model import Application
+from backend.app.model.entities.domain_event_model import DomainEvent
+from backend.app.model.queries.get_current_ai_evaluation_model import GetCurrentAiEvaluationQuery
+from backend.app.model.rag.cv_embeddings_model import GeminiEmbeddingModel
+from backend.app.model.search.internet_search_model import TavilyInternetSearch
 
 
 JOB = {

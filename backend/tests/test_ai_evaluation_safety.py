@@ -32,14 +32,14 @@ from agent.evaluation_agent import (
     DeepEvaluationAgent,
     agent_recursion_limit,
 )
-from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE, MODE_RECRUITER
 from backend.app.config import load_config
-from backend.app.evaluations.gemini_chat import (
+from backend.app.model.evaluations.gemini_chat_model import (
     attach_gemini_chat_budget,
     build_gemini_chat_model,
     chat_timeout_seconds,
 )
-from backend.app.evaluations.run_budget import (
+from backend.app.model.evaluations.evaluation_run_budget_model import (
     KIND_GEMINI_CHAT,
     KIND_GEMINI_EMBEDDINGS,
     KIND_TAVILY,
@@ -49,9 +49,9 @@ from backend.app.evaluations.run_budget import (
     record_request,
     reset_evaluation_run,
 )
-from backend.app.queries.get_current_ai_evaluation import GetCurrentAiEvaluationQuery
-from backend.app.rag.embeddings import GeminiEmbeddingModel
-from backend.app.search.internet_search import TavilyInternetSearch
+from backend.app.model.queries.get_current_ai_evaluation_model import GetCurrentAiEvaluationQuery
+from backend.app.model.rag.cv_embeddings_model import GeminiEmbeddingModel
+from backend.app.model.search.internet_search_model import TavilyInternetSearch
 from deepagents.backends import StateBackend
 from deepagents.profiles.harness.harness_profiles import _get_harness_profile
 

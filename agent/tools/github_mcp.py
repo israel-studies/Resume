@@ -8,7 +8,7 @@ They invoke the MCP client, which performs tools/call.
 import json
 
 from agent.mcp.client import call_github_mcp_tool
-from backend.app.github.profile_urls import parse_github_profile_url
+from backend.app.model.github.github_profile_url_extraction_model import parse_github_profile_url
 
 
 def github_tools_for_evaluation(evaluation):

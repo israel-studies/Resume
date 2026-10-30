@@ -6,8 +6,8 @@ A CV often shows "GitHub" while the URL lives only in a link annotation.
 
 from io import BytesIO
 
-from backend.app.cvs.extraction import extract_file_text
-from backend.app.github.profile_urls import extract_approved_github_profile
+from backend.app.model.cvs.cv_text_extraction_model import extract_file_text
+from backend.app.model.github.github_profile_url_extraction_model import extract_approved_github_profile
 
 PROFILE = "https://github.com/octo-dev"
 

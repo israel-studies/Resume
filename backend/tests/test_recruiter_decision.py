@@ -5,15 +5,15 @@ Verifies F-009 T-049 to T-052: the owning Recruiter's final accept/reject decisi
 from sqlalchemy import event
 from sqlalchemy.dialects import postgresql
 
-from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
-from backend.app.commands.claim_ai_evaluation import ClaimAiEvaluationCommand
-from backend.app.commands.complete_ai_evaluation import CompleteAiEvaluationCommand
-from backend.app.commands.update_application_status import owned_application_for_update
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE, MODE_RECRUITER
+from backend.app.model.commands.claim_ai_evaluation_model import ClaimAiEvaluationCommand
+from backend.app.model.commands.complete_ai_evaluation_model import CompleteAiEvaluationCommand
+from backend.app.model.commands.update_application_status_model import owned_application_for_update
 from backend.app.extensions import db
-from backend.app.models.ai_evaluation import AiEvaluation
-from backend.app.models.application import Application
-from backend.app.models.domain_event import DomainEvent
-from backend.app.models.user import User
+from backend.app.model.entities.ai_evaluation_model import AiEvaluation
+from backend.app.model.entities.application_model import Application
+from backend.app.model.entities.domain_event_model import DomainEvent
+from backend.app.model.entities.user_model import User
 
 JOB = {
     "title": "Backend Engineer",

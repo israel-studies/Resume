@@ -2,9 +2,9 @@
 Verifies F-001 registration, login modes, session, and authorization seams.
 """
 
-from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
-from backend.app.models.domain_event import DomainEvent
-from backend.app.models.user import User
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE, MODE_RECRUITER
+from backend.app.model.entities.domain_event_model import DomainEvent
+from backend.app.model.entities.user_model import User
 
 
 def _register(client, email="user@example.com", password="secret-password", **extra):

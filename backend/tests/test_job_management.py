@@ -2,10 +2,10 @@
 Verifies F-002 recruiter job create, list, view, edit, close, and ownership.
 """
 
-from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE, MODE_RECRUITER
 from backend.app.extensions import db
-from backend.app.models.domain_event import DomainEvent
-from backend.app.models.job import Job
+from backend.app.model.entities.domain_event_model import DomainEvent
+from backend.app.model.entities.job_model import Job
 
 
 def _register(client, email, password="secret-password"):

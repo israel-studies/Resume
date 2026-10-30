@@ -7,13 +7,13 @@ from io import BytesIO
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
-from backend.app.applications.status import STATUS_ACCEPTED, STATUS_REJECTED
-from backend.app.cvs.object_storage import ObjectStorageError, SupabaseObjectStorage
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE, MODE_RECRUITER
+from backend.app.model.applications.application_status_model import STATUS_ACCEPTED, STATUS_REJECTED
+from backend.app.model.cvs.cv_object_storage_model import ObjectStorageError, SupabaseObjectStorage
 from backend.app.extensions import db
-from backend.app.models.application import Application
-from backend.app.models.cv import CV
-from backend.app.models.domain_event import DomainEvent
+from backend.app.model.entities.application_model import Application
+from backend.app.model.entities.cv_model import CV
+from backend.app.model.entities.domain_event_model import DomainEvent
 
 
 JOB = {

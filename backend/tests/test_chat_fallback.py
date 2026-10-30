@@ -18,29 +18,29 @@ from langchain_google_genai.chat_models import (
 
 from agent.evaluation_agent import DeepEvaluationAgent
 from agent.tools.search_professional_context import search_professional_context
-from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
-from backend.app.commands.claim_ai_evaluation import ClaimAiEvaluationCommand
-from backend.app.commands.complete_ai_evaluation import CompleteAiEvaluationCommand
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE, MODE_RECRUITER
+from backend.app.model.commands.claim_ai_evaluation_model import ClaimAiEvaluationCommand
+from backend.app.model.commands.complete_ai_evaluation_model import CompleteAiEvaluationCommand
 from backend.app.config import (
     default_approved_ai_models_path,
     load_approved_gemini_chat_models,
     load_config,
     project_root,
 )
-from backend.app.evaluations.chat_fallback import (
+from backend.app.model.evaluations.gemini_chat_fallback_model import (
     chat_model_evidence,
     extract_chat_model,
     is_transient_availability_error,
     resolve_chat_model_sequence,
 )
-from backend.app.evaluations.run_budget import KIND_GEMINI_CHAT, record_request
+from backend.app.model.evaluations.evaluation_run_budget_model import KIND_GEMINI_CHAT, record_request
 from backend.app.extensions import db
-from backend.app.models.application import Application
-from backend.app.models.domain_event import DomainEvent
-from backend.app.queries.get_current_ai_evaluation import GetCurrentAiEvaluationQuery
-from backend.app.rag.retrieve import retrieve_cv_evidence
-from backend.app.rag.vector_store import PgVectorStore
-from backend.app.search.internet_search import TavilyInternetSearch
+from backend.app.model.entities.application_model import Application
+from backend.app.model.entities.domain_event_model import DomainEvent
+from backend.app.model.queries.get_current_ai_evaluation_model import GetCurrentAiEvaluationQuery
+from backend.app.model.rag.cv_evidence_retrieval_model import retrieve_cv_evidence
+from backend.app.model.rag.cv_vector_store_model import PgVectorStore
+from backend.app.model.search.internet_search_model import TavilyInternetSearch
 from deepagents.backends import StateBackend
 
 
@@ -173,7 +173,7 @@ def test_chat_builder_rejects_unapproved_model_before_construction(app, monkeypa
     app.config["APPROVED_GEMINI_CHAT_MODELS"] = ("approved-chat",)
     app.config["GOOGLE_API_KEY"] = "test-key"
     with pytest.raises(RuntimeError, match="not an approved Gemini Chat model"):
-        from backend.app.evaluations.gemini_chat import build_gemini_chat_model
+        from backend.app.model.evaluations.gemini_chat_model import build_gemini_chat_model
 
         build_gemini_chat_model()
     assert captured == {}
@@ -245,7 +245,7 @@ def test_transient_classifier_rejects_non_availability_errors(exc):
 
 def _stub_agent_stack(monkeypatch, errors_by_model, builds, invokes, indexes):
     original_index = __import__(
-        "backend.app.rag.retrieve", fromlist=["index_application_snapshot"]
+        "backend.app.model.rag.cv_evidence_retrieval_model", fromlist=["index_application_snapshot"]
     ).index_application_snapshot
 
     def counting_index(*args, **kwargs):

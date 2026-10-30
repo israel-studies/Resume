@@ -2,7 +2,7 @@
 Verifies F-003 Candidate discovery of open Jobs: list, search, and details.
 """
 
-from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE, MODE_RECRUITER
 
 
 def _register(client, email, password="secret-password"):

@@ -4,9 +4,9 @@ Verifies F-004 Candidate CV save, replace, delete, and authorization.
 
 from io import BytesIO
 
-from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
-from backend.app.models.cv import CV
-from backend.app.models.domain_event import DomainEvent
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE, MODE_RECRUITER
+from backend.app.model.entities.cv_model import CV
+from backend.app.model.entities.domain_event_model import DomainEvent
 
 
 def _pdf_bytes(text="Hello candidate"):

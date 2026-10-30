@@ -9,11 +9,11 @@ import json
 from agent.evaluation_agent import DeepEvaluationAgent
 from agent.mcp.github_http import FakeGithubHttp
 from agent.tools import github_mcp
-from backend.app.auth.modes import MODE_CANDIDATE, MODE_RECRUITER
+from backend.app.model.auth.session_modes_model import MODE_CANDIDATE, MODE_RECRUITER
 from backend.app.extensions import db
-from backend.app.models.ai_evaluation import AiEvaluation
-from backend.app.models.application import Application
-from backend.app.evaluations.result_normalization import normalize_evaluation_result
+from backend.app.model.entities.ai_evaluation_model import AiEvaluation
+from backend.app.model.entities.application_model import Application
+from backend.app.model.evaluations.evaluation_result_normalization_model import normalize_evaluation_result
 from agent.worker import _validate_targeted_evaluation
 
 JOB = {
