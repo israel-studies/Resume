@@ -4,7 +4,7 @@ Defines the current Candidate CV persisted in PostgreSQL.
 
 from datetime import datetime, timezone
 
-from backend.app.model.cvs.cv_source_types_model import SOURCE_FILE
+from backend.app.model.cvs.cv_text_extraction_model import SOURCE_FILE
 from backend.app.extensions import db
 
 

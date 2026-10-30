@@ -1,10 +1,16 @@
 """
 Extracts readable text from PDF and DOCX Candidate CV files.
+Also defines how a CV was supplied and the upload size limits.
 """
 
 from io import BytesIO
 
-from backend.app.model.cvs.cv_upload_limits_model import MAX_CV_FILE_BYTES
+SOURCE_FILE = "file"
+SOURCE_TEXT = "text"
+VALID_SOURCES = {SOURCE_FILE, SOURCE_TEXT}
+
+MAX_CV_FILE_BYTES = 5 * 1024 * 1024
+MAX_CV_TEXT_CHARS = 100_000
 
 PDF_TYPE = "application/pdf"
 DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -49,8 +55,6 @@ def extract_file_text(file_bytes, filename):
 
 
 def normalize_pasted_text(text):
-    from backend.app.model.cvs.cv_upload_limits_model import MAX_CV_TEXT_CHARS
-
     if text is None or not str(text).strip():
         raise CvValidationError("cv text is empty")
     cleaned = str(text).strip()

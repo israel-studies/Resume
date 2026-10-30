@@ -7,7 +7,7 @@ GitHub consent and at most one approved profile URL are frozen with that snapsho
 from datetime import datetime, timezone
 
 from backend.app.model.cvs.cv_object_storage_model import get_cv_storage, new_application_storage_path
-from backend.app.model.cvs.cv_source_types_model import SOURCE_FILE
+from backend.app.model.cvs.cv_text_extraction_model import SOURCE_FILE
 from backend.app.model.github.github_profile_url_extraction_model import extract_approved_github_profile
 
 

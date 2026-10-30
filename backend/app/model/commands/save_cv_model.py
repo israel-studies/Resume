@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from backend.app.model.commands.command_base_model import Command
 from backend.app.model.cvs.cv_text_extraction_model import CvValidationError, extract_file_text, normalize_pasted_text
 from backend.app.model.cvs.cv_object_storage_model import best_effort_delete, get_cv_storage, new_storage_path
-from backend.app.model.cvs.cv_source_types_model import SOURCE_FILE, SOURCE_TEXT
+from backend.app.model.cvs.cv_text_extraction_model import SOURCE_FILE, SOURCE_TEXT
 from backend.app.model.events.domain_event_store_model import append_event
 from backend.app.model.github.github_analysis_consent_model import parse_github_analysis_consent
 from backend.app.extensions import db
